@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home · CASA MODE (prototype)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;400&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../design-system/v0.2.1/tokens.css"><link rel="stylesheet" href="site.css">
+</head><body class="">
+<a class="skip" href="#main">Skip to content</a>
+<div class="proto"><div class="wrap"><b>Prototype</b><span>Layout and styling with placeholder content. Not a store; nothing here is a real product, price or policy.</span><nav aria-label="Prototype pages"><a href="index.html" aria-current="page">Home</a><a href="collection.html">Collection</a><a href="product.html">Product</a><a href="cart.html">Cart</a></nav></div></div>
+<header class="hdr"><div class="wrap">
+ <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html">Cart</a></div></details>
+ <a class="logo" href="index.html" aria-label="CASA MODE, home"><svg class="" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z" fill="currentColor"/></svg><span>CASA MODE</span></a>
+ <nav class="nav" aria-label="Main"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a></nav>
+ <div class="tools"><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
+</div></header>
+<main id="main" class="">
+<div class="wrap">
+ <section class="hero" aria-labelledby="h1">
+  <div class="slot" role="img" aria-label="Placeholder image: Hero photograph: a real room in natural light"><span>Hero photograph: a real room in natural light</span></div>
+  <div class="copy"><p class="eyebrow">[Collection or season label]</p><h1 id="h1">Fewer things, chosen well.</h1>
+   <p class="lead">[One supporting sentence, written from verified facts about the selected products.]</p>
+   <a class="btn" href="collection.html">Shop the selection</a></div>
+ </section>
+</div>
+<hr class="hr">
+<section class="s" aria-labelledby="c-h"><div class="wrap"><h2 id="c-h">Collections</h2>
+ <ul class="tiles"><li><a class="card" href="collection.html"><div class="slot" role="img" aria-label="Placeholder image: Collection photo" style="--ar:3/2"><span>Collection photo</span></div><span class="t">[Collection name 1]</span></a></li><li><a class="card" href="collection.html"><div class="slot" role="img" aria-label="Placeholder image: Collection photo" style="--ar:3/2"><span>Collection photo</span></div><span class="t">[Collection name 2]</span></a></li><li><a class="card" href="collection.html"><div class="slot" role="img" aria-label="Placeholder image: Collection photo" style="--ar:3/2"><span>Collection photo</span></div><span class="t">[Collection name 3]</span></a></li></ul>
+ <p class="small muted" style="margin-top:var(--s-4)">Only collections that contain real products appear in the real store. Three tiles are shown here as an example of the layout.</p>
+</div></section>
+<hr class="hr">
+<section class="s" aria-labelledby="f-h"><div class="wrap"><h2 id="f-h">Selected products</h2>
+ <ul class="grid m2"><li><a class="card" href="product.html"><div class="slot" role="img" aria-label="Placeholder image: Product photo, 4:5 portrait"><span>Product photo, 4:5 portrait</span></div><span class="t">[Product name 1]</span><span class="p">[Price]</span></a></li><li><a class="card" href="product.html"><div class="slot" role="img" aria-label="Placeholder image: Product photo, 4:5 portrait"><span>Product photo, 4:5 portrait</span></div><span class="t">[Product name 2]</span><span class="p">[Price]</span></a></li><li><a class="card" href="product.html"><div class="slot" role="img" aria-label="Placeholder image: Product photo, 4:5 portrait"><span>Product photo, 4:5 portrait</span></div><span class="t">[Product name 3]</span><span class="p">[Price]</span></a></li></ul>
+ <p class="small muted" style="margin-top:var(--s-4)">Desktop: 3 products = 3 columns (4 = 2×2, 5 = 3 + 2). Mobile: two columns; an odd last card spans both as a wide card. Hidden entirely when fewer than 3 real products exist.</p>
+</div></section>
+<hr class="hr">
+<section class="s" aria-labelledby="b-h"><div class="wrap">
+ <div class="divider" role="presentation"><svg class="" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z" fill="currentColor"/></svg></div>
+ <h2 id="b-h" style="text-align:center">[Brand philosophy headline]</h2>
+ <p class="muted" style="text-align:center;max-width:36rem;margin:0 auto var(--s-6)">[Short statement of how products are chosen. Only claims that can be shown as facts.]</p>
+ <div class="evid">
+  <div><h3>Materials</h3><p class="small muted">[Verified material facts go here.]</p></div>
+  <div><h3>Construction</h3><p class="small muted">[Verified construction facts go here.]</p></div>
+  <div><h3>Function</h3><p class="small muted">[Verified use and dimension facts go here.]</p></div>
+ </div>
+</div></section>
+</main>
+<footer class="ftr"><div class="wrap">
+ <div class="cols">
+  <div><h2>CASA MODE</h2><p class="small" style="color:var(--surface-dark-muted)">[One-line store description, written once the brand and products are confirmed.]</p></div>
+  <div><h2>Help</h2><ul><li>[Shipping policy: to be written and confirmed]</li><li>[Returns policy: to be written and confirmed]</li><li>[Contact: real contact route to be defined]</li></ul></div>
+  <div><h2>Legal</h2><ul><li>[Privacy policy: to be written]</li><li>[Terms: to be written]</li></ul></div>
+ </div>
+ <p class="fine">Footer links appear only for policies that are real and confirmed. Payment icons appear only for methods actually enabled. CitlaLiving is a provisional name without legal clearance.</p>
+</div></footer>
+<script src="site.js"></script>
+</body></html>
