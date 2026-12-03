@@ -2,7 +2,7 @@
 
 Status: working draft v0.2.1 (v0.1 and v0.2 are preserved unchanged next to it), prepared by Claude, Dec 2026. v0.2 responds to Ergo's independent review; see `AUDIT_RESPONSE.md`. Conceptual, not final brand assets. The brand name and the star are provisional and replaceable. No products, prices, reviews, suppliers or policies appear here; the real store shows only confirmed data.
 
-Files in this folder: `tokens.css` (all tokens and the holiday layer), `star-concept.svg` (placeholder symbol), `wireframes.html` (low-fidelity wireframes), this document.
+Files in this folder: `tokens.css` (all tokens and the holiday layer), `svg/` (`star-paths.json`, `concept/`, `clean-source/`: placeholder star symbols), `tools/` (helper scripts), `wireframes.html` (low-fidelity wireframes), `CHANGELOG.md`, `AUDIT_RESPONSE.md`, this document.
 
 ## 1. Principles
 1. Editorial home brand, not a marketplace: few products, strong photography, calm layout.
@@ -14,7 +14,7 @@ Files in this folder: `tokens.css` (all tokens and the holiday layer), `star-con
 ## 2. Naming and replaceability
 - Documents use: `CASA MODE — CitlaLiving (provisional)`. `MODO CASA` is legacy file naming only.
 - In templates the brand name is read from the store name setting and the logo asset, so replacing it does not require rebuilding templates. Beyond templates, a real rename also touches: page titles, metadata and structured data; transactional emails; legal texts; social profiles and domain; packaging; customer support scripts. These are not template work but must be budgeted before adopting or changing the name.
-- The logo is an asset slot (SVG). The star lives in one file (`star-concept.svg`) used for favicon, divider and packaging concept.
+- The logo is an asset slot (SVG). The star is defined once, in `svg/star-paths.json` (conceptual originals: `svg/concept/star-concept.svg`), used for favicon, divider and packaging concept.
 - Brand story: CITLALI is documented as a Nahuatl form meaning "star". We do not claim that CITLA means star or is a confirmed abbreviation. Keep it as creative inspiration until there is linguistic evidence. Name, pronunciation, spelling in the US and trademark checks are still pending: no public branding or domain yet.
 
 ## 3. Color

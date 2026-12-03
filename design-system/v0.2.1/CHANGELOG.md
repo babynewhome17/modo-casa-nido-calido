@@ -15,6 +15,10 @@ Changes
 - `tokens.css`: reduced-motion rules preserved (`--dur:0ms` plus the safety-net block).
 - `design-system.md`: section 10 rewritten (source of truth, concept vs clean-source); section 6e reduced motion; grid rule (3 columns under 8 products; home row 3 = 3 columns, 4 = 2x2, 5 = 3+2).
 
+Documentation corrections (after review)
+- `AUDIT_RESPONSE.md` and `design-system.md` now point to the real repository layout (`../v0.1/`, `svg/...`) instead of the sandbox folder name `casa-mode-design-system_v0.1` and a root-level `star-concept.svg`.
+- The historical files `../v0.2/AUDIT_RESPONSE.md` and `../v0.2/design-system.md` still mention `casa-mode-design-system_v0.1` / `casa-mode-design-system`. They were left unchanged on purpose (historical versions); that name was the sandbox folder for v0.1 and corresponds to `design-system/v0.1/` in this repository.
+
 Observed
 - In the re-created environment the previously clean SVGs were found with a C2PA manifest again (about 8 KB, hashes not matching `SHA256SUMS`). They were regenerated with `make_svgs.py`; the hashes then matched the recorded ones exactly. `SHA256SUMS` uses bare filenames relative to `svg/clean-source/`, so verify from inside that folder. From the repository root: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)`.
 
