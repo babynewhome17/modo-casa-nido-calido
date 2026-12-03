@@ -64,7 +64,7 @@ Primary responsibilities:
 - Coordinate tasks between Claude, Ergo and the user.
 - Help maintain consistency between business objectives and technical implementation.
 
-ChatGPT temporarily handles independent review and coordination when Ergo is unavailable.
+Ergo has resumed its role as independent technical reviewer (it was temporarily unavailable earlier in December 2026). ChatGPT continues with strategy, research and coordination, and may give additional independent review. Responsibilities are unchanged.
 
 ### User — Project Owner and Final Decision-Maker
 
@@ -163,19 +163,18 @@ The eight-point star is a conceptual graphic, not an approved final brand mark.
 ## 6. CURRENT PROJECT STATUS
 
 ### Design system
-- v0.1 preserved as historical reference.
-- v0.2 is the current working design-system direction.
+- v0.1 and v0.2 preserved as separate historical versions (`design-system/v0.1/`, `design-system/v0.2/`).
+- v0.2.1 is the current **candidate** design-system version, on branch `design-system-v0.2.1` (`design-system/v0.2.1/`). It is **not yet merged into `main`**; the user retains final approval of the merge.
 - `tokens.css` contains semantic color, typography, spacing and motion tokens.
 - `wireframes.html` contains low-fidelity Home, Collection, Product and Cart layouts.
 - Four conceptual star variants have documented paths and colors in `star-paths.json`.
 - `make_svgs.py` generates clean SVG source files.
 - `motion-check.sh` is a preliminary audit tool, not an accessibility certification.
 
-Pending verification:
-- Confirm all v0.2 files are committed to GitHub.
-- Confirm the root README accurately describes the repository.
-- Verify generated SVG files.
-- Preserve original SVGs separately.
+Pending:
+- Independent review (Ergo) of v0.2.1 and the user's decision on merging the pull request into `main`.
+- Re-verify generated SVG files before use: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)` from the repository root. Delivered SVG files may be re-signed with Content Credentials; the clean source is regenerated with `tools/make_svgs.py`.
+- Original SVGs are kept separately in `design-system/v0.2.1/svg/concept/`.
 - Test reduced-motion behavior in the actual implementation.
 - Verify font files and licenses.
 - Perform real accessibility and device testing when implementation exists.
@@ -188,7 +187,7 @@ This is the next major business priority.
 
 ## 7. CURRENT PRIORITIES
 
-1. Integrate and verify the latest v0.2 documentation and tools in GitHub.
+1. Review v0.2.1 (candidate on branch `design-system-v0.2.1`) and decide on merging it into `main`.
 2. Establish this shared project context and keep it updated.
 3. Begin operational research of 15–20 product candidates.
 4. Compare candidates using evidence and consistent criteria.
@@ -205,6 +204,8 @@ Record significant decisions here.
 | 2026-12-03 | GitHub becomes the shared project source of truth | Continuity between AI assistants | Active |
 | 2026-12-03 | Keep v0.1 and v0.2 separate | Preserve project history | Required |
 | 2026-12-03 | Product validation takes priority over Shopify development | Avoid building before validating the business | Active |
+| 2026-12-03 | Design system v0.2.1 is a candidate on branch `design-system-v0.2.1`, not merged into `main` | User retains final approval; v0.1 and v0.2 preserved | Pending user approval |
+| 2026-12-03 | Ergo resumed as independent technical reviewer | Earlier temporary unavailability ended; roles unchanged | Active |
 
 Add new decisions rather than silently replacing previous ones.
 

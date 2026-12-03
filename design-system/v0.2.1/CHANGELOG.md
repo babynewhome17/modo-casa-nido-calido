@@ -3,7 +3,7 @@
 All star assets are conceptual, not approved brand assets.
 
 ## v0.2.1 (Dec 2026) — current
-Responds to a second independent review (coordination: ChatGPT; Ergo not participating).
+Responds to a second independent review (coordination: ChatGPT; Ergo, who was unavailable during this work, has since resumed as independent technical reviewer).
 
 Changes
 - `wireframes.html`: the Home desktop grid with three displayed items used a 4-column class (`g4`); it now uses `g3`. Rendered check in Chromium: Home grid = 3 columns for 3 items; no horizontal overflow at 1280 px and 390 px.
@@ -16,7 +16,7 @@ Changes
 - `design-system.md`: section 10 rewritten (source of truth, concept vs clean-source); section 6e reduced motion; grid rule (3 columns under 8 products; home row 3 = 3 columns, 4 = 2x2, 5 = 3+2).
 
 Observed
-- In the re-created environment the previously clean SVGs were found with a C2PA manifest again (about 8 KB, hashes not matching `SHA256SUMS`). They were regenerated with `make_svgs.py`; the hashes then matched the recorded ones exactly. Verify with `sha256sum -c svg/clean-source/SHA256SUMS` before use.
+- In the re-created environment the previously clean SVGs were found with a C2PA manifest again (about 8 KB, hashes not matching `SHA256SUMS`). They were regenerated with `make_svgs.py`; the hashes then matched the recorded ones exactly. `SHA256SUMS` uses bare filenames relative to `svg/clean-source/`, so verify from inside that folder. From the repository root: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)`.
 
 Not done / not tested
 - No screen-reader, assistive-technology, real-device or OS reduced-motion testing. `motion-check.sh` on this folder found only the reduced-motion safety net in `tokens.css`; there is no theme yet, so nothing else could be checked.

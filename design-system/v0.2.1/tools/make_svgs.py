@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Recreate plain production-source SVGs (no metadata) from svg/star-paths.json. Usage: python3 tools/make_svgs.py"""
+"""Recreate plain production-source SVGs (no metadata) from svg/star-paths.json. Usage: python3 tools/make_svgs.py
+Verify (SHA256SUMS uses filenames relative to svg/clean-source/): cd svg/clean-source && sha256sum -c SHA256SUMS"""
 import json,os,hashlib
 base=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","svg");d=json.load(open(os.path.join(base,"star-paths.json")));out=os.path.join(base,"clean-source");os.makedirs(out,exist_ok=True)
 sums=[]

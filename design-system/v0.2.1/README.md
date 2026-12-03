@@ -17,7 +17,7 @@ Prepared by Claude (lead developer), Dec 2026. Current version: v0.2.1. Previous
 | `design-system.md` | Principles, palette with computed contrast, typography, shape, responsive rules, 17 reusable components, photography direction, holiday layer, star notes, rules against invented data, review checklist, open decisions |
 | `tokens.css` | All design tokens, semantic roles, and the reversible holiday layer (`data-theme="holiday"`) |
 | `svg/star-paths.json` | Single source of truth for the four conceptual star variants |
-| `svg/clean-source/` | SVGs generated from the JSON (no metadata) + `SHA256SUMS` |
+| `svg/clean-source/` | SVGs generated from the JSON (no metadata) + `SHA256SUMS`. Verify from the repository root with `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)` |
 | `svg/concept/` | v0.2 conceptual originals, kept as delivered (carry a C2PA block) |
 | `tools/` | `make_svgs.py` (generator), `motion-check.sh` (preliminary audit helper, not proof of compliance), `strip_svg_metadata.py` (last resort, not part of the workflow) |
 | `CHANGELOG.md` | What changed per version, what was and was not tested |
