@@ -1,0 +1,29 @@
+{
+ "viewBox": "0 0 100 100",
+ "paths": {
+  "main": "M50.0 4.0 L54.2 39.8 L71.2 28.8 L60.2 45.8 L96.0 50.0 L60.2 54.2 L71.2 71.2 L54.2 60.2 L50.0 96.0 L45.8 60.2 L28.8 71.2 L39.8 54.2 L4.0 50.0 L39.8 45.8 L28.8 28.8 L45.8 39.8Z",
+  "small": "M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z"
+ },
+ "files": {
+  "star-brown.svg": [
+   "main",
+   "#3A2B20",
+   "Eight-point star (concept)"
+  ],
+  "star-ivory.svg": [
+   "main",
+   "#FAF6EE",
+   "Eight-point star (concept)"
+  ],
+  "star-champagne.svg": [
+   "main",
+   "#C9AA6B",
+   "Eight-point star (concept)"
+  ],
+  "star-small-brown.svg": [
+   "small",
+   "#3A2B20",
+   "Eight-point star, small-size version (concept)"
+  ]
+ }
+}
