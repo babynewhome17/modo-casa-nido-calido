@@ -16,11 +16,11 @@ Changes
 - `design-system.md`: section 10 rewritten (source of truth, concept vs clean-source); section 6e reduced motion; grid rule (3 columns under 8 products; home row 3 = 3 columns, 4 = 2x2, 5 = 3+2).
 
 Changes after Ergo's first-pass review (static review; see `../../audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`)
-- M1: `tools/make_svgs.py` now serializes once to UTF-8 bytes, writes in binary and hashes exactly those bytes (LF on every OS), reads the JSON as UTF-8 and XML-escapes values. `.gitattributes` pins LF for `svg/clean-source/*`. Output is byte-identical to before (same four hashes). Verified on Linux only.
+- M1: `tools/make_svgs.py` now serializes once to UTF-8 bytes, writes in binary and hashes exactly those bytes (LF on every OS), reads the JSON as UTF-8 and XML-escapes values. `.gitattributes` pins LF for `svg/clean-source/*`. Output is byte-identical to before (same four hashes). Verified on Linux only (Windows/macOS not verified; see design-system.md section 10 for the minimum Windows evidence).
 - M2: `--line` documented as decorative (about 1.51:1 on ivory); design-system.md 6b now requires a control-border token (3:1) before forms. No token was added yet.
 - B1: README (root and v0.2.1), CHANGELOG now label v0.2.1 as a candidate pending approval, not merged.
 - B2: `../v0.1/`, `../v0.2/` paths; the historical strip-metadata instruction in `AUDIT_RESPONSE.md` is marked superseded.
-- B3: grid/orphan rule rewritten with proposed behaviour for 6/7 products and mobile (pending owner confirmation).
+- B3: grid/orphan rule rewritten for 6/7 products and mobile; accepted by the project owner (Dec 3, 2026), with the criterion that the mobile two-column card is an intentional wide card (defined aspect ratio and crop, logical reading order).
 - B4: `motion-check.sh` and design-system.md 6e state the script's limits and that it always exits 0.
 
 Documentation corrections (after review)

@@ -172,7 +172,7 @@ The eight-point star is a conceptual graphic, not an approved final brand mark.
 - `motion-check.sh` is a preliminary audit tool, not an accessibility certification.
 
 Pending:
-- Independent review of v0.2.1: Ergo's first-pass static review received (no critical/high findings; 2 medium, 4 low). Responses are on the branch (`audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`). Ergo's confirmation of the fixes and the user's decision on merging the pull request into `main` remain pending.
+- Independent review of v0.2.1: Ergo's first-pass static review received (no critical/high findings; 2 medium, 4 low). Responses are on the branch (`audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`). Formal closure of B1, B2 and B4 after Ergo inspects the diff, and the user's decision on merging the pull request into `main` remain pending.
 - Re-verify generated SVG files before use: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)` from the repository root. Delivered SVG files may be re-signed with Content Credentials; the clean source is regenerated with `tools/make_svgs.py`.
 - Original SVGs are kept separately in `design-system/v0.2.1/svg/concept/`.
 - Test reduced-motion behavior in the actual implementation.
