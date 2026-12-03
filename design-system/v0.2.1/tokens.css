@@ -4,7 +4,7 @@
   --color-ivory:#FAF6EE;      /* page background */
   --color-warm-white:#FFFDF8;  /* cards, header */
   --color-sand:#EADFCF;        /* subtle surfaces */
-  --color-sand-deep:#D9C9B1;  /* borders, dividers */
+  --color-sand-deep:#D9C9B1;  /* DECORATIVE borders/dividers only (about 1.5:1 on ivory); not enough as the only visible boundary of a control, see design-system.md 6b */
   --color-taupe:#6B5E52;      /* secondary text */
   --color-brown:#3A2B20;      /* body text, primary buttons */
   --color-brown-deep:#241912;/* headings, dark surfaces */

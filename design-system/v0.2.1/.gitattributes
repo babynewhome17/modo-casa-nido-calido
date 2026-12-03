@@ -1,0 +1,2 @@
+# Keep generated SVG sources and their checksum manifest byte-stable across operating systems
+svg/clean-source/* text eol=lf

@@ -1,6 +1,6 @@
 # CASA MODE — CitlaLiving (provisional): lightweight design system
 
-Prepared by Claude (lead developer), Dec 2026. Current version: v0.2.1. Previous versions are preserved unchanged: v0.1 in `../v0.1/` and v0.2 in `../v0.2/` (see `CHANGELOG.md`). This folder contains the visual system and low-fidelity wireframes only. It is not the v6 store and not a Shopify theme.
+Prepared by Claude (lead developer), Dec 2026. Version: v0.2.1, a candidate on branch `design-system-v0.2.1` (PR #1), pending the project owner's approval and not yet merged into `main`. Previous versions are preserved unchanged: v0.1 in `../v0.1/` and v0.2 in `../v0.2/` (see `CHANGELOG.md`). This folder contains the visual system and low-fidelity wireframes only. It is not the v6 store and not a Shopify theme.
 
 ## Current direction (source: project owner's latest decisions; prevails over older files)
 - Names: **CASA MODE** is the internal project name. **CitlaLiving** is a provisional, replaceable commercial brand, not approved or legally cleared. **MODO CASA** is legacy file naming only. No domain or public brand email yet.
@@ -34,7 +34,7 @@ No products, prices, reviews, ratings, certifications, stock, delivery promises,
 
 ## Change log
 - v0.2.1 (Dec 2026): Home wireframe grid fixed (g4 to g3); clean SVGs generated from `svg/star-paths.json`; reduced-motion rules kept; `motion-check.sh` added as a preliminary tool. Details in `CHANGELOG.md`.
-- v0.2 (Dec 2026): responds to Ergo's review (see `AUDIT_RESPONSE.md`). Dark-surface role pairs and focus fix in `tokens.css`; holiday layer no longer darkens `--surface-alt`; accessibility criteria, states and name-replacement scope added to the documentation; wireframe states added; star variants and legibility test. v0.1 preserved in `casa-mode-design-system_v0.1`.
+- v0.2 (Dec 2026): responds to Ergo's review (see `AUDIT_RESPONSE.md`). Dark-surface role pairs and focus fix in `tokens.css`; holiday layer no longer darkens `--surface-alt`; accessibility criteria, states and name-replacement scope added to the documentation; wireframe states added; star variants and legibility test. v0.1 preserved in `../v0.1/`.
 - v0.1 (Dec 2026): first version of all four files. Created by Claude. Nothing earlier was modified or deleted (v4, the v5 board and the sourcing workbook are untouched).
 
 ## Known limits

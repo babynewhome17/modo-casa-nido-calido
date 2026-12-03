@@ -55,7 +55,7 @@ Radius 2–4 px by default (8 px max for images/drawers); no pills, no arches, n
 ## 6. Layout and responsive rules
 - Mobile-first. Breakpoints: 640 / 960 / 1280 px. Max container 1200 px; side gutters 16 / 24 / 32 px.
 - Touch targets at least 44 px. Body text at least 16 px. No horizontal page scroll; wide content scrolls inside its own container.
-- Product grids: 2 columns on mobile, 3 on tablet, up to 4 on desktop only when the list has 8 or more products; fewer than 8 products use 3 columns. Home featured row (3–5 validated products): 3 products = 3 columns; 4 products = 2×2; 5 products = 3 + 2. Never leave a single orphan card.
+- Product grids: 2 columns on mobile, 3 on tablet, up to 4 on desktop only when the list has 8 or more products; fewer than 8 products use 3 columns. Home featured row on desktop (3–5 validated products): 3 products = 3 columns; 4 products = 2×2; 5 products = 3 + 2 (no orphan). Proposed rules for the other cases (to be confirmed by the owner): collection grids may end with an incomplete last row (for example 7 products in 3 columns = 3 + 3 + 1), left-aligned and never stretched; on mobile (2 columns) an odd final card spans both columns instead of sitting alone, so 3 or 5 featured products do not leave a lone half-width card. The wireframes show the desktop Home row only.
 - Header: compact on mobile (menu, logo, search, cart); navigation lists only categories that have real products.
 - Hero: image first on mobile, headline and one primary action. No auto-rotating carousels.
 - Filters and sort: sticky bar on mobile that opens a full-screen drawer; sidebar only on desktop when a collection has more than about 12 products.
@@ -70,6 +70,7 @@ Required before any component is built in a theme:
 - All clickable controls are real `button` or `a` elements. Icon-only controls (search, cart, close, quantity plus/minus) have accessible names; the cart count is announced when it changes.
 - Forms: visible labels (not placeholder-only), errors in text next to the field and summarized at the top, announced to assistive technology; never color alone.
 - Focus: every interactive element has a visible focus indicator with at least 3:1 contrast against adjacent colors. Use `--focus` (ink on light surfaces) and the `.surface-dark` roles (champagne on dark surfaces). Measured in a browser: focus on ivory 5.76:1, on sand 4.72:1, on dark brown 7.72:1, on holiday green 5.55:1.
+- Control boundaries (WCAG 1.4.11 non-text contrast): `--line` (sand-deep `#D9C9B1`, about 1.51:1 on ivory and 1.62:1 on white) is decorative only. It must not be the only visual cue that identifies an input, select, checkbox, radio or similar control. Before any form is designed, add a control-border token (or another visual cue) that reaches at least 3:1 against adjacent colors, and verify it in every state (default, hover, focus, error, disabled). Not yet defined.
 - Touch targets at least 44 px in production (the 34 px buttons in the wireframes are low-fidelity only and must not be copied).
 - Testing before launch: keyboard-only pass, screen reader pass on key flows, zoom to 200%, reduced motion. Not yet done: nothing here has been tested with real assistive technology.
 
@@ -102,7 +103,7 @@ Implemented so far: `tokens.css` sets `--dur:0ms` and adds a global override und
 3. JavaScript animations (drawer slides, gallery, `Element.animate`, `requestAnimationFrame`, timers) must read `window.matchMedia('(prefers-reduced-motion: reduce)')` and react to changes.
 4. No autoplaying video, auto-rotating carousels, marquees or parallax. Essential information never depends on motion.
 5. Third-party apps and widgets (reviews, chat, popups) must be checked individually; they can ignore the CSS safety net.
-6. Checking: run `tools/motion-check.sh` on the theme before launch (it lists every transition, animation, keyframe, autoplay and timer for manual review), then test with the operating-system reduced-motion setting on real devices.
+6. Checking: run `tools/motion-check.sh` on the theme before launch (a preliminary, line-based grep helper that lists transition, animation, keyframe, autoplay and timer constructs for manual review). Known limits: it filters whole lines, so a line that also contains `prefers-reduced-motion` or `!important` can hide other constructs on the same line; a minified line with several transitions passes if it contains one `var(--dur)`; it always exits 0 and must not be used as a CI gate. If this is ever automated, use a real CSS/JS parser. Then test with the operating-system reduced-motion setting on real devices.
 What has actually been tested: only the token file and a synthetic test page in Chromium with reduced motion emulated (see `CHANGELOG.md`). The theme does not exist yet, so conformance of an eventual implementation is unverified.
 
 ## 7. Reusable components (Shopify-section friendly)
