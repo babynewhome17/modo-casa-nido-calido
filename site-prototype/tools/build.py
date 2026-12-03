@@ -24,10 +24,10 @@ def page(fn,title,body,main_cls="",body_cls=""):
 <a class="skip" href="#main">Skip to content</a>
 <div class="proto"><div class="wrap"><b>Prototype</b><span>Layout and styling with placeholder content. Not a store; nothing here is a real product, price or policy.</span><nav aria-label="Prototype pages">{bar}</nav></div></div>
 <header class="hdr"><div class="wrap">
- <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel">{cats}<a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html">Cart</a></div></details>
+ <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel">{cats}<button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html">Cart</a></div></details>
  <a class="logo" href="index.html" aria-label="CASA MODE, home">{STAR()}<span>CASA MODE</span></a>
  <nav class="nav" aria-label="Main">{cats}</nav>
- <div class="tools"><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
+ <div class="tools"><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
 </div></header>
 <main id="main" class="{main_cls}">
 {body}
@@ -93,14 +93,14 @@ prod=f'''<div class="wrap">
  <nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="collection.html">[Collection name]</a></li><li aria-current="page">[Product name]</li></ol></nav>
  <div class="pdp">
   <div class="gal" aria-label="Product images">
-   <div class="strip" tabindex="0" aria-label="Image gallery, scroll sideways or use the buttons below">{"".join(slot("Photo "+str(i)+" of 5: "+t,"4/5",id=f"g{i}") for i,t in enumerate(shots,1))}</div>
-   <div class="nav2"><a href="#g1" data-i="1" aria-current="true" aria-label="Image 1">1</a><a href="#g2" data-i="2" aria-label="Image 2">2</a><a href="#g3" data-i="3" aria-label="Image 3">3</a><a href="#g4" data-i="4" aria-label="Image 4">4</a><a href="#g5" data-i="5" aria-label="Image 5">5</a><span class="pos" aria-live="polite">Image 1 of 5</span></div>
+   <div class="strip" role="region" tabindex="0" aria-label="Image gallery, scroll sideways or use the numbered buttons below">{"".join(slot("Photo "+str(i)+" of 5: "+t,"4/5",id=f"g{i}") for i,t in enumerate(shots,1))}</div>
+   <div class="nav2"><a href="#g1" data-i="1" aria-label="Image 1">1</a><a href="#g2" data-i="2" aria-label="Image 2">2</a><a href="#g3" data-i="3" aria-label="Image 3">3</a><a href="#g4" data-i="4" aria-label="Image 4">4</a><a href="#g5" data-i="5" aria-label="Image 5">5</a><span class="pos" aria-live="polite">Image 1 of 5</span></div>
   </div>
   <div class="info">
    <p class="eyebrow">[Collection name]</p>
    <h1>[Product name]</h1>
    <p class="price">[Price]</p>
-   <form action="cart.html" onsubmit="return true">
+   <form id="add" action="cart.html">
     <fieldset><legend>Variant (only if the product has real variants)</legend>
      <div class="opts"><label><input type="radio" name="v" checked><span>[Variant A]</span></label><label><input type="radio" name="v"><span>[Variant B]</span></label><label><input type="radio" name="v" disabled><span>[Variant C] · Unavailable</span></label></div>
     </fieldset>
@@ -117,11 +117,11 @@ prod=f'''<div class="wrap">
  <div class="opt" style="margin-bottom:var(--s-4)"><b>Reviews</b>[Hidden until real, verified reviews exist.]</div>
  <div class="opt"><b>Related products</b>[Hidden when fewer than 3 real items exist.]</div>
 </div>
-<div class="sticky" role="region" aria-label="Quick add to cart"><span class="pr">[Price]</span><button class="btn" type="button" onclick="document.querySelector('form').requestSubmit()">Add to cart</button></div>'''
+<div class="sticky" role="region" aria-label="Quick add to cart"><span class="pr">[Price]</span><button class="btn" type="submit" form="add">Add to cart</button></div>'''
 # CART
 def line(i):
     return f'''<li class="line">{slot("Product photo","4/5")}<div class="meta"><a href="product.html" class="t" style="font-weight:600">[Product name {i}]</a><p class="small muted" style="margin:0">[Variant]</p></div>
- <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product {i}">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product {i}"><button type="button" data-d="+" aria-label="Increase quantity of product {i}">+</button></div><span>[Price]</span><a class="rm" href="#">Remove</a></div></li>'''
+ <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product {i}">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product {i}"><button type="button" data-d="+" aria-label="Increase quantity of product {i}">+</button></div><span>[Price]</span><button type="button" class="na rm" aria-disabled="true">Remove<span class="sr"> product {i} (not built in this prototype)</span></button></div></li>'''
 cart=f'''<div class="wrap" data-state="items">
  <nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Cart</li></ol></nav>
  <h1>Cart</h1>
@@ -130,8 +130,8 @@ cart=f'''<div class="wrap" data-state="items">
   <ul class="lines" aria-label="Cart items">{line(1)}{line(2)}</ul>
   <aside class="sum" aria-label="Order summary"><h2 style="font-size:var(--fs-h3)">Summary</h2>
    <dl><div class="r"><dt>Subtotal</dt><dd style="margin:0">[Amount]</dd></div><div class="r"><dt>Shipping and taxes</dt><dd style="margin:0">Calculated at checkout</dd></div><div class="r tot"><dt>Total</dt><dd style="margin:0">[Shown once calculated]</dd></div></dl>
-   <button class="btn block" type="button" aria-describedby="co">Checkout</button>
-   <p id="co" class="small muted" style="margin:var(--s-3) 0 0">Checkout is hosted by Shopify and only branded by us. It is not connected in this prototype.</p>
+   <button class="btn block" type="button" aria-disabled="true" aria-describedby="co">Checkout</button>
+   <p id="co" class="small muted" style="margin:var(--s-3) 0 0">Checkout is hosted by Shopify and only branded by us. It is not connected in this prototype, so this button does nothing.</p>
   </aside>
  </div>
  <div class="empty st-empty"><h2>Your cart is empty</h2><p class="muted">Browse the collections to find something to add.</p><a class="btn" href="collection.html">View collections</a></div>

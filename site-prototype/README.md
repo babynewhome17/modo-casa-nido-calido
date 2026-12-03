@@ -27,14 +27,17 @@ Open `index.html` in a browser from the repository (it expects `../design-system
 - Grid columns: Home and Collection 3 columns at 768 and 1280, 2 at 390; the odd last card spans both columns at 390.
 - Interactive targets measured at least 44 px in both dimensions at 390, 768 and 1280.
 - A scripted check of text against its effective background found no pair below 4.5:1 (3:1 for large text) on the four pages. It is a heuristic over computed colors, not an accessibility audit.
+- After the first independent review (Dec 3, 2026), re-run with the fixes: no overflow at 320, 360, 390, 768 and 1280 px; targets and contrast heuristic with no findings; the JavaScript-disabled and JavaScript-enabled behaviours listed above; the selected variant shows a check mark in addition to color; the gallery strip has `role="region"`.
 - Behaviour: mobile menu opens, quantity changes, gallery position label follows the selected image, sticky bar shows at 390 and not at 1280, cart empty state toggles, skip link appears on first Tab, focus outline 2 px, `--dur` is 0 ms and the button transition about 0.01 ms with reduced motion emulated.
-- Pages stay usable with JavaScript disabled, except that without JavaScript the cart shows only the "with items" state.
+- With JavaScript disabled (Chromium, JS turned off): both Add to cart buttons submit the form and reach the cart (the sticky one through `form="add"`); the native menu opens; the gallery anchors still scroll to each image. Controls that need JavaScript are hidden there: quantity +/- buttons (the number field stays editable), the gallery position label, the current-image marker and the cart state switch (the cart then shows only the "with items" state).
 
 ## Not done, not tested, and open
 - **Control borders (M2, blocking before real forms):** the sort select, quantity fields and variant buttons use a `--text` border because the decorative `--line` is only about 1.5:1. No dedicated control-border token has been defined or verified in every state. This is a stopgap, not the final answer.
 - Screen readers, a real keyboard-only walkthrough on devices, other browsers (Safari, Firefox) and real devices: not tested. Windows and macOS: not verified (also for the SVG checksum workflow, M1).
 - Fonts: Fraunces and Manrope load from Google Fonts here; they are proposals with no licence or self-hosting decision. In a restricted environment the fallback stacks apply.
-- Search, account, filters, pagination, 404, policy and contact pages are not built; the menu panel is the only mobile panel. Search links are inert placeholders.
+- Search, account, filters, pagination, 404, policy and contact pages are not built; the menu panel is the only mobile panel.
+- **Mobile menu is a non-modal disclosure (`<details>`).** The drawer requirements of design-system.md 6b/6d (full-height panel, focus containment, inert background, focus return, Escape) are **not implemented and not verified**; this menu must not be read as validating them.
+- Search, Remove and Checkout are `aria-disabled` buttons that do nothing and say so in their accessible name or nearby text (Search and Remove are drawn struck through to read as unavailable). Nothing simulates a completed action.
 - No photography: image slots only. The photography standard (five shots, 4:5) is documented, nothing is shot.
 - The brand name CitlaLiving is provisional and not cleared; "CASA MODE" is shown as a replaceable placeholder name. The star is conceptual and untested at favicon size.
 - The headline "Fewer things, chosen well." is a provisional line carried over from the v4 prototype, not approved copy.

@@ -1,6 +1,7 @@
 /* Minimal progressive enhancement. The pages are readable without it. */
 (function(){
   var d=document;
+  d.documentElement.classList.add('js'); // enables the JS-only controls styled in site.css
   // Quantity steppers
   d.querySelectorAll('.qty').forEach(function(q){
     var i=q.querySelector('input');

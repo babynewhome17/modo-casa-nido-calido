@@ -95,7 +95,18 @@ section.s{padding:var(--s-7) 0}
 .gal .nav2{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;margin-top:var(--s-3)}
 .gal .nav2 a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-min);min-height:var(--tap-min);border:1px solid var(--text);border-radius:var(--radius);text-decoration:none;font-size:var(--fs-small);font-weight:600;background:var(--surface)}
 .gal .nav2 a[aria-current="true"]{background:var(--btn-bg);color:var(--btn-text)}
-.gal .pos{margin-left:auto;font-size:var(--fs-small);color:var(--text-muted)}
+.gal .pos{display:none;margin-left:auto;font-size:var(--fs-small);color:var(--text-muted)}
+.js .gal .pos{display:block}
+/* Controls that only work with JavaScript stay hidden without it */
+.qty button,.statelinks{display:none}
+.js .qty button{display:inline-block}
+.js .statelinks{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Placeholder controls that do nothing: look like text links, state it, never act */
+.na{background:none;border:0;padding:0 var(--s-2);min-height:var(--tap-min);min-width:var(--tap-min);font:600 var(--fs-small) var(--font-body);color:var(--text-muted);cursor:not-allowed;text-decoration:line-through;text-decoration-thickness:1px}
+.hdr .tools .na{padding:0 var(--s-2)}
+.menu .panel .na{display:flex;align-items:center;width:100%;text-align:left;padding:0 var(--s-3);border-top:var(--border);border-radius:0}
+.line .na.rm{font-weight:400}
 .price{font-size:1.5rem;margin:0 0 var(--s-4)}
 fieldset{border:0;margin:0 0 var(--s-4);padding:0;min-width:0}
 legend{font-size:var(--fs-small);font-weight:600;padding:0;margin-bottom:var(--s-2)}
@@ -104,6 +115,7 @@ legend{font-size:var(--fs-small);font-weight:600;padding:0;margin-bottom:var(--s
 .opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .opts span{display:inline-flex;align-items:center;min-height:var(--tap-min);padding:0 var(--s-4);border:1px solid var(--text);border-radius:var(--radius);background:var(--surface);font-size:var(--fs-small);font-weight:600}
 .opts input:checked+span{background:var(--btn-bg);color:var(--btn-text)}
+.opts input:checked+span::before{content:"✓";margin-right:var(--s-2)} /* selection is not shown by color alone */
 .opts input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
 .opts input:disabled+span{background:var(--surface-alt);text-decoration:line-through;cursor:not-allowed}
 details.acc{border-top:var(--border)}
@@ -171,5 +183,5 @@ body.has-sticky{padding-bottom:calc(var(--tap-min) + var(--s-6))}
   .cart{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--s-7)}
 }
 @media (max-width:359px){
-  .hdr .tools a:first-child{display:none} /* Search stays reachable in the menu panel */
+  .hdr .tools .na{display:none} /* the Search placeholder stays in the menu panel */
 }
