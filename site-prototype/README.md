@@ -4,6 +4,8 @@ Home, Collection, Product and Cart styled with the real tokens of `design-system
 
 Built on the visual direction the project owner approved from the preview (Dec 3, 2026): keep the identity and refine. The owner will review the individual pages and details before the design is considered final.
 
+**Status and open items:** see `OPEN_ITEMS.md`. The owner approved moving to the detailed visual review with explicit conditions: P-M1 stays unverified until independently executed, P-M2 (menu is a disclosure, not a drawer) stays open, M2 (control-border contrast) blocks real forms, and the approval is not an accessibility certification, final design approval or Shopify readiness.
+
 ## Files
 | File | What it is |
 |---|---|

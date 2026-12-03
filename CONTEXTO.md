@@ -206,6 +206,7 @@ Record significant decisions here.
 | 2026-12-03 | Product validation takes priority over Shopify development | Avoid building before validating the business | Active |
 | 2026-12-03 | Design system v0.2.1 merged into `main` (PR #1, `49a502e`) | Project owner approved after independent static review; v0.1 and v0.2 preserved | Done |
 | 2026-12-03 | Keep the preview's visual direction and refine Home, Collection, Product and Cart (`site-prototype/`) | Owner likes the direction; will review pages in detail before finalising; no Shopify implementation yet | Candidate, pending owner review |
+| 2026-12-03 | Owner approved the static review of `site-prototype/` and moving to the detailed visual review, with conditions (see `site-prototype/OPEN_ITEMS.md`): P-M1 unverified until independently executed; P-M2 open (disclosure, not drawer); M2 blocks real forms; not an accessibility certification, final design approval or Shopify readiness | Keep track of everything still to validate | Active; PR #3 not merged |
 | 2026-12-03 | Ergo resumed as independent technical reviewer | Earlier temporary unavailability ended; roles unchanged | Active |
 
 Add new decisions rather than silently replacing previous ones.
