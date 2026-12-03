@@ -1,0 +1,202 @@
+diff --git a/CONTEXTO.md b/CONTEXTO.md
+index 76f6f6b..e5987c8 100644
+--- a/CONTEXTO.md
++++ b/CONTEXTO.md
+@@ -172,7 +172,7 @@ The eight-point star is a conceptual graphic, not an approved final brand mark.
+ - `motion-check.sh` is a preliminary audit tool, not an accessibility certification.
+ 
+ Pending:
+-- Independent review (Ergo) of v0.2.1 and the user's decision on merging the pull request into `main`.
++- Independent review of v0.2.1: Ergo's first-pass static review received (no critical/high findings; 2 medium, 4 low). Responses are on the branch (`audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`). Formal closure of B1, B2 and B4 after Ergo inspects the diff, and the user's decision on merging the pull request into `main` remain pending.
+ - Re-verify generated SVG files before use: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)` from the repository root. Delivered SVG files may be re-signed with Content Credentials; the clean source is regenerated with `tools/make_svgs.py`.
+ - Original SVGs are kept separately in `design-system/v0.2.1/svg/concept/`.
+ - Test reduced-motion behavior in the actual implementation.
+diff --git a/README.md b/README.md
+index a7f2062..9b066cc 100644
+--- a/README.md
++++ b/README.md
+@@ -4,8 +4,8 @@ Working repository for **CASA MODE** (internal project name). **CitlaLiving** is
+ 
+ US-only curated home-goods dropshipping store (English, USD, Shopify not created yet). Current priority: operational product and supplier validation. No Shopify theme and no v6 yet.
+ 
+-## Current design system: v0.2.1
+-`design-system/v0.2.1/` (start with its `README.md` and `CHANGELOG.md`). Tokens, documentation and low-fidelity wireframes only; star assets are conceptual, not approved brand assets.
++## Design system candidate: v0.2.1 (not yet merged)
++`design-system/v0.2.1/` (start with its `README.md` and `CHANGELOG.md`). It lives on branch `design-system-v0.2.1` (PR #1); merging into `main` is pending the project owner's approval. Until then this README, on that branch, describes the candidate. Tokens, documentation and low-fidelity wireframes only; star assets are conceptual, not approved brand assets.
+ 
+ Previous versions, preserved unchanged:
+ - `design-system/v0.1/`
+diff --git a/design-system/v0.2.1/.gitattributes b/design-system/v0.2.1/.gitattributes
+new file mode 100644
+index 0000000..76a7d0f
+--- /dev/null
++++ b/design-system/v0.2.1/.gitattributes
+@@ -0,0 +1,2 @@
++# Keep generated SVG sources and their checksum manifest byte-stable across operating systems
++svg/clean-source/* text eol=lf
+diff --git a/design-system/v0.2.1/AUDIT_RESPONSE.md b/design-system/v0.2.1/AUDIT_RESPONSE.md
+index 55782b5..022a23a 100644
+--- a/design-system/v0.2.1/AUDIT_RESPONSE.md
++++ b/design-system/v0.2.1/AUDIT_RESPONSE.md
+@@ -10,7 +10,7 @@ Kept separate on purpose: (1) what Ergo reported, (2) what Claude verified, (3)
+ | M1 | Holiday layer turns `--surface-alt` green without pairing text roles (brown on green 1.10:1) | **Confirmed.** | Accepted; implemented as Ergo recommended | `--surface-alt` stays light in the holiday layer. New paired dark roles (`--surface-dark-bg/-text/-heading/-muted/-accent/-focus`) applied by `.surface-dark` (`.on-dark` kept as alias). Browser-measured contrast on dark surfaces: text 14.50 / 10.42, heading 17.17 / 12.34, muted 10.58 / 7.61, button 14.50 / 10.42 (base / holiday) |
+ | M2 | Missing states (menu, filter drawer, search no results, empty cart, unavailable variant, errors, 404, policies) | Confirmed | Accepted | Rules in design-system.md section 6d; wireframes for six key states added; 404 and policy pages as rules only |
+ | M3 | Interactive components lack accessibility criteria | Confirmed | Accepted | Section 6b: focus management, Escape, return of focus, gallery without gestures, native elements, accessible names, form errors, testing plan |
+-| L1 | SVG contains an unnecessary C2PA manifest | **Confirmed for the delivered file, but not authored by Claude.** The SVG Claude wrote was 409 bytes with no metadata. After delivery through this interface it was 8 KB and contained a C2PA block; the clean files created in v0.2 were also modified when delivered. The interface appears to add it | Accepted as a risk; cannot be fully prevented from here | Plain SVG source and path included in section 10 so the file can be recreated; explicit single-color files added. Remove any `<metadata>` block before production use. C2PA is not proof of brand rights |
++| L1 | SVG contains an unnecessary C2PA manifest | **Confirmed for the delivered file, but not authored by Claude.** The SVG Claude wrote was 409 bytes with no metadata. After delivery through this interface it was 8 KB and contained a C2PA block; the clean files created in v0.2 were also modified when delivered. The interface appears to add it | Accepted as a risk; cannot be fully prevented from here | Plain SVG source and path included in section 10 so the file can be recreated; explicit single-color files added. *[Historical, v0.2 wording; superseded in v0.2.1: regenerate clean SVGs from `svg/star-paths.json` with `tools/make_svgs.py` (design-system.md section 10); `tools/strip_svg_metadata.py` is a last resort only.]* C2PA is not proof of brand rights |
+ | L2 | Legibility at 16 px unverified; `currentColor` risk | **Confirmed.** Rendered in a browser: at 16 px the first star's long points thin out and the diagonals nearly vanish; reads as a sparkle from about 24–32 px | Accepted | Added `star-favicon-concept.svg` (in v0.2.1: `svg/concept/`) (thicker arms) which reads as an eight-point star more clearly at 16 px but is still tiny and untested for brand use. Explicit-color files `star-brown.svg`, `star-ivory.svg` and `star-champagne.svg` (in v0.2 at the folder root; in v0.2.1 regenerated in `svg/clean-source/`, with the v0.2 versions kept in `../v0.2/`) added; `star-concept.svg` stays `currentColor` for inline use only |
+ | L3 | Unused breakpoint tokens; 34 px wireframe buttons; no status tokens | Confirmed | Accepted | Breakpoints documented as documentation-only; 34 px marked as low-fidelity only (44 px rule stands); status colors deferred to the forms stage and recorded in 6d |
+ | L4 | Name replaceability described too narrowly | Confirmed | Accepted | Section 2 now lists titles, metadata, structured data, emails, legal text, social profiles, domain, packaging and support scripts |
+diff --git a/design-system/v0.2.1/CHANGELOG.md b/design-system/v0.2.1/CHANGELOG.md
+index 966e0af..931ffb4 100644
+--- a/design-system/v0.2.1/CHANGELOG.md
++++ b/design-system/v0.2.1/CHANGELOG.md
+@@ -2,7 +2,7 @@
+ 
+ All star assets are conceptual, not approved brand assets.
+ 
+-## v0.2.1 (Dec 2026) — current
++## v0.2.1 (Dec 2026) — candidate (branch `design-system-v0.2.1`, PR #1, pending owner approval, not merged)
+ Responds to a second independent review (coordination: ChatGPT; Ergo, who was unavailable during this work, has since resumed as independent technical reviewer).
+ 
+ Changes
+@@ -15,6 +15,14 @@ Changes
+ - `tokens.css`: reduced-motion rules preserved (`--dur:0ms` plus the safety-net block).
+ - `design-system.md`: section 10 rewritten (source of truth, concept vs clean-source); section 6e reduced motion; grid rule (3 columns under 8 products; home row 3 = 3 columns, 4 = 2x2, 5 = 3+2).
+ 
++Changes after Ergo's first-pass review (static review; see `../../audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`)
++- M1: `tools/make_svgs.py` now serializes once to UTF-8 bytes, writes in binary and hashes exactly those bytes (LF on every OS), reads the JSON as UTF-8 and XML-escapes values. `.gitattributes` pins LF for `svg/clean-source/*`. Output is byte-identical to before (same four hashes). Verified on Linux only (Windows/macOS not verified; see design-system.md section 10 for the minimum Windows evidence).
++- M2: `--line` documented as decorative (about 1.51:1 on ivory); design-system.md 6b now requires a control-border token (3:1) before forms. No token was added yet.
++- B1: README (root and v0.2.1), CHANGELOG now label v0.2.1 as a candidate pending approval, not merged.
++- B2: `../v0.1/`, `../v0.2/` paths; the historical strip-metadata instruction in `AUDIT_RESPONSE.md` is marked superseded.
++- B3: grid/orphan rule rewritten for 6/7 products and mobile; technical criterion accepted by the independent reviewer (Dec 3, 2026); it is not an approval of the PR, and the project owner's confirmation of the rule is not recorded here. Criterion: the criterion that the mobile two-column card is an intentional wide card (defined aspect ratio and crop, logical reading order).
++- B4: `motion-check.sh` and design-system.md 6e state the script's limits and that it always exits 0.
++
+ Documentation corrections (after review)
+ - `AUDIT_RESPONSE.md` and `design-system.md` now point to the real repository layout (`../v0.1/`, `svg/...`) instead of the sandbox folder name `casa-mode-design-system_v0.1` and a root-level `star-concept.svg`.
+ - The historical files `../v0.2/AUDIT_RESPONSE.md` and `../v0.2/design-system.md` still mention `casa-mode-design-system_v0.1` / `casa-mode-design-system`. They were left unchanged on purpose (historical versions); that name was the sandbox folder for v0.1 and corresponds to `design-system/v0.1/` in this repository.
+@@ -27,7 +35,7 @@ Not done / not tested
+ - Fonts not loaded in the sandbox (fallback stacks only).
+ 
+ ## v0.2 (Dec 2026)
+-See `AUDIT_RESPONSE.md`. Dark-surface role pairs, focus colors, states, accessibility criteria, star variants. Preserved unchanged in `v0.2/`.
++See `AUDIT_RESPONSE.md`. Dark-surface role pairs, focus colors, states, accessibility criteria, star variants. Preserved unchanged in `../v0.2/`.
+ 
+ ## v0.1 (Dec 2026)
+-First version. Preserved unchanged in `v0.1/`.
++First version. Preserved unchanged in `../v0.1/`.
+diff --git a/design-system/v0.2.1/README.md b/design-system/v0.2.1/README.md
+index 3e5e5fd..05bba31 100644
+--- a/design-system/v0.2.1/README.md
++++ b/design-system/v0.2.1/README.md
+@@ -1,6 +1,6 @@
+ # CASA MODE — CitlaLiving (provisional): lightweight design system
+ 
+-Prepared by Claude (lead developer), Dec 2026. Current version: v0.2.1. Previous versions are preserved unchanged: v0.1 in `../v0.1/` and v0.2 in `../v0.2/` (see `CHANGELOG.md`). This folder contains the visual system and low-fidelity wireframes only. It is not the v6 store and not a Shopify theme.
++Prepared by Claude (lead developer), Dec 2026. Version: v0.2.1, a candidate on branch `design-system-v0.2.1` (PR #1), pending the project owner's approval and not yet merged into `main`. Previous versions are preserved unchanged: v0.1 in `../v0.1/` and v0.2 in `../v0.2/` (see `CHANGELOG.md`). This folder contains the visual system and low-fidelity wireframes only. It is not the v6 store and not a Shopify theme.
+ 
+ ## Current direction (source: project owner's latest decisions; prevails over older files)
+ - Names: **CASA MODE** is the internal project name. **CitlaLiving** is a provisional, replaceable commercial brand, not approved or legally cleared. **MODO CASA** is legacy file naming only. No domain or public brand email yet.
+@@ -34,7 +34,7 @@ No products, prices, reviews, ratings, certifications, stock, delivery promises,
+ 
+ ## Change log
+ - v0.2.1 (Dec 2026): Home wireframe grid fixed (g4 to g3); clean SVGs generated from `svg/star-paths.json`; reduced-motion rules kept; `motion-check.sh` added as a preliminary tool. Details in `CHANGELOG.md`.
+-- v0.2 (Dec 2026): responds to Ergo's review (see `AUDIT_RESPONSE.md`). Dark-surface role pairs and focus fix in `tokens.css`; holiday layer no longer darkens `--surface-alt`; accessibility criteria, states and name-replacement scope added to the documentation; wireframe states added; star variants and legibility test. v0.1 preserved in `casa-mode-design-system_v0.1`.
++- v0.2 (Dec 2026): responds to Ergo's review (see `AUDIT_RESPONSE.md`). Dark-surface role pairs and focus fix in `tokens.css`; holiday layer no longer darkens `--surface-alt`; accessibility criteria, states and name-replacement scope added to the documentation; wireframe states added; star variants and legibility test. v0.1 preserved in `../v0.1/`.
+ - v0.1 (Dec 2026): first version of all four files. Created by Claude. Nothing earlier was modified or deleted (v4, the v5 board and the sourcing workbook are untouched).
+ 
+ ## Known limits
+diff --git a/design-system/v0.2.1/design-system.md b/design-system/v0.2.1/design-system.md
+index af03abb..08e2183 100644
+--- a/design-system/v0.2.1/design-system.md
++++ b/design-system/v0.2.1/design-system.md
+@@ -55,7 +55,7 @@ Radius 2–4 px by default (8 px max for images/drawers); no pills, no arches, n
+ ## 6. Layout and responsive rules
+ - Mobile-first. Breakpoints: 640 / 960 / 1280 px. Max container 1200 px; side gutters 16 / 24 / 32 px.
+ - Touch targets at least 44 px. Body text at least 16 px. No horizontal page scroll; wide content scrolls inside its own container.
+-- Product grids: 2 columns on mobile, 3 on tablet, up to 4 on desktop only when the list has 8 or more products; fewer than 8 products use 3 columns. Home featured row (3–5 validated products): 3 products = 3 columns; 4 products = 2×2; 5 products = 3 + 2. Never leave a single orphan card.
++- Product grids: 2 columns on mobile, 3 on tablet, up to 4 on desktop only when the list has 8 or more products; fewer than 8 products use 3 columns. Home featured row on desktop (3–5 validated products): 3 products = 3 columns; 4 products = 2×2; 5 products = 3 + 2 (no orphan). Technical criterion accepted by the independent reviewer (Dec 3, 2026; not a PR approval; project owner confirmation pending) for the other cases: the no-orphan rule applies only to the desktop Home featured row (3, 2×2 or 3 + 2); collection grids may end with an incomplete last row (for example 7 products in 3 columns = 3 + 3 + 1), left-aligned and never stretched; on mobile (2 columns) an odd final card spans both columns instead of sitting alone, so 3 or 5 featured products do not leave a lone half-width card. Implementation criterion: that two-column mobile card is an intentional wide card, not a stretched image: it keeps a defined aspect ratio and crop and keeps the logical reading order. The wireframes show the desktop Home row only and are not changed for this.
+ - Header: compact on mobile (menu, logo, search, cart); navigation lists only categories that have real products.
+ - Hero: image first on mobile, headline and one primary action. No auto-rotating carousels.
+ - Filters and sort: sticky bar on mobile that opens a full-screen drawer; sidebar only on desktop when a collection has more than about 12 products.
+@@ -70,6 +70,7 @@ Required before any component is built in a theme:
+ - All clickable controls are real `button` or `a` elements. Icon-only controls (search, cart, close, quantity plus/minus) have accessible names; the cart count is announced when it changes.
+ - Forms: visible labels (not placeholder-only), errors in text next to the field and summarized at the top, announced to assistive technology; never color alone.
+ - Focus: every interactive element has a visible focus indicator with at least 3:1 contrast against adjacent colors. Use `--focus` (ink on light surfaces) and the `.surface-dark` roles (champagne on dark surfaces). Measured in a browser: focus on ivory 5.76:1, on sand 4.72:1, on dark brown 7.72:1, on holiday green 5.55:1.
++- Control boundaries (WCAG 1.4.11 non-text contrast): `--line` (sand-deep `#D9C9B1`, about 1.51:1 on ivory and 1.62:1 on white) is decorative only. It must not be the only visual cue that identifies an input, select, checkbox, radio or similar control. Blocking requirement: before any form is designed, add a control-border token (or another visual cue) that reaches at least 3:1 against adjacent colors, and verify it in every state (default, hover, focus, error, disabled). Not yet defined.
+ - Touch targets at least 44 px in production (the 34 px buttons in the wireframes are low-fidelity only and must not be copied).
+ - Testing before launch: keyboard-only pass, screen reader pass on key flows, zoom to 200%, reduced motion. Not yet done: nothing here has been tested with real assistive technology.
+ 
+@@ -102,7 +103,7 @@ Implemented so far: `tokens.css` sets `--dur:0ms` and adds a global override und
+ 3. JavaScript animations (drawer slides, gallery, `Element.animate`, `requestAnimationFrame`, timers) must read `window.matchMedia('(prefers-reduced-motion: reduce)')` and react to changes.
+ 4. No autoplaying video, auto-rotating carousels, marquees or parallax. Essential information never depends on motion.
+ 5. Third-party apps and widgets (reviews, chat, popups) must be checked individually; they can ignore the CSS safety net.
+-6. Checking: run `tools/motion-check.sh` on the theme before launch (it lists every transition, animation, keyframe, autoplay and timer for manual review), then test with the operating-system reduced-motion setting on real devices.
++6. Checking: run `tools/motion-check.sh` on the theme before launch (a preliminary, line-based grep helper that lists transition, animation, keyframe, autoplay and timer constructs for manual review). Known limits: it filters whole lines, so a line that also contains `prefers-reduced-motion` or `!important` can hide other constructs on the same line; a minified line with several transitions passes if it contains one `var(--dur)`; it always exits 0 and must not be used as a CI gate. If this is ever automated, use a real CSS/JS parser. Then test with the operating-system reduced-motion setting on real devices.
+ What has actually been tested: only the token file and a synthetic test page in Chromium with reduced motion emulated (see `CHANGELOG.md`). The theme does not exist yet, so conformance of an eventual implementation is unverified.
+ 
+ ## 7. Reusable components (Shopify-section friendly)
+@@ -145,7 +146,7 @@ The star is a placeholder concept, not a final or culturally exclusive symbol: e
+ - Documented paths (`viewBox 0 0 100 100`, single path, fill set per file):
+   - Main path: `M50.0 4.0 L54.2 39.8 L71.2 28.8 L60.2 45.8 L96.0 50.0 L60.2 54.2 L71.2 71.2 L54.2 60.2 L50.0 96.0 L45.8 60.2 L28.8 71.2 L39.8 54.2 L4.0 50.0 L39.8 45.8 L28.8 28.8 L45.8 39.8Z`
+   - Small-size path: `M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z`
+-- Content Credentials, verified by decoding the manifest in the delivered files: the delivered SVGs contain a C2PA manifest whose signer is "Anthropic Claude Content Signing" (Anthropic, PBC; "Anthropic Content Credentials Root CA") and whose statement reads "Claude provided this file at the request of a user and may have created or modified the file contents." The scripts that created the files wrote plain SVG (the first file was 409 bytes), and the same files were about 8 KB with the manifest when re-read in a later turn, so the block was applied by Anthropic's delivery process, not by the generator code. Not established: exactly when signing happens. A same-turn test (two identical plain test files, one presented, both re-hashed immediately) showed no immediate change in either. Because delivered files may be re-signed, use `svg/clean-source/SHA256SUMS` to detect it: a different hash or any `<metadata>` block means the file was modified. The manifest is provenance information about the file, not a brand-rights statement. Single source of truth: `svg/star-paths.json`. Clean SVGs are regenerated from it with `tools/make_svgs.py` (never edited by hand and never produced by stripping delivered files). `tools/strip_svg_metadata.py` is a last-resort tool, not part of the workflow: it edits files in place and removes provenance. All star assets are conceptual, not approved brand assets. Observed in this environment: after the environment was re-created, the previously clean SVGs were found again with the manifest (8 KB, hashes not matching `SHA256SUMS`) and had to be regenerated, so always verify before committing or using them. `SHA256SUMS` lists bare filenames relative to `svg/clean-source/`, so run the check from inside that folder. From the repository root: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)`.
++- Content Credentials, verified by decoding the manifest in the delivered files: the delivered SVGs contain a C2PA manifest whose signer is "Anthropic Claude Content Signing" (Anthropic, PBC; "Anthropic Content Credentials Root CA") and whose statement reads "Claude provided this file at the request of a user and may have created or modified the file contents." The scripts that created the files wrote plain SVG (the first file was 409 bytes), and the same files were about 8 KB with the manifest when re-read in a later turn, so the block was applied by Anthropic's delivery process, not by the generator code. Not established: exactly when signing happens. A same-turn test (two identical plain test files, one presented, both re-hashed immediately) showed no immediate change in either. Because delivered files may be re-signed, use `svg/clean-source/SHA256SUMS` to detect it: a different hash or any `<metadata>` block means the file was modified. The manifest is provenance information about the file, not a brand-rights statement. Single source of truth: `svg/star-paths.json`. Platform scope of the checksum workflow: generation and verification were run on Linux only. Windows and macOS are unverified; do not claim cross-platform reproducibility. If it is claimed, minimum Windows evidence is: fresh clone, regenerate with `make_svgs.py`, verify `SHA256SUMS`, confirm `git status` shows no changes, and record the Python version, OS and `core.autocrlf` setting (macOS only if declared supported). Clean SVGs are regenerated from it with `tools/make_svgs.py` (never edited by hand and never produced by stripping delivered files). `tools/strip_svg_metadata.py` is a last-resort tool, not part of the workflow: it edits files in place and removes provenance. All star assets are conceptual, not approved brand assets. Observed in this environment: after the environment was re-created, the previously clean SVGs were found again with the manifest (8 KB, hashes not matching `SHA256SUMS`) and had to be regenerated, so always verify before committing or using them. `SHA256SUMS` lists bare filenames relative to `svg/clean-source/`, so run the check from inside that folder. From the repository root: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)`.
+ - Before adoption: trademark search, review of similar marks and cultural meanings, and tests at favicon, embossing and packaging sizes.
+ 
+ ## 11. Rules that prevent invented information
+diff --git a/design-system/v0.2.1/tokens.css b/design-system/v0.2.1/tokens.css
+index 6bcfd95..1ff0571 100644
+--- a/design-system/v0.2.1/tokens.css
++++ b/design-system/v0.2.1/tokens.css
+@@ -4,7 +4,7 @@
+   --color-ivory:#FAF6EE;      /* page background */
+   --color-warm-white:#FFFDF8;  /* cards, header */
+   --color-sand:#EADFCF;        /* subtle surfaces */
+-  --color-sand-deep:#D9C9B1;  /* borders, dividers */
++  --color-sand-deep:#D9C9B1;  /* DECORATIVE borders/dividers only (about 1.5:1 on ivory); not enough as the only visible boundary of a control, see design-system.md 6b */
+   --color-taupe:#6B5E52;      /* secondary text */
+   --color-brown:#3A2B20;      /* body text, primary buttons */
+   --color-brown-deep:#241912;/* headings, dark surfaces */
+diff --git a/design-system/v0.2.1/tools/make_svgs.py b/design-system/v0.2.1/tools/make_svgs.py
+index 1bb94b8..58f7742 100644
+--- a/design-system/v0.2.1/tools/make_svgs.py
++++ b/design-system/v0.2.1/tools/make_svgs.py
+@@ -1,10 +1,19 @@
+ #!/usr/bin/env python3
+ """Recreate plain production-source SVGs (no metadata) from svg/star-paths.json. Usage: python3 tools/make_svgs.py
++Files and SHA256SUMS are written as UTF-8 bytes with LF line endings on every OS; each hash is computed over exactly the bytes written.
+ Verify (SHA256SUMS uses filenames relative to svg/clean-source/): cd svg/clean-source && sha256sum -c SHA256SUMS"""
+ import json,os,hashlib
+-base=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","svg");d=json.load(open(os.path.join(base,"star-paths.json")));out=os.path.join(base,"clean-source");os.makedirs(out,exist_ok=True)
++from xml.sax.saxutils import escape
++base=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","svg")
++with open(os.path.join(base,"star-paths.json"),encoding="utf-8") as fh: d=json.load(fh)
++out=os.path.join(base,"clean-source");os.makedirs(out,exist_ok=True)
++q=lambda v:escape(v,{'"':"&quot;"})  # attribute-safe; text is also safe for & < >
+ sums=[]
+ for name,(key,fill,label) in d["files"].items():
+-    svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{d["viewBox"]}" role="img" aria-label="{label}"><title>{label}</title><path d="{d["paths"][key]}" fill="{fill}"/></svg>\n'
+-    open(os.path.join(out,name),"w").write(svg);sums.append(hashlib.sha256(svg.encode()).hexdigest()+"  "+name)
+-open(os.path.join(out,"SHA256SUMS"),"w").write("\n".join(sums)+"\n");print("\n".join(sums))
++    svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{q(d["viewBox"])}" role="img" aria-label="{q(label)}"><title>{escape(label)}</title><path d="{q(d["paths"][key])}" fill="{q(fill)}"/></svg>\n'
++    data=svg.encode("utf-8")
++    with open(os.path.join(out,name),"wb") as fh: fh.write(data)
++    sums.append(hashlib.sha256(data).hexdigest()+"  "+name)
++sumdata=("\n".join(sums)+"\n").encode("utf-8")
++with open(os.path.join(out,"SHA256SUMS"),"wb") as fh: fh.write(sumdata)
++print("\n".join(sums))
+diff --git a/design-system/v0.2.1/tools/motion-check.sh b/design-system/v0.2.1/tools/motion-check.sh
+index 9016880..f8a7a3b 100644
+--- a/design-system/v0.2.1/tools/motion-check.sh
++++ b/design-system/v0.2.1/tools/motion-check.sh
+@@ -1,6 +1,9 @@
+ #!/bin/sh
+ # Lists every motion-related construct for manual review against the reduced-motion rules (design-system.md section 6e).
+ # Usage: sh tools/motion-check.sh <folder-with-theme-files>
++# LIMITS: preliminary, line-based grep. The filters drop whole lines (a line containing 'prefers-reduced-motion' or '!important'
++# can hide other constructs on the same line); minified CSS with several transitions on one line can slip through; JS-driven motion,
++# third-party apps and real browser/OS behaviour are not covered. Always exits 0: do NOT use as a CI gate or as proof of compliance.
+ D="${1:-.}"
+ echo "== CSS transitions/animations/keyframes/smooth scroll =="
+ grep -rnE "transition|animation|@keyframes|scroll-behavior" "$D" --include=*.css --include=*.liquid --include=*.html --include=*.scss | grep -v "prefers-reduced-motion"
