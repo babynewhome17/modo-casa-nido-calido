@@ -164,7 +164,7 @@ The eight-point star is a conceptual graphic, not an approved final brand mark.
 
 ### Design system
 - v0.1 and v0.2 preserved as separate historical versions (`design-system/v0.1/`, `design-system/v0.2/`).
-- v0.2.1 is the current **candidate** design-system version, on branch `design-system-v0.2.1` (`design-system/v0.2.1/`). It is **not yet merged into `main`**; the user retains final approval of the merge.
+- v0.2.1 is the current design-system version (`design-system/v0.2.1/`), **merged into `main`** via PR #1 (merge commit `49a502e`) with the project owner's approval, as working documentation: visual system and low-fidelity wireframes, not a store or a theme.
 - `tokens.css` contains semantic color, typography, spacing and motion tokens.
 - `wireframes.html` contains low-fidelity Home, Collection, Product and Cart layouts.
 - Four conceptual star variants have documented paths and colors in `star-paths.json`.
@@ -172,7 +172,7 @@ The eight-point star is a conceptual graphic, not an approved final brand mark.
 - `motion-check.sh` is a preliminary audit tool, not an accessibility certification.
 
 Pending:
-- Independent review of v0.2.1: Ergo's first-pass static review received (no critical/high findings; 2 medium, 4 low). Responses are on the branch (`audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`). The reviewer closed B1, B2 and B4 by static inspection and found no blocking defect (nothing executed by the reviewer; M2's 3:1 requirement stays blocking before forms; Windows/macOS unverified). Remaining: the user's decision on merging the pull request into `main` remain pending.
+- Independent review of v0.2.1: Ergo's first-pass static review received (no critical/high findings; 2 medium, 4 low). Responses are in `audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`. The reviewer closed B1, B2 and B4 by static inspection and found no blocking defect (nothing executed by the reviewer; M2's 3:1 requirement stays blocking before forms; Windows/macOS unverified). The PR was then merged (see the decision log). Still open: M2 (3:1 control-border requirement, blocking before forms) and Windows/macOS verification of M1.
 - Re-verify generated SVG files before use: `(cd design-system/v0.2.1/svg/clean-source && sha256sum -c SHA256SUMS)` from the repository root. Delivered SVG files may be re-signed with Content Credentials; the clean source is regenerated with `tools/make_svgs.py`.
 - Original SVGs are kept separately in `design-system/v0.2.1/svg/concept/`.
 - Test reduced-motion behavior in the actual implementation.
@@ -187,7 +187,7 @@ This is the next major business priority.
 
 ## 7. CURRENT PRIORITIES
 
-1. Review v0.2.1 (candidate on branch `design-system-v0.2.1`) and decide on merging it into `main`.
+1. (Done) v0.2.1 reviewed and merged into `main`. Next major priority: operational product and supplier validation.
 2. Establish this shared project context and keep it updated.
 3. Begin operational research of 15–20 product candidates.
 4. Compare candidates using evidence and consistent criteria.
@@ -204,7 +204,7 @@ Record significant decisions here.
 | 2026-12-03 | GitHub becomes the shared project source of truth | Continuity between AI assistants | Active |
 | 2026-12-03 | Keep v0.1 and v0.2 separate | Preserve project history | Required |
 | 2026-12-03 | Product validation takes priority over Shopify development | Avoid building before validating the business | Active |
-| 2026-12-03 | Design system v0.2.1 is a candidate on branch `design-system-v0.2.1`, not merged into `main` | User retains final approval; v0.1 and v0.2 preserved | Pending user approval |
+| 2026-12-03 | Design system v0.2.1 merged into `main` (PR #1, `49a502e`) | Project owner approved after independent static review; v0.1 and v0.2 preserved | Done |
 | 2026-12-03 | Ergo resumed as independent technical reviewer | Earlier temporary unavailability ended; roles unchanged | Active |
 
 Add new decisions rather than silently replacing previous ones.

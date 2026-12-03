@@ -1,6 +1,6 @@
 # CASA MODE — CitlaLiving (provisional): lightweight design system
 
-Prepared by Claude (lead developer), Dec 2026. Version: v0.2.1, a candidate on branch `design-system-v0.2.1` (PR #1), pending the project owner's approval and not yet merged into `main`. Previous versions are preserved unchanged: v0.1 in `../v0.1/` and v0.2 in `../v0.2/` (see `CHANGELOG.md`). This folder contains the visual system and low-fidelity wireframes only. It is not the v6 store and not a Shopify theme.
+Prepared by Claude (lead developer), Dec 2026. Version: v0.2.1, merged into `main` via PR #1 (merge commit `49a502e`) with the project owner's approval, as working documentation (not a theme, not certified for accessibility or Shopify readiness). Previous versions are preserved unchanged: v0.1 in `../v0.1/` and v0.2 in `../v0.2/` (see `CHANGELOG.md`). This folder contains the visual system and low-fidelity wireframes only. It is not the v6 store and not a Shopify theme.
 
 ## Current direction (source: project owner's latest decisions; prevails over older files)
 - Names: **CASA MODE** is the internal project name. **CitlaLiving** is a provisional, replaceable commercial brand, not approved or legally cleared. **MODO CASA** is legacy file naming only. No domain or public brand email yet.

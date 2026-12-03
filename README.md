@@ -4,8 +4,8 @@ Working repository for **CASA MODE** (internal project name). **CitlaLiving** is
 
 US-only curated home-goods dropshipping store (English, USD, Shopify not created yet). Current priority: operational product and supplier validation. No Shopify theme and no v6 yet.
 
-## Design system candidate: v0.2.1 (not yet merged)
-`design-system/v0.2.1/` (start with its `README.md` and `CHANGELOG.md`). It lives on branch `design-system-v0.2.1` (PR #1); merging into `main` is pending the project owner's approval. Until then this README, on that branch, describes the candidate. Tokens, documentation and low-fidelity wireframes only; star assets are conceptual, not approved brand assets.
+## Current design system: v0.2.1 (merged into `main`)
+`design-system/v0.2.1/` (start with its `README.md` and `CHANGELOG.md`). Merged via PR #1 (merge commit `49a502e`) with the project owner's approval, as working documentation: tokens, documentation, low-fidelity wireframes and conceptual star assets. Not a store, not a Shopify theme; independent review did not certify accessibility, Shopify readiness or cross-platform reproducibility. Open: the 3:1 control-border requirement (blocking before forms) and Windows/macOS verification of the checksum workflow (unverified).
 
 Previous versions, preserved unchanged:
 - `design-system/v0.1/`

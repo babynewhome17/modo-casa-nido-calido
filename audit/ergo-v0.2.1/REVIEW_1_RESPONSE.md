@@ -21,3 +21,5 @@ Reviewer closure after static inspection of the follow-up package (Dec 3, 2026),
 - B1, B2, B4: closed by static inspection. B3: technical criterion accepted, no further changes.
 - Not independently verified by the reviewer: the four hashes and byte-identical regeneration, absence of CR bytes, the XML special-character test, reference resolution, v0.1/v0.2 unchanged since `c5e0109`, `motion-check.sh` execution.
 - The reviewer found no critical or high findings and no technical defect blocking the merge of this candidate documentation, within the declared limits. This does not certify accessibility, Shopify readiness or cross-platform reproducibility, and does not replace the project owner's final approval.
+
+Merge record: PR #1 was merged into `main` (merge commit `49a502e`) on Dec 3, 2026 with the project owner's approval. M2 (3:1 control-border, blocking before forms) and M1 on Windows/macOS (unverified) remain open.
