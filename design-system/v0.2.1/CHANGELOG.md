@@ -2,7 +2,7 @@
 
 All star assets are conceptual, not approved brand assets.
 
-## v0.2.1 (Dec 2026) — candidate (branch `design-system-v0.2.1`, PR #1, pending owner approval, not merged)
+## v0.2.1 (Dec 2026) — merged into `main` (PR #1, merge commit `49a502e`, project owner approved Dec 3, 2026)
 Responds to a second independent review (coordination: ChatGPT; Ergo, who was unavailable during this work, has since resumed as independent technical reviewer).
 
 Changes
@@ -18,7 +18,7 @@ Changes
 Changes after Ergo's first-pass review (static review; see `../../audit/ergo-v0.2.1/REVIEW_1_RESPONSE.md`)
 - M1: `tools/make_svgs.py` now serializes once to UTF-8 bytes, writes in binary and hashes exactly those bytes (LF on every OS), reads the JSON as UTF-8 and XML-escapes values. `.gitattributes` pins LF for `svg/clean-source/*`. Output is byte-identical to before (same four hashes). Verified on Linux only (Windows/macOS not verified; see design-system.md section 10 for the minimum Windows evidence).
 - M2: `--line` documented as decorative (about 1.51:1 on ivory); design-system.md 6b now requires a control-border token (3:1) before forms. No token was added yet.
-- B1: README (root and v0.2.1), CHANGELOG now label v0.2.1 as a candidate pending approval, not merged.
+- B1: README (root and v0.2.1), CHANGELOG now labelled v0.2.1 as a candidate pending approval (relabelled as merged after PR #1).
 - B2: `../v0.1/`, `../v0.2/` paths; the historical strip-metadata instruction in `AUDIT_RESPONSE.md` is marked superseded.
 - B3: grid/orphan rule rewritten for 6/7 products and mobile; technical criterion accepted by the independent reviewer (Dec 3, 2026); it is not an approval of the PR, and the project owner's confirmation of the rule is not recorded here. Criterion: the criterion that the mobile two-column card is an intentional wide card (defined aspect ratio and crop, logical reading order).
 - B4: `motion-check.sh` and design-system.md 6e state the script's limits and that it always exits 0.
