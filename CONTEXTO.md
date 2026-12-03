@@ -202,7 +202,7 @@ Record significant decisions here.
 
 | Date | Decision | Reason | Status |
 |---|---|---|---|
-| 2026-12-03 | GitHub becomes the shared project source of truth | Continuity between AI assistants | To implement |
+| 2026-12-03 | GitHub becomes the shared project source of truth | Continuity between AI assistants | Active |
 | 2026-12-03 | Keep v0.1 and v0.2 separate | Preserve project history | Required |
 | 2026-12-03 | Product validation takes priority over Shopify development | Avoid building before validating the business | Active |
 
