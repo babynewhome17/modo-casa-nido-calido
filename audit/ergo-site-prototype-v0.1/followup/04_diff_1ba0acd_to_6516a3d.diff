@@ -1,0 +1,257 @@
+diff --git a/site-prototype/CHANGELOG.md b/site-prototype/CHANGELOG.md
+index 673e87b..01480b9 100644
+--- a/site-prototype/CHANGELOG.md
++++ b/site-prototype/CHANGELOG.md
+@@ -1,4 +1,6 @@
+ # Changelog — page prototype
+ 
+ ## v0.1 (Dec 3, 2026) — candidate, pending the project owner's detailed review
++After the first independent review (static; Ergo): sticky add-to-cart is now a real submit button tied to the form with `form="add"` (no `onclick`, no `onsubmit`); JS-only controls hidden without JavaScript and the stale gallery marker removed; README claim about no-JS narrowed; selected variant also shows a check mark; Search, Remove and Checkout are `aria-disabled` buttons that do nothing; gallery strip has `role="region"`; mobile menu documented as a non-modal disclosure whose drawer requirements are not implemented or verified. Header Search placeholder hidden under 360 px (menu keeps it).
++
+ First styled version of Home, Collection, Product and Cart on the v0.2.1 tokens, with placeholder content. See `README.md` for what was and was not checked. Design-system files were not modified.
+diff --git a/site-prototype/README.md b/site-prototype/README.md
+index 1c3d25f..5fabe14 100644
+--- a/site-prototype/README.md
++++ b/site-prototype/README.md
+@@ -27,14 +27,17 @@ Open `index.html` in a browser from the repository (it expects `../design-system
+ - Grid columns: Home and Collection 3 columns at 768 and 1280, 2 at 390; the odd last card spans both columns at 390.
+ - Interactive targets measured at least 44 px in both dimensions at 390, 768 and 1280.
+ - A scripted check of text against its effective background found no pair below 4.5:1 (3:1 for large text) on the four pages. It is a heuristic over computed colors, not an accessibility audit.
++- After the first independent review (Dec 3, 2026), re-run with the fixes: no overflow at 320, 360, 390, 768 and 1280 px; targets and contrast heuristic with no findings; the JavaScript-disabled and JavaScript-enabled behaviours listed above; the selected variant shows a check mark in addition to color; the gallery strip has `role="region"`.
+ - Behaviour: mobile menu opens, quantity changes, gallery position label follows the selected image, sticky bar shows at 390 and not at 1280, cart empty state toggles, skip link appears on first Tab, focus outline 2 px, `--dur` is 0 ms and the button transition about 0.01 ms with reduced motion emulated.
+-- Pages stay usable with JavaScript disabled, except that without JavaScript the cart shows only the "with items" state.
++- With JavaScript disabled (Chromium, JS turned off): both Add to cart buttons submit the form and reach the cart (the sticky one through `form="add"`); the native menu opens; the gallery anchors still scroll to each image. Controls that need JavaScript are hidden there: quantity +/- buttons (the number field stays editable), the gallery position label, the current-image marker and the cart state switch (the cart then shows only the "with items" state).
+ 
+ ## Not done, not tested, and open
+ - **Control borders (M2, blocking before real forms):** the sort select, quantity fields and variant buttons use a `--text` border because the decorative `--line` is only about 1.5:1. No dedicated control-border token has been defined or verified in every state. This is a stopgap, not the final answer.
+ - Screen readers, a real keyboard-only walkthrough on devices, other browsers (Safari, Firefox) and real devices: not tested. Windows and macOS: not verified (also for the SVG checksum workflow, M1).
+ - Fonts: Fraunces and Manrope load from Google Fonts here; they are proposals with no licence or self-hosting decision. In a restricted environment the fallback stacks apply.
+-- Search, account, filters, pagination, 404, policy and contact pages are not built; the menu panel is the only mobile panel. Search links are inert placeholders.
++- Search, account, filters, pagination, 404, policy and contact pages are not built; the menu panel is the only mobile panel.
++- **Mobile menu is a non-modal disclosure (`<details>`).** The drawer requirements of design-system.md 6b/6d (full-height panel, focus containment, inert background, focus return, Escape) are **not implemented and not verified**; this menu must not be read as validating them.
++- Search, Remove and Checkout are `aria-disabled` buttons that do nothing and say so in their accessible name or nearby text (Search and Remove are drawn struck through to read as unavailable). Nothing simulates a completed action.
+ - No photography: image slots only. The photography standard (five shots, 4:5) is documented, nothing is shot.
+ - The brand name CitlaLiving is provisional and not cleared; "CASA MODE" is shown as a replaceable placeholder name. The star is conceptual and untested at favicon size.
+ - The headline "Fewer things, chosen well." is a provisional line carried over from the v4 prototype, not approved copy.
+diff --git a/site-prototype/cart.html b/site-prototype/cart.html
+index e65a526..fd83256 100644
+--- a/site-prototype/cart.html
++++ b/site-prototype/cart.html
+@@ -7,10 +7,10 @@
+ <a class="skip" href="#main">Skip to content</a>
+ <div class="proto"><div class="wrap"><b>Prototype</b><span>Layout and styling with placeholder content. Not a store; nothing here is a real product, price or policy.</span><nav aria-label="Prototype pages"><a href="index.html">Home</a><a href="collection.html">Collection</a><a href="product.html">Product</a><a href="cart.html" aria-current="page">Cart</a></nav></div></div>
+ <header class="hdr"><div class="wrap">
+- <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html">Cart</a></div></details>
++ <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html">Cart</a></div></details>
+  <a class="logo" href="index.html" aria-label="CASA MODE, home"><svg class="" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z" fill="currentColor"/></svg><span>CASA MODE</span></a>
+  <nav class="nav" aria-label="Main"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a></nav>
+- <div class="tools"><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
++ <div class="tools"><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
+ </div></header>
+ <main id="main" class="">
+ <div class="wrap" data-state="items">
+@@ -19,12 +19,12 @@
+  <p class="small muted statelinks">Prototype state: <a href="#items" data-statelink="items">With items</a> · <a href="#empty" data-statelink="empty">Empty cart</a></p>
+  <div class="cart st-items">
+   <ul class="lines" aria-label="Cart items"><li class="line"><div class="slot" role="img" aria-label="Placeholder image: Product photo" style="--ar:4/5"><span>Product photo</span></div><div class="meta"><a href="product.html" class="t" style="font-weight:600">[Product name 1]</a><p class="small muted" style="margin:0">[Variant]</p></div>
+- <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product 1">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product 1"><button type="button" data-d="+" aria-label="Increase quantity of product 1">+</button></div><span>[Price]</span><a class="rm" href="#">Remove</a></div></li><li class="line"><div class="slot" role="img" aria-label="Placeholder image: Product photo" style="--ar:4/5"><span>Product photo</span></div><div class="meta"><a href="product.html" class="t" style="font-weight:600">[Product name 2]</a><p class="small muted" style="margin:0">[Variant]</p></div>
+- <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product 2">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product 2"><button type="button" data-d="+" aria-label="Increase quantity of product 2">+</button></div><span>[Price]</span><a class="rm" href="#">Remove</a></div></li></ul>
++ <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product 1">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product 1"><button type="button" data-d="+" aria-label="Increase quantity of product 1">+</button></div><span>[Price]</span><button type="button" class="na rm" aria-disabled="true">Remove<span class="sr"> product 1 (not built in this prototype)</span></button></div></li><li class="line"><div class="slot" role="img" aria-label="Placeholder image: Product photo" style="--ar:4/5"><span>Product photo</span></div><div class="meta"><a href="product.html" class="t" style="font-weight:600">[Product name 2]</a><p class="small muted" style="margin:0">[Variant]</p></div>
++ <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product 2">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product 2"><button type="button" data-d="+" aria-label="Increase quantity of product 2">+</button></div><span>[Price]</span><button type="button" class="na rm" aria-disabled="true">Remove<span class="sr"> product 2 (not built in this prototype)</span></button></div></li></ul>
+   <aside class="sum" aria-label="Order summary"><h2 style="font-size:var(--fs-h3)">Summary</h2>
+    <dl><div class="r"><dt>Subtotal</dt><dd style="margin:0">[Amount]</dd></div><div class="r"><dt>Shipping and taxes</dt><dd style="margin:0">Calculated at checkout</dd></div><div class="r tot"><dt>Total</dt><dd style="margin:0">[Shown once calculated]</dd></div></dl>
+-   <button class="btn block" type="button" aria-describedby="co">Checkout</button>
+-   <p id="co" class="small muted" style="margin:var(--s-3) 0 0">Checkout is hosted by Shopify and only branded by us. It is not connected in this prototype.</p>
++   <button class="btn block" type="button" aria-disabled="true" aria-describedby="co">Checkout</button>
++   <p id="co" class="small muted" style="margin:var(--s-3) 0 0">Checkout is hosted by Shopify and only branded by us. It is not connected in this prototype, so this button does nothing.</p>
+   </aside>
+  </div>
+  <div class="empty st-empty"><h2>Your cart is empty</h2><p class="muted">Browse the collections to find something to add.</p><a class="btn" href="collection.html">View collections</a></div>
+diff --git a/site-prototype/collection.html b/site-prototype/collection.html
+index 09e514f..885eda6 100644
+--- a/site-prototype/collection.html
++++ b/site-prototype/collection.html
+@@ -7,10 +7,10 @@
+ <a class="skip" href="#main">Skip to content</a>
+ <div class="proto"><div class="wrap"><b>Prototype</b><span>Layout and styling with placeholder content. Not a store; nothing here is a real product, price or policy.</span><nav aria-label="Prototype pages"><a href="index.html">Home</a><a href="collection.html" aria-current="page">Collection</a><a href="product.html">Product</a><a href="cart.html">Cart</a></nav></div></div>
+ <header class="hdr"><div class="wrap">
+- <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html">Cart</a></div></details>
++ <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html">Cart</a></div></details>
+  <a class="logo" href="index.html" aria-label="CASA MODE, home"><svg class="" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z" fill="currentColor"/></svg><span>CASA MODE</span></a>
+  <nav class="nav" aria-label="Main"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a></nav>
+- <div class="tools"><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
++ <div class="tools"><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
+ </div></header>
+ <main id="main" class="">
+ <div class="wrap">
+diff --git a/site-prototype/index.html b/site-prototype/index.html
+index e42d82a..15a8763 100644
+--- a/site-prototype/index.html
++++ b/site-prototype/index.html
+@@ -7,10 +7,10 @@
+ <a class="skip" href="#main">Skip to content</a>
+ <div class="proto"><div class="wrap"><b>Prototype</b><span>Layout and styling with placeholder content. Not a store; nothing here is a real product, price or policy.</span><nav aria-label="Prototype pages"><a href="index.html" aria-current="page">Home</a><a href="collection.html">Collection</a><a href="product.html">Product</a><a href="cart.html">Cart</a></nav></div></div>
+ <header class="hdr"><div class="wrap">
+- <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html">Cart</a></div></details>
++ <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html">Cart</a></div></details>
+  <a class="logo" href="index.html" aria-label="CASA MODE, home"><svg class="" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z" fill="currentColor"/></svg><span>CASA MODE</span></a>
+  <nav class="nav" aria-label="Main"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a></nav>
+- <div class="tools"><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
++ <div class="tools"><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
+ </div></header>
+ <main id="main" class="">
+ <div class="wrap">
+diff --git a/site-prototype/product.html b/site-prototype/product.html
+index 2a319e2..af7e678 100644
+--- a/site-prototype/product.html
++++ b/site-prototype/product.html
+@@ -7,24 +7,24 @@
+ <a class="skip" href="#main">Skip to content</a>
+ <div class="proto"><div class="wrap"><b>Prototype</b><span>Layout and styling with placeholder content. Not a store; nothing here is a real product, price or policy.</span><nav aria-label="Prototype pages"><a href="index.html">Home</a><a href="collection.html">Collection</a><a href="product.html" aria-current="page">Product</a><a href="cart.html">Cart</a></nav></div></div>
+ <header class="hdr"><div class="wrap">
+- <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html">Cart</a></div></details>
++ <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html">Cart</a></div></details>
+  <a class="logo" href="index.html" aria-label="CASA MODE, home"><svg class="" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50.0 4.0 L57.3 32.4 L75.5 24.5 L67.6 42.7 L96.0 50.0 L67.6 57.3 L75.5 75.5 L57.3 67.6 L50.0 96.0 L42.7 67.6 L24.5 75.5 L32.4 57.3 L4.0 50.0 L32.4 42.7 L24.5 24.5 L42.7 32.4Z" fill="currentColor"/></svg><span>CASA MODE</span></a>
+  <nav class="nav" aria-label="Main"><a href="collection.html">[Category 1]</a><a href="collection.html">[Category 2]</a><a href="collection.html">[Category 3]</a></nav>
+- <div class="tools"><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
++ <div class="tools"><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
+ </div></header>
+ <main id="main" class="">
+ <div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="collection.html">[Collection name]</a></li><li aria-current="page">[Product name]</li></ol></nav>
+  <div class="pdp">
+   <div class="gal" aria-label="Product images">
+-   <div class="strip" tabindex="0" aria-label="Image gallery, scroll sideways or use the buttons below"><div class="slot" id="g1" role="img" aria-label="Placeholder image: Photo 1 of 5: Lifestyle in a room" style="--ar:4/5"><span>Photo 1 of 5: Lifestyle in a room</span></div><div class="slot" id="g2" role="img" aria-label="Placeholder image: Photo 2 of 5: Clean shot on warm neutral" style="--ar:4/5"><span>Photo 2 of 5: Clean shot on warm neutral</span></div><div class="slot" id="g3" role="img" aria-label="Placeholder image: Photo 3 of 5: Detail of material or finish" style="--ar:4/5"><span>Photo 3 of 5: Detail of material or finish</span></div><div class="slot" id="g4" role="img" aria-label="Placeholder image: Photo 4 of 5: Scale with a familiar object" style="--ar:4/5"><span>Photo 4 of 5: Scale with a familiar object</span></div><div class="slot" id="g5" role="img" aria-label="Placeholder image: Photo 5 of 5: In use" style="--ar:4/5"><span>Photo 5 of 5: In use</span></div></div>
+-   <div class="nav2"><a href="#g1" data-i="1" aria-current="true" aria-label="Image 1">1</a><a href="#g2" data-i="2" aria-label="Image 2">2</a><a href="#g3" data-i="3" aria-label="Image 3">3</a><a href="#g4" data-i="4" aria-label="Image 4">4</a><a href="#g5" data-i="5" aria-label="Image 5">5</a><span class="pos" aria-live="polite">Image 1 of 5</span></div>
++   <div class="strip" role="region" tabindex="0" aria-label="Image gallery, scroll sideways or use the numbered buttons below"><div class="slot" id="g1" role="img" aria-label="Placeholder image: Photo 1 of 5: Lifestyle in a room" style="--ar:4/5"><span>Photo 1 of 5: Lifestyle in a room</span></div><div class="slot" id="g2" role="img" aria-label="Placeholder image: Photo 2 of 5: Clean shot on warm neutral" style="--ar:4/5"><span>Photo 2 of 5: Clean shot on warm neutral</span></div><div class="slot" id="g3" role="img" aria-label="Placeholder image: Photo 3 of 5: Detail of material or finish" style="--ar:4/5"><span>Photo 3 of 5: Detail of material or finish</span></div><div class="slot" id="g4" role="img" aria-label="Placeholder image: Photo 4 of 5: Scale with a familiar object" style="--ar:4/5"><span>Photo 4 of 5: Scale with a familiar object</span></div><div class="slot" id="g5" role="img" aria-label="Placeholder image: Photo 5 of 5: In use" style="--ar:4/5"><span>Photo 5 of 5: In use</span></div></div>
++   <div class="nav2"><a href="#g1" data-i="1" aria-label="Image 1">1</a><a href="#g2" data-i="2" aria-label="Image 2">2</a><a href="#g3" data-i="3" aria-label="Image 3">3</a><a href="#g4" data-i="4" aria-label="Image 4">4</a><a href="#g5" data-i="5" aria-label="Image 5">5</a><span class="pos" aria-live="polite">Image 1 of 5</span></div>
+   </div>
+   <div class="info">
+    <p class="eyebrow">[Collection name]</p>
+    <h1>[Product name]</h1>
+    <p class="price">[Price]</p>
+-   <form action="cart.html" onsubmit="return true">
++   <form id="add" action="cart.html">
+     <fieldset><legend>Variant (only if the product has real variants)</legend>
+      <div class="opts"><label><input type="radio" name="v" checked><span>[Variant A]</span></label><label><input type="radio" name="v"><span>[Variant B]</span></label><label><input type="radio" name="v" disabled><span>[Variant C] · Unavailable</span></label></div>
+     </fieldset>
+@@ -41,7 +41,7 @@
+  <div class="opt" style="margin-bottom:var(--s-4)"><b>Reviews</b>[Hidden until real, verified reviews exist.]</div>
+  <div class="opt"><b>Related products</b>[Hidden when fewer than 3 real items exist.]</div>
+ </div>
+-<div class="sticky" role="region" aria-label="Quick add to cart"><span class="pr">[Price]</span><button class="btn" type="button" onclick="document.querySelector('form').requestSubmit()">Add to cart</button></div>
++<div class="sticky" role="region" aria-label="Quick add to cart"><span class="pr">[Price]</span><button class="btn" type="submit" form="add">Add to cart</button></div>
+ </main>
+ <footer class="ftr"><div class="wrap">
+  <div class="cols">
+diff --git a/site-prototype/site.css b/site-prototype/site.css
+index 9072df5..ed6dc5a 100644
+--- a/site-prototype/site.css
++++ b/site-prototype/site.css
+@@ -95,7 +95,18 @@ section.s{padding:var(--s-7) 0}
+ .gal .nav2{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;margin-top:var(--s-3)}
+ .gal .nav2 a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-min);min-height:var(--tap-min);border:1px solid var(--text);border-radius:var(--radius);text-decoration:none;font-size:var(--fs-small);font-weight:600;background:var(--surface)}
+ .gal .nav2 a[aria-current="true"]{background:var(--btn-bg);color:var(--btn-text)}
+-.gal .pos{margin-left:auto;font-size:var(--fs-small);color:var(--text-muted)}
++.gal .pos{display:none;margin-left:auto;font-size:var(--fs-small);color:var(--text-muted)}
++.js .gal .pos{display:block}
++/* Controls that only work with JavaScript stay hidden without it */
++.qty button,.statelinks{display:none}
++.js .qty button{display:inline-block}
++.js .statelinks{display:block}
++.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
++/* Placeholder controls that do nothing: look like text links, state it, never act */
++.na{background:none;border:0;padding:0 var(--s-2);min-height:var(--tap-min);min-width:var(--tap-min);font:600 var(--fs-small) var(--font-body);color:var(--text-muted);cursor:not-allowed;text-decoration:line-through;text-decoration-thickness:1px}
++.hdr .tools .na{padding:0 var(--s-2)}
++.menu .panel .na{display:flex;align-items:center;width:100%;text-align:left;padding:0 var(--s-3);border-top:var(--border);border-radius:0}
++.line .na.rm{font-weight:400}
+ .price{font-size:1.5rem;margin:0 0 var(--s-4)}
+ fieldset{border:0;margin:0 0 var(--s-4);padding:0;min-width:0}
+ legend{font-size:var(--fs-small);font-weight:600;padding:0;margin-bottom:var(--s-2)}
+@@ -104,6 +115,7 @@ legend{font-size:var(--fs-small);font-weight:600;padding:0;margin-bottom:var(--s
+ .opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+ .opts span{display:inline-flex;align-items:center;min-height:var(--tap-min);padding:0 var(--s-4);border:1px solid var(--text);border-radius:var(--radius);background:var(--surface);font-size:var(--fs-small);font-weight:600}
+ .opts input:checked+span{background:var(--btn-bg);color:var(--btn-text)}
++.opts input:checked+span::before{content:"✓";margin-right:var(--s-2)} /* selection is not shown by color alone */
+ .opts input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+ .opts input:disabled+span{background:var(--surface-alt);text-decoration:line-through;cursor:not-allowed}
+ details.acc{border-top:var(--border)}
+@@ -171,5 +183,5 @@ body.has-sticky{padding-bottom:calc(var(--tap-min) + var(--s-6))}
+   .cart{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--s-7)}
+ }
+ @media (max-width:359px){
+-  .hdr .tools a:first-child{display:none} /* Search stays reachable in the menu panel */
++  .hdr .tools .na{display:none} /* the Search placeholder stays in the menu panel */
+ }
+diff --git a/site-prototype/site.js b/site-prototype/site.js
+index 3f1a676..5a99b4e 100644
+--- a/site-prototype/site.js
++++ b/site-prototype/site.js
+@@ -1,6 +1,7 @@
+ /* Minimal progressive enhancement. The pages are readable without it. */
+ (function(){
+   var d=document;
++  d.documentElement.classList.add('js'); // enables the JS-only controls styled in site.css
+   // Quantity steppers
+   d.querySelectorAll('.qty').forEach(function(q){
+     var i=q.querySelector('input');
+diff --git a/site-prototype/tools/build.py b/site-prototype/tools/build.py
+index b525ab9..639b7df 100644
+--- a/site-prototype/tools/build.py
++++ b/site-prototype/tools/build.py
+@@ -24,10 +24,10 @@ def page(fn,title,body,main_cls="",body_cls=""):
+ <a class="skip" href="#main">Skip to content</a>
+ <div class="proto"><div class="wrap"><b>Prototype</b><span>Layout and styling with placeholder content. Not a store; nothing here is a real product, price or policy.</span><nav aria-label="Prototype pages">{bar}</nav></div></div>
+ <header class="hdr"><div class="wrap">
+- <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel">{cats}<a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html">Cart</a></div></details>
++ <details class="menu"><summary aria-label="Menu">Menu</summary><div class="panel">{cats}<button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html">Cart</a></div></details>
+  <a class="logo" href="index.html" aria-label="CASA MODE, home">{STAR()}<span>CASA MODE</span></a>
+  <nav class="nav" aria-label="Main">{cats}</nav>
+- <div class="tools"><a href="#" aria-label="Search (placeholder, not built)">Search</a><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
++ <div class="tools"><button type="button" class="na" aria-disabled="true">Search<span class="sr"> (not built in this prototype)</span></button><a href="cart.html" aria-label="Cart, 2 items (placeholder)">Cart<span class="count" aria-hidden="true">2</span></a></div>
+ </div></header>
+ <main id="main" class="{main_cls}">
+ {body}
+@@ -93,14 +93,14 @@ prod=f'''<div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="collection.html">[Collection name]</a></li><li aria-current="page">[Product name]</li></ol></nav>
+  <div class="pdp">
+   <div class="gal" aria-label="Product images">
+-   <div class="strip" tabindex="0" aria-label="Image gallery, scroll sideways or use the buttons below">{"".join(slot("Photo "+str(i)+" of 5: "+t,"4/5",id=f"g{i}") for i,t in enumerate(shots,1))}</div>
+-   <div class="nav2"><a href="#g1" data-i="1" aria-current="true" aria-label="Image 1">1</a><a href="#g2" data-i="2" aria-label="Image 2">2</a><a href="#g3" data-i="3" aria-label="Image 3">3</a><a href="#g4" data-i="4" aria-label="Image 4">4</a><a href="#g5" data-i="5" aria-label="Image 5">5</a><span class="pos" aria-live="polite">Image 1 of 5</span></div>
++   <div class="strip" role="region" tabindex="0" aria-label="Image gallery, scroll sideways or use the numbered buttons below">{"".join(slot("Photo "+str(i)+" of 5: "+t,"4/5",id=f"g{i}") for i,t in enumerate(shots,1))}</div>
++   <div class="nav2"><a href="#g1" data-i="1" aria-label="Image 1">1</a><a href="#g2" data-i="2" aria-label="Image 2">2</a><a href="#g3" data-i="3" aria-label="Image 3">3</a><a href="#g4" data-i="4" aria-label="Image 4">4</a><a href="#g5" data-i="5" aria-label="Image 5">5</a><span class="pos" aria-live="polite">Image 1 of 5</span></div>
+   </div>
+   <div class="info">
+    <p class="eyebrow">[Collection name]</p>
+    <h1>[Product name]</h1>
+    <p class="price">[Price]</p>
+-   <form action="cart.html" onsubmit="return true">
++   <form id="add" action="cart.html">
+     <fieldset><legend>Variant (only if the product has real variants)</legend>
+      <div class="opts"><label><input type="radio" name="v" checked><span>[Variant A]</span></label><label><input type="radio" name="v"><span>[Variant B]</span></label><label><input type="radio" name="v" disabled><span>[Variant C] · Unavailable</span></label></div>
+     </fieldset>
+@@ -117,11 +117,11 @@ prod=f'''<div class="wrap">
+  <div class="opt" style="margin-bottom:var(--s-4)"><b>Reviews</b>[Hidden until real, verified reviews exist.]</div>
+  <div class="opt"><b>Related products</b>[Hidden when fewer than 3 real items exist.]</div>
+ </div>
+-<div class="sticky" role="region" aria-label="Quick add to cart"><span class="pr">[Price]</span><button class="btn" type="button" onclick="document.querySelector('form').requestSubmit()">Add to cart</button></div>'''
++<div class="sticky" role="region" aria-label="Quick add to cart"><span class="pr">[Price]</span><button class="btn" type="submit" form="add">Add to cart</button></div>'''
+ # CART
+ def line(i):
+     return f'''<li class="line">{slot("Product photo","4/5")}<div class="meta"><a href="product.html" class="t" style="font-weight:600">[Product name {i}]</a><p class="small muted" style="margin:0">[Variant]</p></div>
+- <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product {i}">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product {i}"><button type="button" data-d="+" aria-label="Increase quantity of product {i}">+</button></div><span>[Price]</span><a class="rm" href="#">Remove</a></div></li>'''
++ <div class="row"><div class="qty"><button type="button" data-d="-" aria-label="Decrease quantity of product {i}">–</button><input type="number" min="1" max="99" value="1" aria-label="Quantity of product {i}"><button type="button" data-d="+" aria-label="Increase quantity of product {i}">+</button></div><span>[Price]</span><button type="button" class="na rm" aria-disabled="true">Remove<span class="sr"> product {i} (not built in this prototype)</span></button></div></li>'''
+ cart=f'''<div class="wrap" data-state="items">
+  <nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Cart</li></ol></nav>
+  <h1>Cart</h1>
+@@ -130,8 +130,8 @@ cart=f'''<div class="wrap" data-state="items">
+   <ul class="lines" aria-label="Cart items">{line(1)}{line(2)}</ul>
+   <aside class="sum" aria-label="Order summary"><h2 style="font-size:var(--fs-h3)">Summary</h2>
+    <dl><div class="r"><dt>Subtotal</dt><dd style="margin:0">[Amount]</dd></div><div class="r"><dt>Shipping and taxes</dt><dd style="margin:0">Calculated at checkout</dd></div><div class="r tot"><dt>Total</dt><dd style="margin:0">[Shown once calculated]</dd></div></dl>
+-   <button class="btn block" type="button" aria-describedby="co">Checkout</button>
+-   <p id="co" class="small muted" style="margin:var(--s-3) 0 0">Checkout is hosted by Shopify and only branded by us. It is not connected in this prototype.</p>
++   <button class="btn block" type="button" aria-disabled="true" aria-describedby="co">Checkout</button>
++   <p id="co" class="small muted" style="margin:var(--s-3) 0 0">Checkout is hosted by Shopify and only branded by us. It is not connected in this prototype, so this button does nothing.</p>
+   </aside>
+  </div>
+  <div class="empty st-empty"><h2>Your cart is empty</h2><p class="muted">Browse the collections to find something to add.</p><a class="btn" href="collection.html">View collections</a></div>
