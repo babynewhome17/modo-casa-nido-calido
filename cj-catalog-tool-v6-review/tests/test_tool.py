@@ -150,12 +150,17 @@ def _guard_http_connect(self):
 
 @contextlib.contextmanager
 def expect_blocked(testcase):
-    """The block must happen inside this context; the refusals are handed back and removed from BLOCKED."""
+    """The block must happen inside this context; the refusals are handed back and removed from BLOCKED.
+
+    The new entries are removed even when an exception interrupts the body (the original exception is
+    not replaced); the "something was blocked" check only applies when the body ended normally."""
     start = len(BLOCKED)
     seen = []
-    yield seen
-    seen.extend(BLOCKED[start:])
-    del BLOCKED[start:]
+    try:
+        yield seen
+    finally:
+        seen.extend(BLOCKED[start:])
+        del BLOCKED[start:]
     testcase.assertTrue(seen, "the network guard was expected to stop something here")
 
 
@@ -3824,6 +3829,13 @@ class NetworkGuardTests(unittest.TestCase):
         self.assertEqual(len(seen), 4)
 
     def test_direct_connections_to_external_addresses_are_refused_without_dns(self):
+        seen = self._refuse_direct_connections()
+        layers = [layer for layer, _, _ in seen]
+        self.assertEqual(set(layers), {"socket.connect", "socket.connect_ex", "socket.sendto"})
+        self.assertGreaterEqual(len(layers), 4)
+
+    def _refuse_direct_connections(self):
+        """TCP, UDP and IPv6 checks always run; the AF_UNIX check only where the platform has AF_UNIX (not Windows)."""
         with expect_blocked(self) as seen:
             sock = socket.socket()
             self.addCleanup(sock.close)
@@ -3842,13 +3854,84 @@ class NetworkGuardTests(unittest.TestCase):
                 self.addCleanup(sock6.close)
                 with self.assertRaises(OSError):
                     sock6.connect(("2001:4860:4860::8888", 443, 0, 0))
-            unix = socket.socket(socket.AF_UNIX)
-            self.addCleanup(unix.close)
-            with self.assertRaises(OSError):
-                unix.connect("/var/run/some-local-proxy.sock")
+            if hasattr(socket, "AF_UNIX"):
+                unix = socket.socket(socket.AF_UNIX)
+                self.addCleanup(unix.close)
+                with self.assertRaises(OSError):
+                    unix.connect("/var/run/some-local-proxy.sock")
+        return seen
+
+    def test_the_guard_checks_still_run_when_the_platform_has_no_af_unix(self):
+        with_unix = hasattr(socket, "AF_UNIX")
+        with mock.patch.object(socket, "AF_UNIX", create=True):
+            del socket.AF_UNIX                      # what Windows looks like
+            self.assertFalse(hasattr(socket, "AF_UNIX"))
+            seen = self._refuse_direct_connections()  # must not raise AttributeError
+        self.assertEqual(hasattr(socket, "AF_UNIX"), with_unix)      # patch undone
         layers = [layer for layer, _, _ in seen]
         self.assertEqual(set(layers), {"socket.connect", "socket.connect_ex", "socket.sendto"})
-        self.assertGreaterEqual(len(layers), 4)
+        self.assertGreaterEqual(len(layers), 3)       # TCP connect, connect_ex, UDP sendto (IPv6 when available)
+        self.assertEqual(BLOCKED, [])
+
+    def test_expect_blocked_counts_and_hands_back_the_expected_blocks(self):
+        before = list(BLOCKED)
+        with expect_blocked(self) as seen:
+            for _ in range(2):
+                with self.assertRaises(OSError):
+                    socket.create_connection(("example.com", 443), timeout=1)
+        self.assertEqual(len(seen), 2)
+        self.assertEqual({layer for layer, _, _ in seen}, {"dns"})
+        self.assertEqual(BLOCKED, before)
+        # nested contexts: the inner one only takes its own refusals, the outer one the rest
+        with expect_blocked(self) as outer:
+            with self.assertRaises(OSError):
+                socket.getaddrinfo("example.com", 443)
+            with expect_blocked(self) as inner:
+                with self.assertRaises(OSError):
+                    socket.getaddrinfo("example.org", 443)
+            with self.assertRaises(OSError):
+                socket.getaddrinfo("example.net", 443)
+        self.assertEqual([host for _, host, _ in inner], ["example.org"])
+        self.assertEqual(sorted(host for _, host, _ in outer), ["example.com", "example.net"])
+        self.assertEqual(BLOCKED, before)
+
+    def test_expect_blocked_still_fails_when_nothing_was_blocked_and_leaves_earlier_entries_alone(self):
+        sentinel = ("test-sentinel", "earlier.invalid", 1)
+        BLOCKED.append(sentinel)
+        try:
+            with self.assertRaises(AssertionError):
+                with expect_blocked(self):
+                    pass                              # nothing refused inside
+            self.assertEqual(BLOCKED[-1:], [sentinel])        # an entry that was there before is not touched
+        finally:
+            BLOCKED.remove(sentinel)
+
+    def test_expect_blocked_cleans_blocked_and_keeps_the_original_exception_when_the_body_fails(self):
+        class Boom(Exception):
+            pass
+        before = list(BLOCKED)
+        boom = Boom("interrupted")
+        with self.assertRaises(Boom) as raised:
+            with expect_blocked(self):
+                with self.assertRaises(OSError):
+                    socket.create_connection(("example.com", 443), timeout=1)
+                self.assertEqual(len(BLOCKED), len(before) + 1)      # the refusal is there while the body runs
+                raise boom
+        self.assertIs(raised.exception, boom)                  # not replaced by the "something was blocked" check
+        self.assertEqual(BLOCKED, before)
+        # same when nothing had been refused yet (the original error, not the missing-block assertion)
+        with self.assertRaises(Boom) as raised2:
+            with expect_blocked(self):
+                raise Boom("early")
+        self.assertEqual(str(raised2.exception), "early")
+        self.assertEqual(BLOCKED, before)
+        # and the AttributeError that Windows produced: it must come out as itself and not leak refusals
+        with self.assertRaises(AttributeError):
+            with expect_blocked(self):
+                with self.assertRaises(OSError):
+                    socket.getaddrinfo("example.com", 443)
+                socket.NO_SUCH_ATTRIBUTE_FOR_THIS_TEST
+        self.assertEqual(BLOCKED, before)
 
     def test_loopback_is_not_enough_only_the_local_test_servers_are_reachable(self):
         with Trap() as trap:
