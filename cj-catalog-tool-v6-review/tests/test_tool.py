@@ -20,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import urllib.request
 import zipfile
@@ -162,6 +163,27 @@ def expect_blocked(testcase):
         seen.extend(BLOCKED[start:])
         del BLOCKED[start:]
     testcase.assertTrue(seen, "the network guard was expected to stop something here")
+
+
+@contextlib.contextmanager
+def attribute_absent(obj, name):
+    """Make `obj.<name>` not exist inside the context and put the original state back on exit, whatever happens.
+
+    If the attribute existed it is put back (same object); if it did not exist (e.g. socket.AF_UNIX on Windows)
+    it is simply left absent. Only that one attribute is touched: unlike mock.patch.object(create=True) it never
+    tries to delete something that is already gone, and unlike patch.dict(module.__dict__) it never empties the
+    module namespace (the local mock-server threads keep using `socket` meanwhile)."""
+    missing = object()
+    saved = vars(obj).get(name, missing)
+    try:
+        if saved is not missing:
+            delattr(obj, name)
+        yield
+    finally:
+        if saved is not missing:
+            setattr(obj, name, saved)
+        elif name in vars(obj):
+            delattr(obj, name)
 
 
 _SAVED_PROXY_ENV = {}
@@ -3829,13 +3851,15 @@ class NetworkGuardTests(unittest.TestCase):
         self.assertEqual(len(seen), 4)
 
     def test_direct_connections_to_external_addresses_are_refused_without_dns(self):
-        seen = self._refuse_direct_connections()
+        seen, expected = self._refuse_direct_connections()
         layers = [layer for layer, _, _ in seen]
         self.assertEqual(set(layers), {"socket.connect", "socket.connect_ex", "socket.sendto"})
-        self.assertGreaterEqual(len(layers), 4)
+        self.assertGreaterEqual(len(layers), expected)
 
     def _refuse_direct_connections(self):
-        """TCP, UDP and IPv6 checks always run; the AF_UNIX check only where the platform has AF_UNIX (not Windows)."""
+        """TCP and UDP checks always run; IPv6 where the machine has it; AF_UNIX only where the platform has it
+        (not Windows). Returns the refusals and how many attempts were made, so that each one is accounted for."""
+        attempts = 3                                                    # TCP connect, TCP connect_ex, UDP sendto
         with expect_blocked(self) as seen:
             sock = socket.socket()
             self.addCleanup(sock.close)
@@ -3851,27 +3875,71 @@ class NetworkGuardTests(unittest.TestCase):
             except OSError:
                 sock6 = None                                            # no IPv6 in this environment
             if sock6 is not None:
+                attempts += 1
                 self.addCleanup(sock6.close)
                 with self.assertRaises(OSError):
                     sock6.connect(("2001:4860:4860::8888", 443, 0, 0))
             if hasattr(socket, "AF_UNIX"):
+                attempts += 1
                 unix = socket.socket(socket.AF_UNIX)
                 self.addCleanup(unix.close)
                 with self.assertRaises(OSError):
                     unix.connect("/var/run/some-local-proxy.sock")
-        return seen
+        return seen, attempts
 
     def test_the_guard_checks_still_run_when_the_platform_has_no_af_unix(self):
-        with_unix = hasattr(socket, "AF_UNIX")
-        with mock.patch.object(socket, "AF_UNIX", create=True):
-            del socket.AF_UNIX                      # what Windows looks like
+        had_unix = hasattr(socket, "AF_UNIX")
+        original = getattr(socket, "AF_UNIX", None)
+        with attribute_absent(socket, "AF_UNIX"):   # what Windows looks like
             self.assertFalse(hasattr(socket, "AF_UNIX"))
-            seen = self._refuse_direct_connections()  # must not raise AttributeError
-        self.assertEqual(hasattr(socket, "AF_UNIX"), with_unix)      # patch undone
+            seen, expected = self._refuse_direct_connections()  # must not raise AttributeError
+        self.assertEqual(hasattr(socket, "AF_UNIX"), had_unix)       # state of socket restored
+        self.assertIs(getattr(socket, "AF_UNIX", None), original)
         layers = [layer for layer, _, _ in seen]
         self.assertEqual(set(layers), {"socket.connect", "socket.connect_ex", "socket.sendto"})
-        self.assertGreaterEqual(len(layers), 3)       # TCP connect, connect_ex, UDP sendto (IPv6 when available)
+        self.assertGreaterEqual(len(layers), expected)  # TCP connect, connect_ex, UDP sendto (+ IPv6 when available)
+        self.assertGreaterEqual(expected, 3)
         self.assertEqual(BLOCKED, [])
+
+    def test_attribute_absent_restores_the_state_when_the_attribute_existed(self):
+        fake = types.ModuleType("fake_socket")
+        marker = object()
+        fake.AF_UNIX = marker
+        with attribute_absent(fake, "AF_UNIX"):
+            self.assertFalse(hasattr(fake, "AF_UNIX"))
+        self.assertIs(fake.AF_UNIX, marker)
+        class Boom(Exception):
+            pass
+        with self.assertRaises(Boom):
+            with attribute_absent(fake, "AF_UNIX"):
+                self.assertFalse(hasattr(fake, "AF_UNIX"))
+                raise Boom()                                   # restored even if the body fails
+        self.assertIs(fake.AF_UNIX, marker)
+        with attribute_absent(fake, "AF_UNIX"):
+            fake.AF_UNIX = "put back by the body"              # body re-creating it does not matter
+        self.assertIs(fake.AF_UNIX, marker)
+
+    def test_attribute_absent_does_not_fail_when_the_attribute_was_already_missing(self):
+        # the Windows case: there is no AF_UNIX to begin with; leaving the context must not try to delete it again
+        fake = types.ModuleType("fake_socket_windows")
+        with attribute_absent(fake, "AF_UNIX"):
+            self.assertFalse(hasattr(fake, "AF_UNIX"))
+        self.assertFalse(hasattr(fake, "AF_UNIX"))
+        class Boom(Exception):
+            pass
+        with self.assertRaises(Boom):                          # nor when the body fails
+            with attribute_absent(fake, "AF_UNIX"):
+                raise Boom()
+        self.assertFalse(hasattr(fake, "AF_UNIX"))
+        with attribute_absent(fake, "AF_UNIX"):
+            fake.AF_UNIX = "created inside"                    # what the old patch could not clean up after
+        self.assertFalse(hasattr(fake, "AF_UNIX"))
+        # the real socket module is left exactly as found, with or without AF_UNIX, after a failing body
+        before = dict(vars(socket))
+        with self.assertRaises(Boom):
+            with attribute_absent(socket, "AF_UNIX"):
+                raise Boom()
+        self.assertEqual(vars(socket), before)
 
     def test_expect_blocked_counts_and_hands_back_the_expected_blocks(self):
         before = list(BLOCKED)
