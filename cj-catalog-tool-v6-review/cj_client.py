@@ -441,7 +441,15 @@ class CJClient:
                 with self._opener.open(req, timeout=self.timeout) as resp:
                     status, raw = resp.status, resp.read()
             except urllib.error.HTTPError as exc:
-                status, raw = exc.code, exc.read()
+                try:
+                    status, raw = exc.code, exc.read()
+                finally:
+                    # An HTTPError owns an open response; close it explicitly (also when read() fails) instead of
+                    # leaving it to the garbage collector (ResourceWarning on newer Pythons). Best effort only.
+                    try:
+                        exc.close()
+                    except Exception:
+                        pass
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 self._note("network_error", cost)
                 attempt += 1

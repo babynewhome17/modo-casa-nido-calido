@@ -2010,6 +2010,92 @@ class ToolTests(unittest.TestCase):
                 self.assertFalse(states[1]["request_sent"])
                 self.assertEqual(client.calls, 1)
 
+    def _http_error_client(self):
+        client = CJClient(API_KEY, base_url=self.url, min_interval=0, max_points=1000, sleep=lambda s: None,
+                          allow_test_server=True)
+        client.authenticate()
+        State.reject_cat = ("C-DEC", 400, 1600300)
+        self.addCleanup(setattr, State, "reject_cat", None)
+        caught = []
+        real_open = client._opener.open
+
+        def recording_open(*args, **kwargs):
+            try:
+                return real_open(*args, **kwargs)
+            except urllib.error.HTTPError as exc:
+                caught.append(exc)
+                raise
+        client._opener.open = recording_open
+        return client, caught
+
+    def test_every_http_error_response_is_closed_after_its_body_is_read(self):
+        import gc
+        import warnings
+        client, caught = self._http_error_client()
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            with self.assertRaises(CJRequestRejected):                 # classification unchanged
+                client.get("product/listV2", self.LIST_PARAMS)
+            caught_now = list(caught)
+            caught.clear()
+            gc.collect()
+        self.assertEqual(len(caught_now), 1)
+        self.assertTrue(caught_now[0].closed, "the HTTPError was left open")
+        self.assertEqual([str(w.message) for w in seen if issubclass(w.category, ResourceWarning)], [])
+        self.assertEqual(client.calls, 2)                               # authentication + the rejected request
+        self.assertEqual(client.points_used, 50)                         # one product/listV2 attempt, counted as before
+
+    def test_the_http_error_is_closed_even_when_reading_its_body_fails(self):
+        client, caught = self._http_error_client()
+        real_open = client._opener.open
+
+        def failing_read_open(*args, **kwargs):
+            try:
+                return real_open(*args, **kwargs)
+            except urllib.error.HTTPError as exc:
+                exc.read = lambda *a, **k: (_ for _ in ()).throw(OSError("read failed"))
+                raise
+        client._opener.open = failing_read_open
+        with self.assertRaises(OSError) as ctx:                         # propagates exactly as it did before
+            client.get("product/listV2", self.LIST_PARAMS)
+        self.assertEqual(str(ctx.exception), "read failed")
+        self.assertEqual(len(caught), 1)
+        self.assertTrue(caught[0].closed, "the HTTPError was left open after a failed read")
+
+    def test_a_failing_close_does_not_change_the_classification_or_the_counters(self):
+        client, caught = self._http_error_client()
+        real_open = client._opener.open
+
+        def failing_close_open(*args, **kwargs):
+            try:
+                return real_open(*args, **kwargs)
+            except urllib.error.HTTPError as exc:
+                exc.close = lambda: (_ for _ in ()).throw(OSError("close failed"))
+                raise
+        client._opener.open = failing_close_open
+        with self.assertRaises(CJRequestRejected):
+            client.get("product/listV2", self.LIST_PARAMS)
+        self.assertEqual((client.calls, client.points_used), (2, 50))
+
+    def test_the_http_error_response_is_closed_for_every_status_and_retry_path(self):
+        for label, setting in [("HTTP 500 server error, retried", dict(server_error_once=True)),
+                               ("HTTP 429 rate limit, retried", dict(rate_limit_once=True)),
+                               ("HTTP 403", dict(reject_status_once=403))]:
+            with self.subTest(label):
+                client, caught = self._http_error_client()
+                State.reject_cat = None
+                for key, value in setting.items():
+                    setattr(State, key, value)
+                try:
+                    client.get("product/listV2", self.LIST_PARAMS)
+                except (CJError, CJRequestRejected):
+                    pass
+                finally:
+                    State.server_error_once = State.rate_limit_once = False
+                    State.reject_status_once = None
+                self.assertGreaterEqual(len(caught), 1, label)
+                self.assertTrue(all(exc.closed for exc in caught), label)
+
     def test_client_error_types(self):
         def fresh(**kw):
             c = CJClient(API_KEY, base_url=self.url, min_interval=0, max_points=1000, sleep=lambda s: None,
