@@ -1,0 +1,15 @@
+=== E7: lectura del XLSX con openpyxl y LibreOffice (NO es Excel) ===
+run exit 0
+PASS openpyxl: ids exactos (19 digitos y 007)
+PASS openpyxl: celda de id es texto '@'
+PASS openpyxl: SKU 007 conserva ceros
+PASS openpyxl: =HYPERLINK es texto, no formula
+soffice rc 0 
+csv from LibreOffice: ['run_tables-dropped_products.csv', 'run_tables-products.csv', 'run_tables-variants_us.csv']
+   ids leidos por LibreOffice: ['007', '1234567890123456789']
+PASS LibreOffice: ids 19 digitos exactos
+PASS LibreOffice: sku 007 / 00123
+PASS LibreOffice: texto =HYPERLINK intacto (no evaluado)
+PASS LibreOffice: '-1+1' y '+cmd' como texto
+
+TODO PASS (lectores externos; NO es Excel)

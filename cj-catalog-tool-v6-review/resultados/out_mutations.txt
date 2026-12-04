@@ -1,0 +1,36 @@
+F_no_absolute_pages                Ran 6 tests in 0.910s | FAILED (failures=13)  -> 2 test(s) fail
+       test_r3_f_the_ceilings_are_2_pages_and_3500_points_in_the_code
+       test_r3_f_values_above_the_ceilings_are_rejected_before_anything_runs
+F_no_absolute_points               Ran 6 tests in 0.842s | FAILED (failures=18)  -> 4 test(s) fail
+       test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise
+       test_r3_f_the_ceilings_are_2_pages_and_3500_points_in_the_code
+       test_r3_f_the_client_itself_refuses_a_budget_above_the_ceiling
+       test_r3_f_values_above_the_ceilings_are_rejected_before_anything_runs
+F_client_accepts_any_budget        Ran 6 tests in 0.643s | FAILED (failures=3)  -> 1 test(s) fail
+       test_r3_f_the_client_itself_refuses_a_budget_above_the_ceiling
+D_regex_match_not_fullmatch        Ran 3 tests in 0.513s | FAILED (failures=2)  -> 2 test(s) fail
+       test_r3_d_a_country_code_with_a_line_break_is_rejected_in_the_config_before_anything_runs
+       test_r3_d_a_row_country_with_a_line_break_is_not_read_as_the_configured_country
+E_old_envelope_rule                Ran 4 tests in 1.151s | FAILED (failures=15)  -> 2 test(s) fail
+       test_r3_e_envelopes_that_do_not_say_success_unambiguously_are_not_successes
+       test_r3_e_the_login_answer_is_held_to_the_same_envelope
+B_other_country_known              Ran 3 tests in 0.531s | FAILED (failures=2)  -> 2 test(s) fail
+       test_r3_b_other_country_only_is_unknown_kept_in_products_csv_and_marked_for_review
+       test_r3_b_with_keep_unparsed_inventory_false_it_is_dropped_but_still_as_unknown
+C_no_dedupe                        Ran 3 tests in 0.514s | FAILED (failures=3)  -> 3 test(s) fail
+       test_r3_c_a_vid_with_contradictory_data_is_unknown_and_nothing_is_summed_or_chosen
+       test_r3_c_enrich_dedupes_identical_repeats_and_flags_contradictions
+       test_r3_c_identical_repeats_of_a_vid_are_counted_once
+A_ids_as_numbers                   Ran 10 tests in 0.845s | FAILED (failures=1)  -> 1 test(s) fail
+       test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers
+A_text_format_removed              Ran 10 tests in 0.812s | FAILED (failures=8)  -> 8 test(s) fail
+       test_r3_a_19_digit_ids_and_leading_zeros_are_exact_text_cells
+       test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers
+       test_r3_a_formulas_are_text_cells_with_the_original_text_and_the_csvs_are_untouched
+       test_r3_a_hostile_text_is_stored_without_corrupting_the_package
+       test_r3_a_known_secrets_are_scrubbed_from_the_workbook_like_from_the_csv
+       test_r3_a_over_long_text_is_cut_to_excels_limit_and_counted
+A_ids_cut_to_15_digits_as_number   Ran 10 tests in 0.941s | FAILED (failures=1)  -> 1 test(s) fail
+       test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers
+
+TODAS LAS MUTACIONES SON DETECTADAS
