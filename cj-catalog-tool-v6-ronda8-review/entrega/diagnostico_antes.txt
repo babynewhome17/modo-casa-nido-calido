@@ -1,0 +1,30 @@
+# Herramienta: r8_base_snapshot (antes de la correccion). Python Python 3.13.18. Emulacion Linux de la regla de Windows; NO es una ejecucion en Windows.
+## diag_emular_windows_test_h8.py (test_r6_h8_... con os.rename que falla si hay handles abiertos dentro de la carpeta)
+E
+======================================================================
+ERROR: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it (test_tool.ToolTests.test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+PermissionError: [Errno 13] Windows emulado: carpeta con handles abiertos: [('4', '/tmp/tmpp6frl7ra/run_20261204_160255/run.log')]: '/tmp/tmpp6frl7ra/run_20261204_160255'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.524s
+
+FAILED (errors=1)
+
+RENAMES INTENTADOS: 1
+  run_20261204_160255 -> handles abiertos dentro: ['run.log']
+resultado: errores=1 fallos=0
+
+## diag_handles_tras_main.py
+A) tras main(): handles abiertos dentro de run_20261204_160256 = ['run.log']
+   handlers del logger 'cj': [('StreamHandler', None), ('FileHandler', 'run.log')]
+B) tras read_json/read_csv: handles = ['run.log']
+C) tras cerrar los handlers del logger: handles = []
+   rename de la carpeta: OK
+D) 2a ejecucion: 0 -> handles = ['run.log']
+
+## repro_windows_run_log.py (copiado junto a cj_extract.py en una copia temporal)
+handlers del logger 'cj': [('StreamHandler', ''), ('FileHandler', '/tmp/tmps7iochy5/run_demo/run.log')]
+RENAME OK: la carpeta no estaba bloqueada (Linux/macOS: es lo esperado)
+Tras cerrar los handlers del logger: RENAME OK

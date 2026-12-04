@@ -1,0 +1,99 @@
+L-a main() never releases the handlers
+   detected: YES  (Ran 280 tests in 20.656s / FAILED (failures=7))
+      FAIL: test_r8_run_log_is_released_after_a_dry_run
+      FAIL: test_r8_run_log_is_released_after_a_normal_run
+      FAIL: test_r8_run_log_is_released_after_categories_and_enrich
+      FAIL: test_r8_run_log_is_released_when_an_exception_escapes_main
+      FAIL: test_r8_run_log_is_released_when_cj_rejects_the_key
+      (+1 more)
+L-b handlers released only on the fall-through path (not on return or exception)
+   detected: YES  (Ran 280 tests in 21.353s / FAILED (failures=7))
+      FAIL: test_r8_run_log_is_released_after_a_dry_run
+      FAIL: test_r8_run_log_is_released_after_a_normal_run
+      FAIL: test_r8_run_log_is_released_after_categories_and_enrich
+      FAIL: test_r8_run_log_is_released_when_an_exception_escapes_main
+      FAIL: test_r8_run_log_is_released_when_cj_rejects_the_key
+      (+1 more)
+L-c handlers closed but still attached to the logger
+   detected: YES  (Ran 280 tests in 20.044s / FAILED (failures=8))
+      FAIL: test_r8_run_log_is_released_after_a_dry_run
+      FAIL: test_r8_run_log_is_released_after_a_normal_run
+      FAIL: test_r8_run_log_is_released_after_categories_and_enrich
+      FAIL: test_r8_run_log_is_released_when_an_exception_escapes_main
+      FAIL: test_r8_run_log_is_released_when_cj_rejects_the_key
+      (+2 more)
+L-d handlers detached but never closed (run.log stays open)
+   detected: YES  (Ran 280 tests in 19.590s / FAILED (failures=8))
+      FAIL: test_r8_run_log_is_released_after_a_dry_run
+      FAIL: test_r8_run_log_is_released_after_a_normal_run
+      FAIL: test_r8_run_log_is_released_after_categories_and_enrich
+      FAIL: test_r8_run_log_is_released_when_an_exception_escapes_main
+      FAIL: test_r8_run_log_is_released_when_cj_rejects_the_key
+      (+2 more)
+L-e closes every handler of the logger, including foreign ones
+   detected: YES  (Ran 280 tests in 19.723s / FAILED (failures=1))
+      FAIL: test_r8_only_the_handlers_the_tool_installed_are_closed
+L-f uses the global logging.shutdown()
+   detected: YES  (Ran 280 tests in 19.774s / FAILED (failures=1))
+      FAIL: test_r8_only_the_handlers_the_tool_installed_are_closed
+L-g setup_logging does not report the console handler (it stays attached)
+   detected: YES  (Ran 280 tests in 19.533s / FAILED (failures=8))
+      FAIL: test_r8_run_log_is_released_after_a_dry_run
+      FAIL: test_r8_run_log_is_released_after_a_normal_run
+      FAIL: test_r8_run_log_is_released_after_categories_and_enrich
+      FAIL: test_r8_run_log_is_released_when_an_exception_escapes_main
+      FAIL: test_r8_run_log_is_released_when_cj_rejects_the_key
+      (+2 more)
+L-h release_logging not idempotent (list.remove of an already detached handler raises)
+   detected: YES  (Ran 280 tests in 18.780s / FAILED (errors=1))
+      ERROR: test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent
+P-a no bound for integers (10**400 is a quantity)
+   detected: YES  (Ran 280 tests in 19.756s / FAILED (failures=17))
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      FAIL: test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+      FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+      (+1 more)
+P-d text length not checked before int() (ValueError for 5000 digits)
+   detected: YES  (Ran 280 tests in 19.703s / FAILED (failures=2, errors=8))
+      ERROR: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+      ERROR: test_r7_parse_count_only_ever_returns_a_bounded_int_or_none
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+H8-a math.isfinite() on pointsInfo numbers
+   detected: YES  (Ran 280 tests in 18.980s / FAILED (failures=7, errors=22))
+      ERROR: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+      FAIL: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it
+      FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      (+2 more)
+H9-a math.isfinite() on the freight price
+   detected: YES  (Ran 280 tests in 19.609s / FAILED (failures=44, errors=28))
+      ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      ERROR: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      (+1 more)
+H7-a min_interval: math.isfinite() on any number
+   detected: YES  (Ran 280 tests in 20.708s / FAILED (errors=12))
+      ERROR: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      ERROR: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      ERROR: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H6-b id_problem trims the value again
+   detected: YES  (Ran 280 tests in 13.567s / FAILED (failures=29))
+      FAIL: test_r3_c_identical_repeats_of_a_vid_are_counted_once
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request
+      FAIL: test_r5_h6_catalog_and_enrich_agree_on_every_character
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+      (+2 more)
+R4-1 --max-points can raise the configured budget
+   detected: YES  (Ran 280 tests in 20.490s / FAILED (failures=3))
+      FAIL: test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request
+
+mutations: 15; not detected: 0

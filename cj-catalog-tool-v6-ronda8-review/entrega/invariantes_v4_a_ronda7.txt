@@ -1,0 +1,21 @@
+v4 (/home/claude/cj-catalog-tool): archivos con hash distinto o ausentes = 0  (referencia SHA_home_v4_round2_before.txt)
+respaldo v4: archivos con hash distinto o ausentes = 0  (referencia SHA_v4backup_round2_before.txt)
+v5: archivos con hash distinto o ausentes = 0  (referencia SHA_v5_round2_before.txt)
+v6 original (v6build/cj-catalog-tool-v6) y WinFix5 (ultima entrega WinFix):
+  cj_client.py: IGUAL
+  cj_extract.py: IGUAL
+  cj_xlsx.py: IGUAL
+  tests/test_tool.py: IGUAL
+ronda 4: carpeta r4 = contenido del ZIP entregado: IGUAL  (ZIP sha256 a82b17cf4b0fefbf...)
+ronda 5: carpeta r5 = contenido del ZIP entregado: IGUAL  (ZIP sha256 482f7cd7b714e67e...)
+ronda 6: carpeta r6 = contenido del ZIP entregado: IGUAL  (ZIP sha256 581c93998f98ebfd...)
+ronda 7: carpeta r7 = contenido del ZIP entregado: IGUAL  (ZIP sha256 ecd00dfe2fa28189...)
+r8_base_snapshot (base del diff de la ronda 8) = ZIP de la ronda 7: IGUAL
+Rama de revision (esta ronda solo AÑADE cj-catalog-tool-v6-ronda8-review/):
+  main (GitHub, ls-remote): 491ed91  (491ed91 = el commit de babynewhome17 con una captura de pantalla, ya anotado en la ronda 7; esta ronda no lo ha cambiado)
+  site-prototype-v0.1 (GitHub): fd01fb5 (esperado fd01fb5)
+  carpeta ronda 5 sin cambios desde 876ede3: 0 archivos modificados
+  carpeta ronda 6 sin cambios desde af9549f: 0 archivos modificados
+  carpeta ronda 7 sin cambios desde 85adc06: 0 archivos modificados
+  archivo de consola de Windows aportado (3eee084) sin cambios: 0 archivos modificados
+  PR #3: state=open merged=false head=fd01fb5

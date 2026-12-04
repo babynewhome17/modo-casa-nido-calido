@@ -1,0 +1,123 @@
+test_r8_only_the_handlers_the_tool_installed_are_closed (test_tool.ToolTests.test_r8_only_the_handlers_the_tool_installed_are_closed) ...
+ok
+test_r8_run_log_is_released_after_a_dry_run (test_tool.ToolTests.test_r8_run_log_is_released_after_a_dry_run) ...
+FAIL
+test_r8_run_log_is_released_after_a_normal_run (test_tool.ToolTests.test_r8_run_log_is_released_after_a_normal_run) ...
+FAIL
+test_r8_run_log_is_released_after_categories_and_enrich (test_tool.ToolTests.test_r8_run_log_is_released_after_categories_and_enrich) ...
+FAIL
+test_r8_run_log_is_released_when_an_exception_escapes_main (test_tool.ToolTests.test_r8_run_log_is_released_when_an_exception_escapes_main) ...
+
+  test_r8_run_log_is_released_when_an_exception_escapes_main (test_tool.ToolTests.test_r8_run_log_is_released_when_an_exception_escapes_main) [KeyboardInterrupt] ... FAIL
+  test_r8_run_log_is_released_when_an_exception_escapes_main (test_tool.ToolTests.test_r8_run_log_is_released_when_an_exception_escapes_main) [SystemExit] ... FAIL
+test_r8_run_log_is_released_when_cj_rejects_the_key (test_tool.ToolTests.test_r8_run_log_is_released_when_cj_rejects_the_key) ...
+FAIL
+test_r8_run_log_is_released_when_the_command_fails_with_an_ordinary_exception (test_tool.ToolTests.test_r8_run_log_is_released_when_the_command_fails_with_an_ordinary_exception) ...
+FAIL
+test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent (test_tool.ToolTests.test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent) ... ERROR
+
+======================================================================
+ERROR: test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent (test_tool.ToolTests.test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4944, in test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent
+    self.assertEqual([type(h) for h in handlers], [cj_extract.logging.StreamHandler, cj_extract.logging.FileHandler])
+                                       ^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4948, in test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent
+    cj_extract.release_logging(handlers)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'cj_extract' has no attribute 'release_logging'
+
+======================================================================
+FAIL: test_r8_run_log_is_released_after_a_dry_run (test_tool.ToolTests.test_r8_run_log_is_released_after_a_dry_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4879, in test_r8_run_log_is_released_after_a_dry_run
+    self._r8_assert_released(seen, "run")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4851, in _r8_assert_released
+    self.assertNotIn(handler, logger.handlers)                         # detached from the logger
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <StreamHandler <stdout> (NOTSET)> unexpectedly found in [<StreamHandler <stdout> (NOTSET)>, <FileHandler /tmp/tmpd64fu9ym/run_20261204_155413/run.log (NOTSET)>]
+
+======================================================================
+FAIL: test_r8_run_log_is_released_after_a_normal_run (test_tool.ToolTests.test_r8_run_log_is_released_after_a_normal_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4874, in test_r8_run_log_is_released_after_a_normal_run
+    self._r8_assert_released(seen, "run")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4851, in _r8_assert_released
+    self.assertNotIn(handler, logger.handlers)                         # detached from the logger
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <StreamHandler <stdout> (NOTSET)> unexpectedly found in [<StreamHandler <stdout> (NOTSET)>, <FileHandler /tmp/tmp_dpwkypp/run_20261204_155413/run.log (NOTSET)>]
+
+======================================================================
+FAIL: test_r8_run_log_is_released_after_categories_and_enrich (test_tool.ToolTests.test_r8_run_log_is_released_after_categories_and_enrich)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4884, in test_r8_run_log_is_released_after_categories_and_enrich
+    self._r8_assert_released(seen, "categories")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4851, in _r8_assert_released
+    self.assertNotIn(handler, logger.handlers)                         # detached from the logger
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <StreamHandler <stdout> (NOTSET)> unexpectedly found in [<StreamHandler <stdout> (NOTSET)>, <FileHandler /tmp/tmpjbun1cwm/categories_20261204_155413/run.log (NOTSET)>]
+
+======================================================================
+FAIL: test_r8_run_log_is_released_when_an_exception_escapes_main (test_tool.ToolTests.test_r8_run_log_is_released_when_an_exception_escapes_main) [KeyboardInterrupt]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4910, in test_r8_run_log_is_released_when_an_exception_escapes_main
+    self._r8_assert_released(seen, "run")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4851, in _r8_assert_released
+    self.assertNotIn(handler, logger.handlers)                         # detached from the logger
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <StreamHandler <stdout> (NOTSET)> unexpectedly found in [<StreamHandler <stdout> (NOTSET)>, <FileHandler /tmp/tmp8ljlby65/run_20261204_155413/run.log (NOTSET)>]
+
+======================================================================
+FAIL: test_r8_run_log_is_released_when_an_exception_escapes_main (test_tool.ToolTests.test_r8_run_log_is_released_when_an_exception_escapes_main) [SystemExit]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4910, in test_r8_run_log_is_released_when_an_exception_escapes_main
+    self._r8_assert_released(seen, "run")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4851, in _r8_assert_released
+    self.assertNotIn(handler, logger.handlers)                         # detached from the logger
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <StreamHandler <stdout> (NOTSET)> unexpectedly found in [<StreamHandler <stdout> (NOTSET)>, <FileHandler /tmp/tmp8ljlby65/run_20261204_155413/run.log (NOTSET)>]
+
+======================================================================
+FAIL: test_r8_run_log_is_released_when_cj_rejects_the_key (test_tool.ToolTests.test_r8_run_log_is_released_when_cj_rejects_the_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4893, in test_r8_run_log_is_released_when_cj_rejects_the_key
+    self._r8_assert_released(seen, "run")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4851, in _r8_assert_released
+    self.assertNotIn(handler, logger.handlers)                         # detached from the logger
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <StreamHandler <stdout> (NOTSET)> unexpectedly found in [<StreamHandler <stdout> (NOTSET)>, <FileHandler /tmp/tmpexkblrjz/run_20261204_155413/run.log (NOTSET)>]
+
+======================================================================
+FAIL: test_r8_run_log_is_released_when_the_command_fails_with_an_ordinary_exception (test_tool.ToolTests.test_r8_run_log_is_released_when_the_command_fails_with_an_ordinary_exception)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4898, in test_r8_run_log_is_released_when_the_command_fails_with_an_ordinary_exception
+    self._r8_assert_released(seen, "run")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r8_tests_on_r7/tests/test_tool.py", line 4851, in _r8_assert_released
+    self.assertNotIn(handler, logger.handlers)                         # detached from the logger
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <StreamHandler <stdout> (NOTSET)> unexpectedly found in [<StreamHandler <stdout> (NOTSET)>, <FileHandler /tmp/tmpg6p46dg1/run_20261204_155413/run.log (NOTSET)>]
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.662s
+
+FAILED (failures=7, errors=1)

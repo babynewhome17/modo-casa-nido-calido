@@ -1,0 +1,567 @@
+test_a_system_proxy_cannot_carry_traffic_to_cj (test_tool.NetworkGuardTests.test_a_system_proxy_cannot_carry_traffic_to_cj) ... ok
+test_all_layers_are_installed_and_no_proxy_is_visible (test_tool.NetworkGuardTests.test_all_layers_are_installed_and_no_proxy_is_visible) ... ok
+test_attribute_absent_does_not_fail_when_the_attribute_was_already_missing (test_tool.NetworkGuardTests.test_attribute_absent_does_not_fail_when_the_attribute_was_already_missing) ... ok
+test_attribute_absent_restores_the_state_when_the_attribute_existed (test_tool.NetworkGuardTests.test_attribute_absent_restores_the_state_when_the_attribute_existed) ... ok
+test_direct_connections_to_external_addresses_are_refused_without_dns (test_tool.NetworkGuardTests.test_direct_connections_to_external_addresses_are_refused_without_dns) ... ok
+test_dns_resolution_of_external_names_is_refused (test_tool.NetworkGuardTests.test_dns_resolution_of_external_names_is_refused) ... ok
+test_every_client_in_this_suite_points_at_a_local_server_or_is_a_blocked_probe (test_tool.NetworkGuardTests.test_every_client_in_this_suite_points_at_a_local_server_or_is_a_blocked_probe) ... ok
+test_expect_blocked_cleans_blocked_and_keeps_the_original_exception_when_the_body_fails (test_tool.NetworkGuardTests.test_expect_blocked_cleans_blocked_and_keeps_the_original_exception_when_the_body_fails) ... ok
+test_expect_blocked_counts_and_hands_back_the_expected_blocks (test_tool.NetworkGuardTests.test_expect_blocked_counts_and_hands_back_the_expected_blocks) ... ok
+test_expect_blocked_still_fails_when_nothing_was_blocked_and_leaves_earlier_entries_alone (test_tool.NetworkGuardTests.test_expect_blocked_still_fails_when_nothing_was_blocked_and_leaves_earlier_entries_alone) ... ok
+test_loopback_is_not_enough_only_the_local_test_servers_are_reachable (test_tool.NetworkGuardTests.test_loopback_is_not_enough_only_the_local_test_servers_are_reachable) ... ok
+test_proxies_configured_in_an_http_session_cannot_evade_the_guard (test_tool.NetworkGuardTests.test_proxies_configured_in_an_http_session_cannot_evade_the_guard) ... ok
+test_the_guard_checks_still_run_when_the_platform_has_no_af_unix (test_tool.NetworkGuardTests.test_the_guard_checks_still_run_when_the_platform_has_no_af_unix) ... ok
+test_the_http_layer_blocks_even_if_the_socket_layer_were_missing (test_tool.NetworkGuardTests.test_the_http_layer_blocks_even_if_the_socket_layer_were_missing) ... ok
+test_the_local_mock_server_still_works (test_tool.NetworkGuardTests.test_the_local_mock_server_still_works) ... ok
+test_the_official_url_with_fake_credentials_transmits_nothing (test_tool.NetworkGuardTests.test_the_official_url_with_fake_credentials_transmits_nothing) ... ok
+test_the_socket_layer_blocks_even_if_the_http_layer_were_missing (test_tool.NetworkGuardTests.test_the_socket_layer_blocks_even_if_the_http_layer_were_missing) ... ok
+test_the_test_mode_client_never_uses_system_proxies (test_tool.NetworkGuardTests.test_the_test_mode_client_never_uses_system_proxies) ... ok
+test_urls_other_than_the_official_one_are_refused_by_the_client_itself (test_tool.NetworkGuardTests.test_urls_other_than_the_official_one_are_refused_by_the_client_itself) ... ok
+test_a_category_level_api_rejection_is_isolated (test_tool.ToolTests.test_a_category_level_api_rejection_is_isolated) ... 2026-12-04 16:00:19,087 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_a_clean_run_has_no_exit_reasons (test_tool.ToolTests.test_a_clean_run_has_no_exit_reasons) ... 2026-12-04 16:00:19,141 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_a_complete_run_records_every_category_as_processed (test_tool.ToolTests.test_a_complete_run_records_every_category_as_processed) ... 2026-12-04 16:00:19,205 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_a_dropped_product_without_id_can_be_found_by_its_raw_index (test_tool.ToolTests.test_a_dropped_product_without_id_can_be_found_by_its_raw_index) ... 2026-12-04 16:00:19,266 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_a_failing_close_does_not_change_the_classification_or_the_counters (test_tool.ToolTests.test_a_failing_close_does_not_change_the_classification_or_the_counters) ... ok
+test_a_large_category_cannot_consume_the_budget_of_the_others (test_tool.ToolTests.test_a_large_category_cannot_consume_the_budget_of_the_others) ... 2026-12-04 16:00:19,287 INFO Effective limits: max_points=150 (source: config_file; config file: 150; absolute ceiling 50000), max_pages_per_category=60 (source: config_file; absolute ceiling 600).
+ok
+test_a_page_that_only_repeats_known_products_stops_the_category (test_tool.ToolTests.test_a_page_that_only_repeats_known_products_stops_the_category) ... 2026-12-04 16:00:19,319 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_a_rejected_page_leaves_no_http_error_open_even_after_garbage_collection (test_tool.ToolTests.test_a_rejected_page_leaves_no_http_error_open_even_after_garbage_collection) ... ok
+test_a_valid_json_object_is_still_a_success (test_tool.ToolTests.test_a_valid_json_object_is_still_a_success) ... ok
+test_a_weird_data_object_is_an_invalid_response_not_a_crash (test_tool.ToolTests.test_a_weird_data_object_is_an_invalid_response_not_a_crash) ... 2026-12-04 16:00:19,373 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_an_old_remaining_is_never_reused (test_tool.ToolTests.test_an_old_remaining_is_never_reused) ... ok
+test_analyze_inventories_distinguishes_unknown_from_known (test_tool.ToolTests.test_analyze_inventories_distinguishes_unknown_from_known) ... ok
+test_api_code_classification_table (test_tool.ToolTests.test_api_code_classification_table) ... ok
+test_api_error_answered_with_http_200_stays_counted (test_tool.ToolTests.test_api_error_answered_with_http_200_stays_counted) ... ok
+test_bad_ids_stop_before_any_request_folder_or_key (test_tool.ToolTests.test_bad_ids_stop_before_any_request_folder_or_key) ... ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - --ids (elemento 2): entrada vacia
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): indica --ids o --ids-file con al menos un identificador de producto
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): indica --ids o --ids-file con al menos un identificador de producto
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - --zips (elemento 2): el codigo postal '10\x0002' contiene un caracter de control o invisible (U+0000)
+ok
+test_bad_key_fails_cleanly_without_echoing_it (test_tool.ToolTests.test_bad_key_fails_cleanly_without_echoing_it) ... 2026-12-04 16:00:19,451 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_budget_ceiling_holds_across_retries (test_tool.ToolTests.test_budget_ceiling_holds_across_retries) ... Retry 1/5 in 2s (network error RemoteDisconnected)
+Retry 2/5 in 4s (network error RemoteDisconnected)
+ok
+test_call_is_not_sent_when_cj_reports_fewer_points_than_it_costs (test_tool.ToolTests.test_call_is_not_sent_when_cj_reports_fewer_points_than_it_costs) ... ok
+test_casa_nova_configuration_33_categories_2_pages_3500_points (test_tool.ToolTests.test_casa_nova_configuration_33_categories_2_pages_3500_points) ... ok
+test_categories_command_spends_no_points_so_it_does_not_need_the_limits (test_tool.ToolTests.test_categories_command_spends_no_points_so_it_does_not_need_the_limits) ... 2026-12-04 16:00:19,477 INFO Effective limits: max_points=None (source: None; config file: None; absolute ceiling 50000), max_pages_per_category=None (source: None; absolute ceiling 600).
+ok
+test_cli_max_points_override_is_validated_and_recorded (test_tool.ToolTests.test_cli_max_points_override_is_validated_and_recorded) ... 2026-12-04 16:00:19,490 INFO Effective limits: max_points=400 (source: cli; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_client_error_types (test_tool.ToolTests.test_client_error_types) ... ok
+test_config_file_with_a_utf8_bom_is_accepted (test_tool.ToolTests.test_config_file_with_a_utf8_bom_is_accepted) ... 2026-12-04 16:00:19,620 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_confirmed_pagination_is_complete (test_tool.ToolTests.test_confirmed_pagination_is_complete) ... 2026-12-04 16:00:19,629 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_discrepancy_local_greater_and_equal_are_registered (test_tool.ToolTests.test_discrepancy_local_greater_and_equal_are_registered) ... Retry 1/5 in 2s (HTTP 429 rate limit)
+ok
+test_discrepancy_server_greater_is_registered_loudly (test_tool.ToolTests.test_discrepancy_server_greater_is_registered_loudly) ... 2026-12-04 16:00:19,703 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_documented_request_codes_isolate_only_that_category_in_a_run (test_tool.ToolTests.test_documented_request_codes_isolate_only_that_category_in_a_run) ... 2026-12-04 16:00:19,748 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_dropped_products_csv_lists_every_dropped_product_with_a_separate_reason (test_tool.ToolTests.test_dropped_products_csv_lists_every_dropped_product_with_a_separate_reason) ... 2026-12-04 16:00:19,842 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_dry_run_computes_the_worst_case_not_just_50_per_category (test_tool.ToolTests.test_dry_run_computes_the_worst_case_not_just_50_per_category) ... 2026-12-04 16:00:19,855 INFO Effective limits: max_points=5000 (source: config_file; config file: 5000; absolute ceiling 50000), max_pages_per_category=4 (source: config_file; absolute ceiling 600).
+ok
+test_dry_run_plan_includes_points_info_when_cj_sends_it (test_tool.ToolTests.test_dry_run_plan_includes_points_info_when_cj_sends_it) ... 2026-12-04 16:00:19,864 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_dry_run_reports_categories_that_would_never_be_attempted (test_tool.ToolTests.test_dry_run_reports_categories_that_would_never_be_attempted) ... 2026-12-04 16:00:19,877 INFO Effective limits: max_points=100 (source: config_file; config file: 100; absolute ceiling 50000), max_pages_per_category=2 (source: config_file; absolute ceiling 600).
+ok
+test_dry_run_requests_no_products (test_tool.ToolTests.test_dry_run_requests_no_products) ... 2026-12-04 16:00:19,886 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_dry_run_warns_that_a_plan_over_budget_is_not_safe (test_tool.ToolTests.test_dry_run_warns_that_a_plan_over_budget_is_not_safe) ... 2026-12-04 16:00:19,896 INFO Effective limits: max_points=500 (source: config_file; config file: 500; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_dry_run_within_budget_is_not_called_safe_either (test_tool.ToolTests.test_dry_run_within_budget_is_not_called_safe_either) ... 2026-12-04 16:00:19,906 INFO Effective limits: max_points=3500 (source: config_file; config file: 3500; absolute ceiling 50000), max_pages_per_category=2 (source: config_file; absolute ceiling 600).
+ok
+test_effective_config_is_saved_in_run_meta (test_tool.ToolTests.test_effective_config_is_saved_in_run_meta) ... 2026-12-04 16:00:19,915 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_empty_answer_without_zero_counters_is_unverified (test_tool.ToolTests.test_empty_answer_without_zero_counters_is_unverified) ... 2026-12-04 16:00:19,972 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_empty_category_with_zero_counters_is_empty_confirmed (test_tool.ToolTests.test_empty_category_with_zero_counters_is_empty_confirmed) ... 2026-12-04 16:00:20,152 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_empty_page_before_the_declared_end_is_unverified (test_tool.ToolTests.test_empty_page_before_the_declared_end_is_unverified) ... 2026-12-04 16:00:20,248 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_api_error_midway_keeps_partial_results (test_tool.ToolTests.test_enrich_api_error_midway_keeps_partial_results) ... 2026-12-04 16:00:20,284 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_checks_every_eligible_variant_and_its_warehouse (test_tool.ToolTests.test_enrich_checks_every_eligible_variant_and_its_warehouse) ... 2026-12-04 16:00:20,305 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_does_not_count_unconfirmed_warehouses_as_confirmed (test_tool.ToolTests.test_enrich_does_not_count_unconfirmed_warehouses_as_confirmed) ... 2026-12-04 16:00:20,320 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_max_variants_reports_what_was_not_checked (test_tool.ToolTests.test_enrich_max_variants_reports_what_was_not_checked) ... 2026-12-04 16:00:20,342 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_meta_also_records_the_points_summary (test_tool.ToolTests.test_enrich_meta_also_records_the_points_summary) ... 2026-12-04 16:00:20,354 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_partial_is_marked_incomplete (test_tool.ToolTests.test_enrich_partial_is_marked_incomplete) ... 2026-12-04 16:00:20,367 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_raw_keeps_the_original_answers (test_tool.ToolTests.test_enrich_raw_keeps_the_original_answers) ... 2026-12-04 16:00:20,382 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_stops_and_keeps_everything_on_an_invalid_body (test_tool.ToolTests.test_enrich_stops_and_keeps_everything_on_an_invalid_body) ... 2026-12-04 16:00:20,395 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_unexpected_exception_keeps_partial_results (test_tool.ToolTests.test_enrich_unexpected_exception_keeps_partial_results) ... 2026-12-04 16:00:20,405 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_unknown_inventory_counts_are_empty_and_known_zero_is_zero (test_tool.ToolTests.test_enrich_unknown_inventory_counts_are_empty_and_known_zero_is_zero) ... 2026-12-04 16:00:20,420 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_unparseable_inventory_is_flagged_not_silent (test_tool.ToolTests.test_enrich_unparseable_inventory_is_flagged_not_silent) ... 2026-12-04 16:00:20,439 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_enrich_with_a_bom_ids_file_queries_the_clean_id (test_tool.ToolTests.test_enrich_with_a_bom_ids_file_queries_the_clean_id) ... 2026-12-04 16:00:20,450 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_error_classification_in_fetch_round_robin (test_tool.ToolTests.test_error_classification_in_fetch_round_robin) ... Category X1 ended with an error isolated to it (CJRequestRejected: rejected). What it had received is kept; the other categories continue.
+Category X1 ended with an error isolated to it (UnexpectedResponse: bad shape). What it had received is kept; the other categories continue.
+ok
+test_every_http_error_response_is_closed_after_its_body_is_read (test_tool.ToolTests.test_every_http_error_response_is_closed_after_its_body_is_read) ... ok
+test_every_kind_of_failed_attempt_is_counted_and_labelled (test_tool.ToolTests.test_every_kind_of_failed_attempt_is_counted_and_labelled) ... Retry 1/5 in 2s (server error 500/500)
+ok
+test_every_run_leaves_a_config_fingerprint (test_tool.ToolTests.test_every_run_leaves_a_config_fingerprint) ... 2026-12-04 16:00:20,528 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_failure_marks_untouched_categories_as_not_attempted (test_tool.ToolTests.test_failure_marks_untouched_categories_as_not_attempted) ... 2026-12-04 16:00:20,537 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_failures_equal_to_the_limit_do_not_mark_the_run_as_stopped (test_tool.ToolTests.test_failures_equal_to_the_limit_do_not_mark_the_run_as_stopped) ... 2026-12-04 16:00:20,564 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_freight_empty_or_unexpected_answers_are_not_quotes (test_tool.ToolTests.test_freight_empty_or_unexpected_answers_are_not_quotes) ... 2026-12-04 16:00:20,582 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_freight_is_never_sent_a_storage_id_list (test_tool.ToolTests.test_freight_is_never_sent_a_storage_id_list) ... 2026-12-04 16:00:20,774 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_freight_partial_across_zips_and_failed_request_are_recorded (test_tool.ToolTests.test_freight_partial_across_zips_and_failed_request_are_recorded) ... 2026-12-04 16:00:20,792 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_freight_quoted_records_the_request_and_never_claims_a_warehouse (test_tool.ToolTests.test_freight_quoted_records_the_request_and_never_claims_a_warehouse) ... 2026-12-04 16:00:20,820 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_http_200_with_a_body_that_is_not_a_json_object_is_invalid_not_success (test_tool.ToolTests.test_http_200_with_a_body_that_is_not_a_json_object_is_invalid_not_success) ... ok
+test_http_4xx_is_isolated_only_with_a_documented_request_code (test_tool.ToolTests.test_http_4xx_is_isolated_only_with_a_documented_request_code) ... 2026-12-04 16:00:20,899 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_ids_file_with_bom_is_read_as_utf8_sig_and_trimmed (test_tool.ToolTests.test_ids_file_with_bom_is_read_as_utf8_sig_and_trimmed) ... ok
+test_ids_with_empty_elements_control_characters_or_spaces_are_rejected (test_tool.ToolTests.test_ids_with_empty_elements_control_characters_or_spaces_are_rejected) ... ok
+test_invalid_json_or_missing_config_file_stop_cleanly (test_tool.ToolTests.test_invalid_json_or_missing_config_file_stop_cleanly) ... ok
+test_invalid_limit_values_are_rejected (test_tool.ToolTests.test_invalid_limit_values_are_rejected) ... ok
+test_invalid_points_info_is_ignored_with_a_warning_and_balance_unknown (test_tool.ToolTests.test_invalid_points_info_is_ignored_with_a_warning_and_balance_unknown) ... Ignoring invalid pointsInfo from CJ (pointsInfo is not an object: 'plenty'); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (pointsInfo is not an object: 'plenty'); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (pointsInfo is not an object: [1, 2]); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (pointsInfo is not an object: [1, 2]); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is missing); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is missing); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: -5); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: -5); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: '99'); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: '99'); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: True); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: True); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: nan); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is not a finite non-negative number up to 1000000000000: nan); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is greater than total); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (remaining is greater than total); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (usedToday is greater than total); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (usedToday is greater than total); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (total is not a finite non-negative number up to 1000000000000: None); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (total is not a finite non-negative number up to 1000000000000: None); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (usedToday is missing; remaining is missing; total is missing); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+Ignoring invalid pointsInfo from CJ (usedToday is missing; remaining is missing; total is missing); the server balance is treated as UNKNOWN and only the local estimate limits this run.
+ok
+test_limits_at_the_edges_are_accepted (test_tool.ToolTests.test_limits_at_the_edges_are_accepted) ... 2026-12-04 16:00:21,261 INFO Effective limits: max_points=10 (source: config_file; config file: 10; absolute ceiling 50000), max_pages_per_category=1 (source: config_file; absolute ceiling 600).
+ok
+test_local_budget_exhaustion_stops_the_whole_run (test_tool.ToolTests.test_local_budget_exhaustion_stops_the_whole_run) ... 2026-12-04 16:00:21,283 INFO Effective limits: max_points=100 (source: config_file; config file: 100; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_local_budget_stops_before_overspending (test_tool.ToolTests.test_local_budget_stops_before_overspending) ... 2026-12-04 16:00:21,361 INFO Effective limits: max_points=100 (source: cli; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_malformed_answers_are_isolated_as_invalid_response (test_tool.ToolTests.test_malformed_answers_are_isolated_as_invalid_response) ... 2026-12-04 16:00:21,399 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_malformed_points_info_is_kept_raw_and_never_used_to_stop (test_tool.ToolTests.test_malformed_points_info_is_kept_raw_and_never_used_to_stop) ... 2026-12-04 16:00:21,731 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_max_pages_per_category_is_respected_and_truncation_is_recorded (test_tool.ToolTests.test_max_pages_per_category_is_respected_and_truncation_is_recorded) ... 2026-12-04 16:00:21,778 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=2 (source: config_file; absolute ceiling 600).
+ok
+test_max_variants_default_is_three_and_what_is_not_queried_is_reported (test_tool.ToolTests.test_max_variants_default_is_three_and_what_is_not_queried_is_reported) ... 2026-12-04 16:00:21,821 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_meta_documents_the_limits_of_the_local_counter (test_tool.ToolTests.test_meta_documents_the_limits_of_the_local_counter) ... 2026-12-04 16:00:21,841 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_meta_lists_selected_processed_and_not_attempted_categories (test_tool.ToolTests.test_meta_lists_selected_processed_and_not_attempted_categories) ... 2026-12-04 16:00:21,889 INFO Effective limits: max_points=100 (source: config_file; config file: 100; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_missing_limits_also_stop_enrich_and_dry_run (test_tool.ToolTests.test_missing_limits_also_stop_enrich_and_dry_run) ... ok
+test_missing_max_pages_stops_with_a_clear_message (test_tool.ToolTests.test_missing_max_pages_stops_with_a_clear_message) ... ok
+test_missing_max_points_stops_with_a_clear_message (test_tool.ToolTests.test_missing_max_points_stops_with_a_clear_message) ... ok
+test_no_code_is_isolated_by_default (test_tool.ToolTests.test_no_code_is_isolated_by_default) ... ok
+test_no_command_line_or_config_way_to_change_the_server (test_tool.ToolTests.test_no_command_line_or_config_way_to_change_the_server) ... usage: python3 -m unittest [-h] [--config CONFIG] [--out OUT]
+                           [--max-points MAX_POINTS]
+                           {categories,run,enrich} ...
+python3 -m unittest: error: argument command: invalid choice: 'https://evil.example' (choose from 'categories', 'run', 'enrich')
+ok
+test_no_config_file_does_not_fall_back_to_default_limits (test_tool.ToolTests.test_no_config_file_does_not_fall_back_to_default_limits) ... ok
+test_no_discrepancy_verdict_without_two_valid_readings (test_tool.ToolTests.test_no_discrepancy_verdict_without_two_valid_readings) ... ok
+test_no_pointsinfo_means_local_only_and_the_local_limit_still_applies (test_tool.ToolTests.test_no_pointsinfo_means_local_only_and_the_local_limit_still_applies) ... 2026-12-04 16:00:21,947 INFO Effective limits: max_points=100 (source: config_file; config file: 100; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_nothing_is_invented_when_cj_sends_no_points_info (test_tool.ToolTests.test_nothing_is_invented_when_cj_sends_no_points_info) ... 2026-12-04 16:00:21,977 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_numeric_strings_and_floats_are_not_converted (test_tool.ToolTests.test_numeric_strings_and_floats_are_not_converted) ... 2026-12-04 16:00:22,023 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_only_the_documented_request_codes_are_request_specific (test_tool.ToolTests.test_only_the_documented_request_codes_are_request_specific) ... ok
+test_only_whitelisted_read_endpoints_are_called (test_tool.ToolTests.test_only_whitelisted_read_endpoints_are_called) ... 2026-12-04 16:00:22,095 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_page_2_invalid_keeps_page_1_of_that_category_and_continues (test_tool.ToolTests.test_page_2_invalid_keeps_page_1_of_that_category_and_continues) ... 2026-12-04 16:00:22,157 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_page_size_bounds_the_pages_limit (test_tool.ToolTests.test_page_size_bounds_the_pages_limit) ... 2026-12-04 16:00:22,197 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=600 (source: config_file; absolute ceiling 600).
+ok
+test_parse_count_never_turns_unknown_into_zero (test_tool.ToolTests.test_parse_count_never_turns_unknown_into_zero) ... ok
+test_plan_states_that_the_worst_case_is_not_the_absolute_maximum (test_tool.ToolTests.test_plan_states_that_the_worst_case_is_not_the_absolute_maximum) ... 2026-12-04 16:00:22,210 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=2 (source: config_file; absolute ceiling 600).
+ok
+test_plentiful_pointsinfo_does_not_loosen_the_local_limit (test_tool.ToolTests.test_plentiful_pointsinfo_does_not_loosen_the_local_limit) ... 2026-12-04 16:00:22,220 INFO Effective limits: max_points=100 (source: config_file; config file: 100; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_points_exhausted_saves_partial_and_flags_incomplete (test_tool.ToolTests.test_points_exhausted_saves_partial_and_flags_incomplete) ... 2026-12-04 16:00:22,249 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_points_info_in_an_unexpected_place_is_ignored_not_guessed (test_tool.ToolTests.test_points_info_in_an_unexpected_place_is_ignored_not_guessed) ... ok
+test_points_info_is_saved_as_received_in_run_meta (test_tool.ToolTests.test_points_info_is_saved_as_received_in_run_meta) ... 2026-12-04 16:00:22,291 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_points_info_on_an_http_429_body_is_recorded (test_tool.ToolTests.test_points_info_on_an_http_429_body_is_recorded) ... ok
+test_production_pacing_floor_cannot_be_lowered (test_tool.ToolTests.test_production_pacing_floor_cannot_be_lowered) ... min_interval_seconds=0 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=0.2 is below CJ's 1 request/second limit; using 1.1.
+ok
+test_production_server_is_fixed (test_tool.ToolTests.test_production_server_is_fixed) ... ok
+test_products_without_a_usable_id_are_never_merged (test_tool.ToolTests.test_products_without_a_usable_id_are_never_merged) ... 2026-12-04 16:00:22,370 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h10_ids_that_are_delimiters_urls_or_non_ascii_are_rejected_before_any_request (test_tool.ToolTests.test_r2_h10_ids_that_are_delimiters_urls_or_non_ascii_are_rejected_before_any_request) ... ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a,b' contiene caracteres que no pertenecen a un identificador (','): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid '"123",' contiene caracteres que no pertenecen a un identificador ('"' ','): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a;b' contiene caracteres que no pertenecen a un identificador (';'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid es demasiado largo (41 caracteres; maximo 40)
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid '../etc' contiene caracteres que no pertenecen a un identificador ('/'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a&x=1' contiene caracteres que no pertenecen a un identificador ('&' '='): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a#b' contiene caracteres que no pertenecen a un identificador ('#'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid '١٢٣' contiene caracteres que no pertenecen a un identificador ('١' '٢' '٣'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a=b' contiene caracteres que no pertenecen a un identificador ('='): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a:b' contiene caracteres que no pertenecen a un identificador (':'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid '(1)' contiene caracteres que no pertenecen a un identificador ('(' ')'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid "'1'" contiene caracteres que no pertenecen a un identificador ("'"): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a|b' contiene caracteres que no pertenecen a un identificador ('|'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a%20b' contiene caracteres que no pertenecen a un identificador ('%'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid '<1>' contiene caracteres que no pertenecen a un identificador ('<' '>'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'café' contiene caracteres que no pertenecen a un identificador ('é'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a\\b' contiene caracteres que no pertenecen a un identificador ('\\'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - /tmp/tmp1cv2h1h4/ids.txt (linea 1): el pid 'a?b' contiene caracteres que no pertenecen a un identificador ('?'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - --ids (elemento 1): el pid 'a&x=1' contiene caracteres que no pertenecen a un identificador ('&' '='): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - --ids (elemento 1): el pid 'a#b' contiene caracteres que no pertenecen a un identificador ('#'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - --ids (elemento 1): el pid '(1)' contiene caracteres que no pertenecen a un identificador ('(' ')'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - --ids (elemento 1): el pid 'café' contiene caracteres que no pertenecen a un identificador ('é'): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ERROR EN LOS IDENTIFICADORES DE ENTRADA (no se hizo ninguna llamada a CJ): 
+  - --ids (elemento 1): el pid 'a=b' contiene caracteres que no pertenecen a un identificador ('='): delimitadores de texto, URL o lista, o caracteres que no son ASCII
+ok
+test_r2_h10_no_id_format_is_enforced_and_the_evidence_is_documented (test_tool.ToolTests.test_r2_h10_no_id_format_is_enforced_and_the_evidence_is_documented) ... 2026-12-04 16:00:22,415 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h11_python_float_syntax_is_not_read_as_a_count (test_tool.ToolTests.test_r2_h11_python_float_syntax_is_not_read_as_a_count) ... 2026-12-04 16:00:22,428 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h12_freight_rows_and_check_rows_carry_the_origin_caveat (test_tool.ToolTests.test_r2_h12_freight_rows_and_check_rows_carry_the_origin_caveat) ... 2026-12-04 16:00:22,440 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h13_the_project_has_no_leftover_patch_scripts (test_tool.ToolTests.test_r2_h13_the_project_has_no_leftover_patch_scripts) ... ok
+test_r2_h14_the_variant_id_1_and_the_text_1_are_one_variant (test_tool.ToolTests.test_r2_h14_the_variant_id_1_and_the_text_1_are_one_variant) ... 2026-12-04 16:00:22,451 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h1_no_column_or_status_says_that_a_warehouse_is_confirmed (test_tool.ToolTests.test_r2_h1_no_column_or_status_says_that_a_warehouse_is_confirmed) ... 2026-12-04 16:00:22,474 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h1_placeholder_and_country_area_labels_are_not_warehouse_identifiers (test_tool.ToolTests.test_r2_h1_placeholder_and_country_area_labels_are_not_warehouse_identifiers) ... 2026-12-04 16:00:22,494 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h2_min_variant_inventory_and_country_code_are_validated_before_anything_runs (test_tool.ToolTests.test_r2_h2_min_variant_inventory_and_country_code_are_validated_before_anything_runs) ... ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin unidades reales contaria como 'con stock real'); valor actual: 0
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin unidades reales contaria como 'con stock real'); valor actual: -1
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin unidades reales contaria como 'con stock real'); valor actual: '1'
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin unidades reales contaria como 'con stock real'); valor actual: 1.5
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin unidades reales contaria como 'con stock real'); valor actual: True
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin unidades reales contaria como 'con stock real'); valor actual: None
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin unidades reales contaria como 'con stock real'); valor actual: [1]
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: 'us'
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: 'USA'
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: ''
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: 'U1'
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: 5
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: None
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: 'U S'
+ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): 
+  - 'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta 'CN', 'US', 'GB'); valor actual: 'Us'
+ok
+test_r2_h2_zero_real_stock_is_never_eligible_and_below_minimum_is_known (test_tool.ToolTests.test_r2_h2_zero_real_stock_is_never_eligible_and_below_minimum_is_known) ... 2026-12-04 16:00:22,594 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h3_an_invalid_price_never_produces_a_quoted_row_end_to_end (test_tool.ToolTests.test_r2_h3_an_invalid_price_never_produces_a_quoted_row_end_to_end) ... 2026-12-04 16:00:22,606 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h3_freight_prices_and_carriers_are_validated_before_a_quote_is_declared (test_tool.ToolTests.test_r2_h3_freight_prices_and_carriers_are_validated_before_a_quote_is_declared) ... ok
+test_r2_h4_a_category_tree_without_the_documented_structure_is_rejected_before_any_product_request (test_tool.ToolTests.test_r2_h4_a_category_tree_without_the_documented_structure_is_rejected_before_any_product_request) ... 2026-12-04 16:00:22,628 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h4_a_json_object_without_code_or_result_is_not_a_success (test_tool.ToolTests.test_r2_h4_a_json_object_without_code_or_result_is_not_a_success) ... ok
+test_r2_h4_a_nameless_object_stops_enrich_and_keeps_what_was_done (test_tool.ToolTests.test_r2_h4_a_nameless_object_stops_enrich_and_keeps_what_was_done) ... 2026-12-04 16:00:22,985 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h4_enrich_with_answers_nobody_can_read_is_not_a_clean_success (test_tool.ToolTests.test_r2_h4_enrich_with_answers_nobody_can_read_is_not_a_clean_success) ... 2026-12-04 16:00:23,024 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h4_queryByVid_answers_that_are_not_lists_are_flagged_and_exit_3 (test_tool.ToolTests.test_r2_h4_queryByVid_answers_that_are_not_lists_are_flagged_and_exit_3) ... 2026-12-04 16:00:23,042 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h5_unknown_inventory_leaves_every_total_empty (test_tool.ToolTests.test_r2_h5_unknown_inventory_leaves_every_total_empty) ... 2026-12-04 16:00:23,124 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h5_unverified_stock_never_raises_a_figure_that_reads_as_verified (test_tool.ToolTests.test_r2_h5_unverified_stock_never_raises_a_figure_that_reads_as_verified) ... 2026-12-04 16:00:23,139 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h6_csv_protect_is_reversible_and_leaves_numbers_and_ids_exact (test_tool.ToolTests.test_r2_h6_csv_protect_is_reversible_and_leaves_numbers_and_ids_exact) ... ok
+test_r2_h6_every_csv_is_protected_and_raw_json_is_untouched (test_tool.ToolTests.test_r2_h6_every_csv_is_protected_and_raw_json_is_untouched) ... 2026-12-04 16:00:23,200 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h7_a_failed_freight_is_shown_in_its_variant_row_and_never_looks_like_a_quote (test_tool.ToolTests.test_r2_h7_a_failed_freight_is_shown_in_its_variant_row_and_never_looks_like_a_quote) ... 2026-12-04 16:00:23,237 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h7_a_failed_queryByVid_is_shown_in_its_variant_row_and_in_the_product_row (test_tool.ToolTests.test_r2_h7_a_failed_queryByVid_is_shown_in_its_variant_row_and_in_the_product_row) ... 2026-12-04 16:00:23,263 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_h8_authentication_with_data_of_an_unexpected_type_is_a_clean_global_failure (test_tool.ToolTests.test_r2_h8_authentication_with_data_of_an_unexpected_type_is_a_clean_global_failure) ... ok
+test_r2_h9_an_unusable_id_never_appears_in_the_id_column_and_non_objects_are_listed (test_tool.ToolTests.test_r2_h9_an_unusable_id_never_appears_in_the_id_column_and_non_objects_are_listed) ... 2026-12-04 16:00:23,345 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r2_identifiers_of_19_digits_stay_exact_in_requests_csv_and_json (test_tool.ToolTests.test_r2_identifiers_of_19_digits_stay_exact_in_requests_csv_and_json) ... 2026-12-04 16:00:23,360 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_a_19_digit_ids_and_leading_zeros_are_exact_text_cells (test_tool.ToolTests.test_r3_a_19_digit_ids_and_leading_zeros_are_exact_text_cells) ... 2026-12-04 16:00:23,390 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_a_a_failure_writing_the_workbook_never_loses_the_csv_files (test_tool.ToolTests.test_r3_a_a_failure_writing_the_workbook_never_loses_the_csv_files) ... 2026-12-04 16:00:23,467 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers (test_tool.ToolTests.test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers) ... 2026-12-04 16:00:23,478 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers (test_tool.ToolTests.test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers) ... ok
+test_r3_a_formulas_are_text_cells_with_the_original_text_and_the_csvs_are_untouched (test_tool.ToolTests.test_r3_a_formulas_are_text_cells_with_the_original_text_and_the_csvs_are_untouched) ... 2026-12-04 16:00:23,537 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_a_hostile_text_is_stored_without_corrupting_the_package (test_tool.ToolTests.test_r3_a_hostile_text_is_stored_without_corrupting_the_package) ... ok
+test_r3_a_invalid_sheets_are_refused_and_files_are_reproducible (test_tool.ToolTests.test_r3_a_invalid_sheets_are_refused_and_files_are_reproducible) ... ok
+test_r3_a_known_secrets_are_scrubbed_from_the_workbook_like_from_the_csv (test_tool.ToolTests.test_r3_a_known_secrets_are_scrubbed_from_the_workbook_like_from_the_csv) ... 2026-12-04 16:00:23,603 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_a_over_long_text_is_cut_to_excels_limit_and_counted (test_tool.ToolTests.test_r3_a_over_long_text_is_cut_to_excels_limit_and_counted) ... ok
+test_r3_a_read_back_with_openpyxl_when_it_is_installed (test_tool.ToolTests.test_r3_a_read_back_with_openpyxl_when_it_is_installed) ... 2026-12-04 16:00:23,787 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_a_run_categories_and_enrich_each_write_a_valid_ooxml_workbook (test_tool.ToolTests.test_r3_a_run_categories_and_enrich_each_write_a_valid_ooxml_workbook) ... 2026-12-04 16:00:23,881 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_b_a_product_that_does_have_a_row_of_the_country_is_still_classified_as_before (test_tool.ToolTests.test_r3_b_a_product_that_does_have_a_row_of_the_country_is_still_classified_as_before) ... 2026-12-04 16:00:23,961 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_b_other_country_only_is_unknown_kept_in_products_csv_and_marked_for_review (test_tool.ToolTests.test_r3_b_other_country_only_is_unknown_kept_in_products_csv_and_marked_for_review) ... 2026-12-04 16:00:23,979 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_b_with_keep_unparsed_inventory_false_it_is_dropped_but_still_as_unknown (test_tool.ToolTests.test_r3_b_with_keep_unparsed_inventory_false_it_is_dropped_but_still_as_unknown) ... 2026-12-04 16:00:23,996 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_c_a_vid_with_contradictory_data_is_unknown_and_nothing_is_summed_or_chosen (test_tool.ToolTests.test_r3_c_a_vid_with_contradictory_data_is_unknown_and_nothing_is_summed_or_chosen) ... 2026-12-04 16:00:24,012 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_c_enrich_dedupes_identical_repeats_and_flags_contradictions (test_tool.ToolTests.test_r3_c_enrich_dedupes_identical_repeats_and_flags_contradictions) ... 2026-12-04 16:00:24,042 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_c_identical_repeats_of_a_vid_are_counted_once (test_tool.ToolTests.test_r3_c_identical_repeats_of_a_vid_are_counted_once) ... 2026-12-04 16:00:24,063 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_d_a_country_code_with_a_line_break_is_rejected_in_the_config_before_anything_runs (test_tool.ToolTests.test_r3_d_a_country_code_with_a_line_break_is_rejected_in_the_config_before_anything_runs) ... ok
+test_r3_d_a_row_country_with_a_line_break_is_not_read_as_the_configured_country (test_tool.ToolTests.test_r3_d_a_row_country_with_a_line_break_is_not_read_as_the_configured_country) ... 2026-12-04 16:00:24,096 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_d_country_code_regex_must_match_the_whole_text (test_tool.ToolTests.test_r3_d_country_code_regex_must_match_the_whole_text) ... ok
+test_r3_e_a_run_with_an_ambiguous_category_envelope_stops_before_any_product_request (test_tool.ToolTests.test_r3_e_a_run_with_an_ambiguous_category_envelope_stops_before_any_product_request) ... 2026-12-04 16:00:24,118 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r3_e_envelopes_that_do_not_say_success_unambiguously_are_not_successes (test_tool.ToolTests.test_r3_e_envelopes_that_do_not_say_success_unambiguously_are_not_successes) ... ok
+test_r3_e_explicit_failures_in_the_envelope_are_still_api_errors_not_invalid_responses (test_tool.ToolTests.test_r3_e_explicit_failures_in_the_envelope_are_still_api_errors_not_invalid_responses) ... ok
+test_r3_e_the_login_answer_is_held_to_the_same_envelope (test_tool.ToolTests.test_r3_e_the_login_answer_is_held_to_the_same_envelope) ... ok
+test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise (test_tool.ToolTests.test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise) ... 2026-12-04 16:00:24,905 INFO Effective limits: max_points=50 (source: cli; config file: 100; absolute ceiling 3500), max_pages_per_category=2 (source: config_file; absolute ceiling 2).
+ok
+test_r3_f_page_size_still_bounds_the_pages_limit_below_the_ceiling (test_tool.ToolTests.test_r3_f_page_size_still_bounds_the_pages_limit_below_the_ceiling) ... 2026-12-04 16:00:24,917 INFO Effective limits: max_points=3500 (source: config_file; config file: 3500; absolute ceiling 3500), max_pages_per_category=2 (source: config_file; absolute ceiling 2).
+ok
+test_r3_f_the_ceilings_are_2_pages_and_3500_points_in_the_code (test_tool.ToolTests.test_r3_f_the_ceilings_are_2_pages_and_3500_points_in_the_code) ... ok
+test_r3_f_the_client_itself_refuses_a_budget_above_the_ceiling (test_tool.ToolTests.test_r3_f_the_client_itself_refuses_a_budget_above_the_ceiling) ... ok
+test_r3_f_values_above_the_ceilings_are_rejected_before_anything_runs (test_tool.ToolTests.test_r3_f_values_above_the_ceilings_are_rejected_before_anything_runs) ... ok
+test_r3_f_values_equal_to_or_below_the_ceilings_are_accepted (test_tool.ToolTests.test_r3_f_values_equal_to_or_below_the_ceilings_are_accepted) ... 2026-12-04 16:00:24,986 INFO Effective limits: max_points=3500 (source: config_file; config file: 3500; absolute ceiling 3500), max_pages_per_category=2 (source: config_file; absolute ceiling 2).
+ok
+test_r4_h1_an_invalid_config_budget_is_not_hidden_by_a_valid_cli_value (test_tool.ToolTests.test_r4_h1_an_invalid_config_budget_is_not_hidden_by_a_valid_cli_value) ... ok
+test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request (test_tool.ToolTests.test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request) ... ok
+test_r4_h1_cli_max_points_below_or_equal_to_the_config_budget_is_accepted (test_tool.ToolTests.test_r4_h1_cli_max_points_below_or_equal_to_the_config_budget_is_accepted) ... 2026-12-04 16:00:25,061 INFO Effective limits: max_points=50 (source: cli; config file: 100; absolute ceiling 3500), max_pages_per_category=2 (source: config_file; absolute ceiling 2).
+ok
+test_r4_h1_the_log_shows_the_limit_in_force_and_where_it_comes_from (test_tool.ToolTests.test_r4_h1_the_log_shows_the_limit_in_force_and_where_it_comes_from) ... 2026-12-04 16:00:25,113 INFO Effective limits: max_points=200 (source: cli; config file: 300; absolute ceiling 3500), max_pages_per_category=2 (source: config_file; absolute ceiling 2).
+ok
+test_r4_h1_the_same_rule_applies_to_enrich_and_to_a_budget_that_is_already_over_the_ceiling (test_tool.ToolTests.test_r4_h1_the_same_rule_applies_to_enrich_and_to_a_budget_that_is_already_over_the_ceiling) ... ok
+test_r4_h1_without_a_config_budget_the_cli_value_is_limited_by_the_absolute_ceiling_only (test_tool.ToolTests.test_r4_h1_without_a_config_budget_the_cli_value_is_limited_by_the_absolute_ceiling_only) ... 2026-12-04 16:00:25,129 INFO Effective limits: max_points=3500 (source: cli; config file: None; absolute ceiling 3500), max_pages_per_category=2 (source: config_file; absolute ceiling 2).
+ok
+test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes (test_tool.ToolTests.test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes) ... ok
+test_r4_h2_the_config_refuses_the_same_values_before_any_request (test_tool.ToolTests.test_r4_h2_the_config_refuses_the_same_values_before_any_request) ... ok
+test_r4_h2_valid_intervals_keep_the_production_floor_and_the_throttle_waits (test_tool.ToolTests.test_r4_h2_valid_intervals_keep_the_production_floor_and_the_throttle_waits) ... min_interval_seconds=0 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=0.0 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=1 is below CJ's 1 request/second limit; using 1.1.
+ok
+test_r4_h3_a_rejected_option_stops_before_any_request_and_nothing_is_coerced (test_tool.ToolTests.test_r4_h3_a_rejected_option_stops_before_any_request_and_nothing_is_coerced) ... ok
+test_r4_h3_correct_values_and_limit_values_are_accepted (test_tool.ToolTests.test_r4_h3_correct_values_and_limit_values_are_accepted) ... ok
+test_r4_h3_several_problems_are_reported_together (test_tool.ToolTests.test_r4_h3_several_problems_are_reported_together) ... ok
+test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option (test_tool.ToolTests.test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option) ... ok
+test_r4_h4_a_listing_product_with_an_unusable_id_is_kept_flagged_and_explained (test_tool.ToolTests.test_r4_h4_a_listing_product_with_an_unusable_id_is_kept_flagged_and_explained) ... 2026-12-04 16:00:25,269 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40 (test_tool.ToolTests.test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40) ... ok
+test_r4_h4_enrich_still_rejects_spaces_control_and_invisible_characters_in_pids (test_tool.ToolTests.test_r4_h4_enrich_still_rejects_spaces_control_and_invisible_characters_in_pids) ... ok
+test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers (test_tool.ToolTests.test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers) ... ok
+test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported (test_tool.ToolTests.test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported) ... ok
+test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request (test_tool.ToolTests.test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request) ... ok
+test_r5_h6_catalog_and_enrich_agree_on_every_character (test_tool.ToolTests.test_r5_h6_catalog_and_enrich_agree_on_every_character) ... ok
+test_r5_h6_commas (test_tool.ToolTests.test_r5_h6_commas) ... 2026-12-04 16:00:33,203 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged (test_tool.ToolTests.test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged) ... 2026-12-04 16:00:33,224 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r5_h6_leading_zeros_survive_catalog_and_enrich (test_tool.ToolTests.test_r5_h6_leading_zeros_survive_catalog_and_enrich) ... ok
+test_r5_h6_outer_whitespace_is_never_trimmed_in_the_catalog_and_trimmed_explicitly_in_enrich (test_tool.ToolTests.test_r5_h6_outer_whitespace_is_never_trimmed_in_the_catalog_and_trimmed_explicitly_in_enrich) ... ok
+test_r5_h6_tabs_controls_invisible_characters_and_line_separators_are_refused_everywhere (test_tool.ToolTests.test_r5_h6_tabs_controls_invisible_characters_and_line_separators_are_refused_everywhere) ... ok
+test_r5_h6_variant_ids_are_never_trimmed_either (test_tool.ToolTests.test_r5_h6_variant_ids_are_never_trimmed_either) ... ok
+test_r5_h7_an_absurdly_long_integer_in_the_file_is_a_controlled_error_too (test_tool.ToolTests.test_r5_h7_an_absurdly_long_integer_in_the_file_is_a_controlled_error_too) ... ok
+test_r5_h7_bounds_and_floor_are_the_documented_ones (test_tool.ToolTests.test_r5_h7_bounds_and_floor_are_the_documented_ones) ... ok
+test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode (test_tool.ToolTests.test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode) ... ok
+test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request (test_tool.ToolTests.test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request) ... ok
+test_r5_h7_valid_values_including_the_limits_are_accepted_and_the_floor_is_kept (test_tool.ToolTests.test_r5_h7_valid_values_including_the_limits_are_accepted_and_the_floor_is_kept) ... min_interval_seconds=0 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=0.0 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=-0.0 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=5e-324 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=0.5 is below CJ's 1 request/second limit; using 1.1.
+min_interval_seconds=1 is below CJ's 1 request/second limit; using 1.1.
+ok
+test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror (test_tool.ToolTests.test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror) ... ok
+test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance (test_tool.ToolTests.test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance) ... ok
+test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it (test_tool.ToolTests.test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it) ... 2026-12-04 16:00:33,570 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) ... ok
+test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) ... ok
+test_r6_h8_the_largest_accepted_balance_is_recorded_and_does_not_raise_the_local_budget (test_tool.ToolTests.test_r6_h8_the_largest_accepted_balance_is_recorded_and_does_not_raise_the_local_budget) ... ok
+test_r6_h8_valid_values_and_the_limits_are_still_accepted (test_tool.ToolTests.test_r6_h8_valid_values_and_the_limits_are_still_accepted) ... ok
+test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues (test_tool.ToolTests.test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues) ... 2026-12-04 16:00:34,037 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product (test_tool.ToolTests.test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product) ... 2026-12-04 16:00:34,062 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) ... ok
+test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value (test_tool.ToolTests.test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value) ... ok
+test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero (test_tool.ToolTests.test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero) ... 2026-12-04 16:00:34,082 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) ... ok
+test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country (test_tool.ToolTests.test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country) ... ok
+test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity (test_tool.ToolTests.test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity) ... 2026-12-04 16:00:34,096 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) ... ok
+test_r7_parse_count_only_ever_returns_a_bounded_int_or_none (test_tool.ToolTests.test_r7_parse_count_only_ever_returns_a_bounded_int_or_none) ... ok
+test_r7_parse_count_the_bound_is_the_documented_one (test_tool.ToolTests.test_r7_parse_count_the_bound_is_the_documented_one) ... ok
+test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour (test_tool.ToolTests.test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour) ... ok
+test_r7_parse_count_what_was_unreadable_stays_unreadable (test_tool.ToolTests.test_r7_parse_count_what_was_unreadable_stays_unreadable) ... ok
+test_r8_only_the_handlers_the_tool_installed_are_closed (test_tool.ToolTests.test_r8_only_the_handlers_the_tool_installed_are_closed) ... 2026-12-04 16:00:34,117 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r8_run_log_is_released_after_a_dry_run (test_tool.ToolTests.test_r8_run_log_is_released_after_a_dry_run) ... 2026-12-04 16:00:34,184 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r8_run_log_is_released_after_a_normal_run (test_tool.ToolTests.test_r8_run_log_is_released_after_a_normal_run) ... 2026-12-04 16:00:34,197 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r8_run_log_is_released_after_categories_and_enrich (test_tool.ToolTests.test_r8_run_log_is_released_after_categories_and_enrich) ... 2026-12-04 16:00:34,246 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r8_run_log_is_released_when_an_exception_escapes_main (test_tool.ToolTests.test_r8_run_log_is_released_when_an_exception_escapes_main) ... 2026-12-04 16:00:34,270 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r8_run_log_is_released_when_cj_rejects_the_key (test_tool.ToolTests.test_r8_run_log_is_released_when_cj_rejects_the_key) ... 2026-12-04 16:00:34,285 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r8_run_log_is_released_when_the_command_fails_with_an_ordinary_exception (test_tool.ToolTests.test_r8_run_log_is_released_when_the_command_fails_with_an_ordinary_exception) ... 2026-12-04 16:00:34,292 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent (test_tool.ToolTests.test_r8_setup_logging_returns_its_handlers_and_release_is_idempotent) ... 2026-12-04 16:00:34,299 INFO a line
+ok
+test_rate_limit_429_is_retried (test_tool.ToolTests.test_rate_limit_429_is_retried) ... 2026-12-04 16:00:34,309 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_real_run_over_budget_warns_and_records_the_plan (test_tool.ToolTests.test_real_run_over_budget_warns_and_records_the_plan) ... 2026-12-04 16:00:36,359 INFO Effective limits: max_points=400 (source: config_file; config file: 400; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_redactor (test_tool.ToolTests.test_redactor) ... ok
+test_redirects_are_blocked_and_token_not_forwarded (test_tool.ToolTests.test_redirects_are_blocked_and_token_not_forwarded) ... ok
+test_rejected_attempts_are_counted_never_refunded (test_tool.ToolTests.test_rejected_attempts_are_counted_never_refunded) ... Retry 1/5 in 2s (HTTP 429 rate limit)
+ok
+test_repeat_detection_needs_stable_ids (test_tool.ToolTests.test_repeat_detection_needs_stable_ids) ... ok
+test_requests_and_points_are_reported_separately_by_outcome (test_tool.ToolTests.test_requests_and_points_are_reported_separately_by_outcome) ... Retry 1/5 in 2s (HTTP 429 rate limit)
+ok
+test_retry_after_lost_response_still_counts_the_lost_attempt (test_tool.ToolTests.test_retry_after_lost_response_still_counts_the_lost_attempt) ... Retry 1/5 in 2s (network error RemoteDisconnected)
+ok
+test_round_robin_gives_every_category_a_first_page_before_any_second_page (test_tool.ToolTests.test_round_robin_gives_every_category_a_first_page_before_any_second_page) ... 2026-12-04 16:00:36,942 INFO Effective limits: max_points=200 (source: config_file; config file: 200; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_run_api_error_midway_keeps_partial_results (test_tool.ToolTests.test_run_api_error_midway_keeps_partial_results) ... 2026-12-04 16:00:36,986 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_run_ctrl_c_saves_what_it_has (test_tool.ToolTests.test_run_ctrl_c_saves_what_it_has) ... 2026-12-04 16:00:37,031 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_run_isolates_an_invalid_body_to_its_category (test_tool.ToolTests.test_run_isolates_an_invalid_body_to_its_category) ... 2026-12-04 16:00:37,065 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_run_keeps_pages_already_downloaded_when_a_later_page_fails (test_tool.ToolTests.test_run_keeps_pages_already_downloaded_when_a_later_page_fails) ... 2026-12-04 16:00:37,080 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_run_paginates_filters_and_never_leaks_secrets (test_tool.ToolTests.test_run_paginates_filters_and_never_leaks_secrets) ... 2026-12-04 16:00:37,108 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_run_stops_cleanly_when_cj_reports_too_few_points (test_tool.ToolTests.test_run_stops_cleanly_when_cj_reports_too_few_points) ... 2026-12-04 16:00:37,175 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_run_unexpected_exception_keeps_partial_results (test_tool.ToolTests.test_run_unexpected_exception_keeps_partial_results) ... 2026-12-04 16:00:37,203 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_server_error_attempts_stay_counted (test_tool.ToolTests.test_server_error_attempts_stay_counted) ... Retry 1/5 in 2s (network error RemoteDisconnected)
+Retry 2/5 in 4s (network error RemoteDisconnected)
+ok
+test_server_meter_moving_more_than_the_local_counter_is_flagged (test_tool.ToolTests.test_server_meter_moving_more_than_the_local_counter_is_flagged) ... 2026-12-04 16:00:37,235 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_session_wide_failures_stop_the_whole_run (test_tool.ToolTests.test_session_wide_failures_stop_the_whole_run) ... 2026-12-04 16:00:37,286 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_stale_low_remaining_cannot_block_after_an_unreadable_answer (test_tool.ToolTests.test_stale_low_remaining_cannot_block_after_an_unreadable_answer) ... ok
+test_stock_id_is_captured_and_never_treated_as_storage_id (test_tool.ToolTests.test_stock_id_is_captured_and_never_treated_as_storage_id) ... 2026-12-04 16:00:37,517 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_summary_separates_what_cj_reported_from_the_local_estimate (test_tool.ToolTests.test_summary_separates_what_cj_reported_from_the_local_estimate) ... 2026-12-04 16:00:37,534 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_teardown_restores_everything_even_when_it_reports_a_leak_or_a_blocked_attempt (test_tool.ToolTests.test_teardown_restores_everything_even_when_it_reports_a_leak_or_a_blocked_attempt) ... ok
+test_the_http_error_is_closed_even_when_reading_its_body_fails (test_tool.ToolTests.test_the_http_error_is_closed_even_when_reading_its_body_fails) ... ok
+test_the_http_error_response_is_closed_for_every_status_and_retry_path (test_tool.ToolTests.test_the_http_error_response_is_closed_for_every_status_and_retry_path) ... Retry 1/5 in 2s (server error 500/500)
+Retry 1/5 in 2s (HTTP 429 rate limit)
+ok
+test_the_limit_of_three_isolated_errors_also_applies_to_request_rejections (test_tool.ToolTests.test_the_limit_of_three_isolated_errors_also_applies_to_request_rejections) ... Category X0 ended with an error isolated to it (CJRequestRejected: Param error). What it had received is kept; the other categories continue.
+Category X1 ended with an error isolated to it (CJRequestRejected: Param error). What it had received is kept; the other categories continue.
+Category X2 ended with an error isolated to it (CJRequestRejected: Param error). What it had received is kept; the other categories continue.
+ok
+test_the_network_guard_blocks_the_real_cj_host (test_tool.ToolTests.test_the_network_guard_blocks_the_real_cj_host) ... ok
+test_the_real_project_config_files_are_valid (test_tool.ToolTests.test_the_real_project_config_files_are_valid) ... ok
+test_the_security_limits_and_the_endpoint_list_did_not_change (test_tool.ToolTests.test_the_security_limits_and_the_endpoint_list_did_not_change) ... ok
+test_the_tracker_reports_an_unclosed_http_error_and_the_suite_leaves_none (test_tool.ToolTests.test_the_tracker_reports_an_unclosed_http_error_and_the_suite_leaves_none) ... ok
+test_too_many_categories_aborts_without_spending (test_tool.ToolTests.test_too_many_categories_aborts_without_spending) ... 2026-12-04 16:00:38,038 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_too_many_isolated_failures_trip_the_circuit_breaker (test_tool.ToolTests.test_too_many_isolated_failures_trip_the_circuit_breaker) ... 2026-12-04 16:00:38,048 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_total_pages_missing_null_zero_or_invalid_is_pagination_unverified (test_tool.ToolTests.test_total_pages_missing_null_zero_or_invalid_is_pagination_unverified) ... 2026-12-04 16:00:38,065 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_total_pages_missing_on_the_last_allowed_page_is_still_unverified (test_tool.ToolTests.test_total_pages_missing_on_the_last_allowed_page_is_still_unverified) ... ok
+test_truncation_by_max_pages_with_confirmed_total_is_not_unverified (test_tool.ToolTests.test_truncation_by_max_pages_with_confirmed_total_is_not_unverified) ... 2026-12-04 16:00:38,378 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=2 (source: config_file; absolute ceiling 600).
+ok
+test_unknown_api_codes_stop_the_client_as_global_errors (test_tool.ToolTests.test_unknown_api_codes_stop_the_client_as_global_errors) ... ok
+test_unknown_config_key_is_rejected_so_typos_cannot_hide (test_tool.ToolTests.test_unknown_config_key_is_rejected_so_typos_cannot_hide) ... ok
+test_unknown_inventory_leaves_derived_numbers_empty_and_zero_stays_zero (test_tool.ToolTests.test_unknown_inventory_leaves_derived_numbers_empty_and_zero_stays_zero) ... 2026-12-04 16:00:38,483 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_unknown_or_session_codes_never_isolate_a_category_in_a_run (test_tool.ToolTests.test_unknown_or_session_codes_never_isolate_a_category_in_a_run) ... 2026-12-04 16:00:38,498 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_unreadable_inventory_is_never_dropped_as_confirmed_zero (test_tool.ToolTests.test_unreadable_inventory_is_never_dropped_as_confirmed_zero) ... 2026-12-04 16:00:38,719 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_unverified_pagination_in_one_category_lets_the_others_finish (test_tool.ToolTests.test_unverified_pagination_in_one_category_lets_the_others_finish) ... 2026-12-04 16:00:38,732 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_us_country_without_warehouse_identifier_is_not_a_confirmed_warehouse (test_tool.ToolTests.test_us_country_without_warehouse_identifier_is_not_a_confirmed_warehouse) ... 2026-12-04 16:00:38,760 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_verified_variant_can_be_made_optional (test_tool.ToolTests.test_verified_variant_can_be_made_optional) ... 2026-12-04 16:00:38,781 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_version_is_the_v6_package_in_every_metadata_file (test_tool.ToolTests.test_version_is_the_v6_package_in_every_metadata_file) ... 2026-12-04 16:00:38,834 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_when_nothing_can_be_verified_each_category_costs_one_page_only (test_tool.ToolTests.test_when_nothing_can_be_verified_each_category_costs_one_page_only) ... 2026-12-04 16:00:38,910 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+ok
+test_whitelist_blocks_other_endpoints (test_tool.ToolTests.test_whitelist_blocks_other_endpoints) ... ok
+
+----------------------------------------------------------------------
+Ran 280 tests in 21.613s
+
+OK

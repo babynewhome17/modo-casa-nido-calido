@@ -1,0 +1,24 @@
+# Herramienta: r8/cj-catalog-tool-v6-ronda8 (despues de la correccion). Python Python 3.13.18. Emulacion Linux de la regla de Windows; NO es una ejecucion en Windows.
+## diag_emular_windows_test_h8.py (test_r6_h8_... con os.rename que falla si hay handles abiertos dentro de la carpeta)
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.586s
+
+OK
+
+RENAMES INTENTADOS: 1
+  run_20261204_160257 -> handles abiertos dentro: []
+resultado: errores=0 fallos=0
+
+## diag_handles_tras_main.py
+A) tras main(): handles abiertos dentro de run_20261204_160258 = []
+   handlers del logger 'cj': []
+B) tras read_json/read_csv: handles = []
+C) tras cerrar los handlers del logger: handles = []
+   rename de la carpeta: OK
+D) 2a ejecucion: 0 -> handles = []
+
+## repro_windows_run_log.py (copiado junto a cj_extract.py en una copia temporal)
+handlers del logger 'cj': [('StreamHandler', ''), ('FileHandler', '/tmp/tmpqh9ewsjq/run_demo/run.log')]
+RENAME OK: la carpeta no estaba bloqueada (Linux/macOS: es lo esperado)
+Tras cerrar los handlers del logger: RENAME OK
