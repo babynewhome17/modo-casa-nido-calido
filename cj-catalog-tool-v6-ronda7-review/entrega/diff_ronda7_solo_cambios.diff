@@ -1,0 +1,385 @@
+diff -ruN -x __pycache__ r7_base_snapshot/CHANGES_v6_ronda6.md r7/cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda6.md
+--- r7_base_snapshot/CHANGES_v6_ronda6.md	2026-12-04 13:21:33.311989364 -0600
++++ r7/cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda6.md	2026-12-04 13:25:57.707174093 -0600
+@@ -20,6 +20,8 @@
+ - Las cadenas de versión de las pruebas pasan a `v6-paqueteA-ronda6`. 10 pruebas nuevas (253 → 263). Ninguna prueba anterior se modificó. El protector de red, `expect_blocked()`, el rastreador de `HTTPError` y `tearDownModule()` no cambian.
+ 
+ ## Hallazgos adicionales (NO corregidos; fuera del alcance; esperan tu autorización)
++> **Actualización:** el de `parse_count` sin cota superior se corrigió en la ronda 7 (`CHANGES_v6_ronda7.md`); el resto sigue sin corregir.
++
+ - `cj_client._describe_number` y `_value_text` / `cj_extract._price_text` son tres pequeñas funciones casi iguales (mensajes seguros para enteros enormes); podrían unificarse. Es solo limpieza, sin efecto en el comportamiento.
+ - `cj_extract._valid_vid` no se usa en ningún sitio (código muerto desde la ronda 4; la validación real de `vid` está en `analyze_variant_inventories`).
+ - `cj_extract.id_problem` y `parse_count` convierten con `str()`/comparan enteros; un entero de más de 4300 dígitos como `id` no puede llegar desde JSON (el propio `json` lo rechaza antes), así que no hay un caso alcanzable.
+diff -ruN -x __pycache__ r7_base_snapshot/CHANGES_v6_ronda7.md r7/cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda7.md
+--- r7_base_snapshot/CHANGES_v6_ronda7.md	1969-12-31 18:00:00.000000000 -0600
++++ r7/cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda7.md	2026-12-04 13:26:02.409523221 -0600
+@@ -0,0 +1,39 @@
++# v6 — séptima ronda (`TOOL_VERSION = "v6-paqueteA-ronda7"`)
++
++Ronda limitada **exclusivamente** a `parse_count` (la lectura de cantidades de inventario), autorizada por el propietario tras el hallazgo de la ronda 6. Se trabajó en una **copia nueva** (`cj-catalog-tool-v6-ronda7`) a partir de la ronda 6; no se modificaron v4, su respaldo, v5, el v6 original, WinFix ni las rondas anteriores (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. No se tocó Shopify. Esta ronda **no declara la herramienta lista para un piloto ni recomienda llamadas reales a CJ**.
++
++No cambió: H-6 a H-9, los límites de 2 páginas y 3500 puntos, los seis endpoints permitidos, la política de IDs, la selección de productos, almacenes y fletes, ni el protector de red y el rastreador de `HTTPError` de las pruebas. Solo se modificó una función de producción: `cj_extract.parse_count` (más la constante `MAX_INVENTORY_COUNT` y el número de versión).
++
++Antes de cambiar código se reprodujo el problema contra la ronda 6 (`confirmacion_parse_count_antes.txt`) y se comprobó que 8 de las 9 pruebas nuevas **fallan** contra la ronda 6 sin parche; la novena fija que lo ya ilegible siga ilegible y, como es de esperar, ya pasaba (`pruebas_nuevas_contra_ronda6_sin_parche.txt`).
++
++## Qué se reprodujo (ronda 6)
++- `parse_count(10**400)`, `parse_count(10**4000)`, `parse_count(1e308)`, `parse_count("9"*400)` y `parse_count(10**9 + 1)` devolvían una **cantidad válida**; en el análisis de inventario de variantes ese producto quedaba con existencias "confirmadas" y variante elegible.
++- `parse_count("9"*5000)`, `parse_count("9"*4301)` y `parse_count("0"*5000 + "7")` lanzaban un `ValueError` **sin control** (límite de 4300 dígitos de `int()`), que cortaba el análisis.
++
++## Qué cambió
++| Qué | Detalle |
++|---|---|
++| Cota | `MAX_INVENTORY_COUNT = 10**9` por campo de inventario de una variante: **cota de cordura de CASA NOVA, no una regla de CJ**. Un valor mayor devuelve `None` (ilegible), nunca 0 ni una cantidad válida |
++| Enteros y decimales | Los enteros solo se **comparan** (no se convierten a `float`); un decimal no finito o con fracción sigue siendo ilegible; un decimal por encima de la cota es ilegible; `-0.0` sigue siendo 0 |
++| Textos numéricos | Se quitan los ceros iniciales y se **mide** el texto antes de llamar a `int()` (como máximo 10 dígitos): un texto de miles de dígitos ya no puede lanzar `ValueError`. Los ceros iniciales de un texto válido se conservan en el sentido de antes (`"007"` es 7; `"0"*5000 + "7"` es 7) |
++| Sin cambios | `NaN`, infinitos, booleanos, negativos, fracciones, `null`, listas, objetos y formatos no admitidos (`"1e3"`, `"1_0"`, dígitos no ASCII, `"+5"`, `"5,0"`…) siguen siendo ilegibles; el cero real sigue siendo cero; los valores normales devuelven exactamente lo mismo y siempre `int` |
++
++Efecto en el análisis: en el listado, una cantidad fuera de rango en una fila del país configurado produce `inventory_fields_invalid` (inventario **desconocido**; el producto se conserva con `needs_review` y sin cifras derivadas, no se descarta como "cero confirmado"). En `enrich`, una fila con `cjInventoryNum` fuera de rango queda como `us_row_stock_unreadable` (desconocido), nunca como almacén/área con existencias reales. En filas de **otros países** el valor queda desconocido (`None`) y no afecta al país configurado (mecanismo ya existente).
++
++## Cambios de comportamiento a tener en cuenta (todos intencionales)
++- Una cantidad mayor de 10^9 (antes se aceptaba cualquier entero) se trata como ilegible. Esto incluye valores como `9007199254740993`, que antes se leían exactos.
++- Un texto de más de 4300 dígitos ya no provoca una excepción: es ilegible (o, si son ceros iniciales con un valor pequeño, ese valor).
++
++## Cambios en pruebas
++- `test_parse_count_never_turns_unknown_into_zero`: fijaba que `"9007199254740993"` se leyera como ese entero (una prueba de precisión de enteros); con la cota es ahora **ilegible**. Se movió a la lista de ilegibles y se sustituyó por casos dentro de la cota (`"999999999"`, `"1000000000"`). La precisión sin conversión a `float` queda cubierta por las pruebas de `10**400`, `10**4000` y de los textos largos.
++- Las cadenas de versión pasan a `v6-paqueteA-ronda7`. 9 pruebas nuevas (263 → 272): 5 unitarias de `parse_count`, 2 del análisis del listado (campo por campo, y otro país), 1 de una ejecución completa (`run`) y 1 de `enrich`.
++
++## Hallazgos adicionales (NO corregidos; fuera del alcance; esperan tu autorización)
++- **Caracteres invisibles en el código de pruebas.** En el bloque de pruebas de la ronda 5 (y 27 caracteres anteriores a la ronda 5) los caracteres especiales (espacio no separable, U+200B, U+2028, U+FEFF, U+2060, …) están escritos **literalmente** en `tests/test_tool.py`, no como escapes `\uXXXX`: las pruebas funcionan, pero un revisor no los ve. Convertirlos en escapes no cambia el comportamiento; propongo hacerlo en una ronda aparte, si lo autorizas.
++- `cj_extract._valid_vid` es código muerto (desde la ronda 4); hay tres funciones casi iguales para mensajes seguros con enteros enormes (`_describe_number`, `_value_text`, `_price_text`). Solo limpieza.
++- Un entero de más de 4300 dígitos **dentro de un JSON** no llega a ninguna validación: el propio `json` lo rechaza antes y la respuesta se trata como JSON no válido (comprobado en `variantInventories`).
++
++## Ambigüedades que NO se resolvieron (dependen de la documentación o de respuestas reales de CJ)
++- La cota de 10^9 **no viene de CJ**. Si CJ informara legítimamente más de 10^9 unidades en un campo, quedaría desconocido (para revisión), nunca falso.
++- No se han visto respuestas reales: tipo real de `cjInventory`/`factoryInventory`/`totalInventory`/`cjInventoryNum` (entero, texto, decimal), y su significado exacto.
++- Cotas de 10^12 (`pointsInfo`) y 1 000 000 (precio de flete) de la ronda 6; formato real de `pid`/`vid`; significado de `areaId`/`areaEn`; origen del flete; Microsoft Excel (nunca probado); ejecución en Windows con Python 3.15.2 (la versión de 221 pruebas pasó allí; las rondas 4 a 7 no se han ejecutado). Revisión independiente pendiente.
+diff -ruN -x __pycache__ r7_base_snapshot/INFORME_RONDA6.md r7/cj-catalog-tool-v6-ronda7/INFORME_RONDA6.md
+--- r7_base_snapshot/INFORME_RONDA6.md	2026-12-04 13:21:33.312026852 -0600
++++ r7/cj-catalog-tool-v6-ronda7/INFORME_RONDA6.md	2026-12-04 13:25:57.707362194 -0600
+@@ -1,5 +1,7 @@
+ # Informe de la ronda 6 — v6 (`v6-paqueteA-ronda6`)
+ 
++> **Actualización posterior (el texto original sigue abajo):** el hallazgo `parse_count` sin cota se corrigió en la ronda 7 (`INFORME_RONDA7.md`). El recuento de 263 pruebas corresponde solo a la ronda 6; la versión actual tiene 272.
++
+ Copia nueva `cj-catalog-tool-v6-ronda6`, a partir de la ronda 5 entregada. v4, su respaldo, v5, el v6 original, WinFix y las rondas anteriores: sin cambios (hashes comprobados antes y después). Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas ejecutadas por mí en **Linux, Python 3.13.18**. La versión de 221 pruebas fue ejecutada por el propietario en **Windows, Python 3.15.2** (`OK (skipped=1)`); **las rondas 4, 5 y 6 no se han ejecutado en Windows**. La herramienta **no está validada contra la API real de CJ** y esta ronda **no la declara lista para un piloto**. El alcance se limitó a H-8 y H-9.
+ 
+ ## 1. Reproducción antes del parche (ronda 5, sin cambios)
+diff -ruN -x __pycache__ r7_base_snapshot/INFORME_RONDA7.md r7/cj-catalog-tool-v6-ronda7/INFORME_RONDA7.md
+--- r7_base_snapshot/INFORME_RONDA7.md	1969-12-31 18:00:00.000000000 -0600
++++ r7/cj-catalog-tool-v6-ronda7/INFORME_RONDA7.md	2026-12-04 13:31:21.371432684 -0600
+@@ -0,0 +1,35 @@
++# Informe de la ronda 7 — v6 (`v6-paqueteA-ronda7`)
++
++Copia nueva `cj-catalog-tool-v6-ronda7`, a partir de la ronda 6 entregada. v4, su respaldo, v5, el v6 original, WinFix y las rondas anteriores: sin cambios (hashes comprobados antes y después). Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas ejecutadas por mí en **Linux, Python 3.13.18**. La versión de 221 pruebas fue ejecutada por el propietario en **Windows, Python 3.15.2** (`OK (skipped=1)`); **las rondas 4 a 7 no se han ejecutado en Windows**. La herramienta **no está validada contra la API real de CJ** y esta ronda **no la declara lista para un piloto**. El alcance se limitó a `parse_count`, con la cota de 10^9 elegida por el propietario.
++
++## 1. Reproducción antes del parche (ronda 6, sin cambios)
++- `confirmacion_parse_count_antes.txt`: `parse_count` devolvía una cantidad válida para `10**400`, `10**4000`, `1e308`, `"9"*400`, `10**9 + 1` y `"1000000001"`; con `10**400` el análisis de inventario daba `ok=True` y la variante como elegible (existencias "confirmadas"). Con `"9"*5000`, `"9"*4301` y `"0"*5000 + "7"` lanzaba un `ValueError` sin control (límite de 4300 dígitos de `int()`), que cortaba `analyze_variant_inventories`.
++- `pruebas_nuevas_contra_ronda6_sin_parche.txt`: las 9 pruebas nuevas contra la ronda 6 sin parche: **fallan 8** (36 fallos y 13 errores entre subpruebas); la que pasa es la que fija que lo ya ilegible siga ilegible (no cambia de comportamiento, y debe pasar antes y después).
++
++## 2. Corrección implementada
++| Qué | Estado |
++|---|---|
++| `parse_count`: cota `MAX_INVENTORY_COUNT = 10**9` (cota de cordura de CASA NOVA, no de CJ); lo que la supere es `None` (ilegible), nunca 0 ni una cantidad | **Corregido** |
++| Enteros solo comparados (nunca convertidos a `float`) | **Corregido** |
++| Textos: ceros iniciales quitados y longitud medida (máx. 10 dígitos) antes de `int()`; sin `ValueError` | **Corregido** |
++| `NaN`, infinitos, booleanos, negativos, fracciones y formatos no admitidos: siguen ilegibles; cero real = 0; valores normales idénticos (siempre `int`) | **Sin cambios** (probado) |
++| Efecto: un inventario fuera de rango deja el producto en estado **desconocido** (listado: `inventory_fields_invalid`, el producto se conserva marcado y sin cifras; `enrich`: `us_row_stock_unreadable`), no como producto con existencias confirmadas | **Probado de extremo a extremo** |
++
++Detalle y cambios de comportamiento: `CHANGES_v6_ronda7.md`.
++
++## 3. Pruebas y mutaciones
++- Suite completa: **272 pruebas, OK**, con `-W error`, 0 `ResourceWarning` (`resultado_suite_ronda7.txt`). Eran 263; 9 nuevas (`test_r7_*`). **Una prueba antigua se ajustó a propósito**: `test_parse_count_never_turns_unknown_into_zero` esperaba que `"9007199254740993"` se leyera exacto; con la cota es ilegible (explicado en `CHANGES_v6_ronda7.md`). También se ejecutó **desde el ZIP extraído** (`verificacion_zip.txt`).
++- Mutaciones: 17, **17 detectadas** (`resultado_mutaciones_ronda7.txt`): 12 de `parse_count` y sus consumidores (sin cota para enteros, conversión a `float`, cota subida a 10^500, sin medir el texto antes de `int()`, texto sin comparar con la cota, fuera de rango como 0, ceros iniciales sin quitar, cero real como desconocido, booleanos aceptados, decimales sin cota, el listado y `enrich` ya no tratan lo ilegible como desconocido) y 5 de rondas anteriores (H-8, H-9, H-7, H-6, `--max-points`).
++- Escáner de `HTTPError`: 0 respuestas abiertas (`resultado_escaner_httperror.txt`).
++- Red: `strace` sobre toda la suite: solo conexiones a `127.0.0.1` (`evidencia_red.txt`).
++- ZIP: sin `output/`, claves, tokens ni temporales; extraído, `sha256sum -c` con 0 fallos. Manifiestos: `SHA256_entrega.txt` (dentro del ZIP), `SHA256_contenido_del_zip.txt`, `SHA256_entrega_ronda7.txt`.
++- Invariantes: v4, su respaldo, v5, el v6 original, WinFix5 y las rondas 4, 5 y 6 sin cambios (`invariantes_v4_a_ronda6.txt`).
++
++## 4. Archivos modificados
++Producción: solo `cj_extract.py` (`parse_count`, `MAX_INVENTORY_COUNT`, versión). `tests/test_tool.py`, `README.md`, `CHANGES_v6_ronda6.md` e `INFORME_RONDA6.md` (solo una nota de actualización), `SHA256_entrega.txt`; nuevos: `CHANGES_v6_ronda7.md`, `INFORME_RONDA7.md`. `cj_client.py`, `cj_xlsx.py` y las configuraciones no cambiaron. Hashes: `SHA256_entrega_ronda7.txt`; diff exacto: `diff_ronda7_solo_cambios.diff`.
++
++## 5. Lo que sigue dependiendo de CJ o de decisiones tuyas
++- La cota de 10^9 (como las de 10^12 y 1 000 000 de la ronda 6) la fijó CASA NOVA; CJ no documenta ninguna. Un valor legítimo mayor quedaría desconocido (para revisión), nunca falso.
++- No se han visto respuestas reales: tipo y significado de los campos de inventario, `pointsInfo`, precios de flete, formato de `pid`/`vid`, `areaId`/`areaEn`, origen del flete.
++- Hallazgos adicionales **sin corregir** (esperan tu autorización; ver `CHANGES_v6_ronda7.md`): caracteres especiales escritos literalmente (invisibles) en el código de pruebas de las rondas 4 y 5; `_valid_vid` es código muerto y hay tres funciones casi iguales para mensajes seguros.
++- No se ejecutó esta versión en Windows ni se abrió ningún `.xlsx` en Microsoft Excel. Nada se probó contra la API real.
+diff -ruN -x __pycache__ r7_base_snapshot/README.md r7/cj-catalog-tool-v6-ronda7/README.md
+--- r7_base_snapshot/README.md	2026-12-04 13:21:33.312039487 -0600
++++ r7/cj-catalog-tool-v6-ronda7/README.md	2026-12-04 13:25:57.706897347 -0600
+@@ -148,7 +148,7 @@
+ | `other_country_only` | **unknown** | CJ listó inventario solo de otros países y **ninguna fila del país configurado**. La consulta se hizo con `countryCode=US`, así que esto contradice el filtro: no se sabe si el formato real es otro o el stock no existe. **No es una ausencia confirmada** (`countries_seen` dice qué países vio) |
+ | `duplicate_vid_conflict` | **unknown** | el mismo `vid` aparece más de una vez para el país configurado **con datos distintos** (stock real, de fábrica, total o verificación). No se suma ni se elige ninguno: el producto queda desconocido y para revisión. Las repeticiones **idénticas** se cuentan una sola vez |
+ 
+-  Los repetidos de un `vid` se eliminan **antes** de calcular cantidades (variantes elegibles y todos los totales). Los registros de otros países nunca se usan para cifras. Los motivos **unknown** significan "no se pudo leer", **nunca** "no hay inventario confirmado". Por eso, con `keep_unparsed_inventory: true` (el valor por defecto) esos productos **no se descartan**: van a `products.csv` con `us_inventory_parse_ok = False` y `needs_review`. Solo aparecen en `dropped_products.csv` si pones `keep_unparsed_inventory: false`.
++  Los repetidos de un `vid` se eliminan **antes** de calcular cantidades (variantes elegibles y todos los totales). Los registros de otros países nunca se usan para cifras. Los motivos **unknown** significan "no se pudo leer", **nunca** "no hay inventario confirmado". Una cantidad de inventario (`cjInventory`, `factoryInventory`, `totalInventory`, `cjInventoryNum`) debe ser un entero de **0 a 10^9** (entero, decimal sin fracción o texto de dígitos ASCII; los ceros iniciales se aceptan: `"007"` es 7); lo que pase de 10^9 (p. ej. `10**400`, `1e308` o un texto de 5000 dígitos) se trata como **ilegible**: el inventario queda **desconocido** (`inventory_fields_invalid` en la lista; `us_row_stock_unreadable` en `enrich`), nunca como existencias confirmadas ni como cero. El cero real sigue siendo cero. **10^9 es una cota de cordura de CASA NOVA, no una regla de CJ.** Por eso, con `keep_unparsed_inventory: true` (el valor por defecto) esos productos **no se descartan**: van a `products.csv` con `us_inventory_parse_ok = False` y `needs_review`. Solo aparecen en `dropped_products.csv` si pones `keep_unparsed_inventory: false`.
+ - **Un valor ilegible nunca se convierte en 0.** Si el inventario de un producto no se pudo interpretar, `us_variants_eligible`, los cinco totales de stock (abajo) y `us_verified_flag_of_stock` quedan **vacíos** en `products.csv`. Un `0` significa que CJ dijo cero. `run_meta.json` cuenta los productos con inventario desconocido (`products_inventory_unknown`).
+ - Un producto **sin `id` usable** (ausente, nulo, vacío, booleano, lista…) **nunca se fusiona** con otro: cada uno conserva su fila, lleva una nota en `needs_review`/`detail` y se cuenta en `products_without_id`. Solo se fusionan los que comparten un `id` real (en varias categorías), sumando sus rutas de categoría. Un producto sin `id` no se puede consultar con `enrich`: encuéntralo en `products_raw.json` por su `products_raw_index`.
+ 
+@@ -278,7 +278,7 @@
+ 
+ ## Qué NO está verificado (léelo antes de fiarte de los datos)
+ 
+-- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (263 en esta versión; todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Estado de ejecución: Linux / Python 3.13.18 (ejecutado por mí): **263 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 6, 263 pruebas) todavía no se ha ejecutado en Windows.** Nada de esto valida la herramienta contra la API real de CJ.
++- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (272 en esta versión; todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Estado de ejecución: Linux / Python 3.13.18 (ejecutado por mí): **272 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 7, 272 pruebas) todavía no se ha ejecutado en Windows.** Nada de esto valida la herramienta contra la API real de CJ.
+ - **El sobre de las respuestas se exige estricto y no se ha visto uno real:** una respuesta HTTP 2xx solo se acepta si `code` es el **entero** 200 o `result` es el booleano `true`, y ninguno de los dos que estén presentes puede ser `null`, texto, decimal (`200.0`), ni contradecir al otro (`{"code": 200, "result": null}`, `{"code": "200"}`, `{"result": "true"}`, `{"code": null}` no son éxito). La documentación pública de CJ describe `code` como entero y `result` como booleano y no encontré nada que lo contradiga, pero **si la API real los enviara de otra forma, la herramienta se detendría ya en la autenticación (0 puntos)** en lugar de interpretar datos.
+ - **El formato real de `totalPages` no se ha observado.** Si CJ lo envía como texto o lo omite, la herramienta marcará `pagination_unverified` (fallo seguro) y terminará con código 3 en lugar de adivinar.
+ - El campo `variantInventories` de Product List V2 está descrito solo como "cadena JSON". El parser espera la misma forma que documenta el endpoint de inventario por producto; si CJ usa otra, verás `needs_review` y podrás leer el dato original en `products_raw.json`.
+@@ -296,7 +296,7 @@
+ py -W error -m unittest discover -s tests -v
+ ```
+ 
+-Resultado actual: Linux / Python 3.13.18 (ejecutado por mí): **263 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 6, 263 pruebas) todavía no se ha ejecutado en Windows.** Las pruebas no hacen ninguna conexión externa (ver el protector de red más abajo) ni usan credenciales reales. La lectura de los `.xlsx` con openpyxl es opcional (se omite si no está instalado); **no se probó con Microsoft Excel**.
++Resultado actual: Linux / Python 3.13.18 (ejecutado por mí): **272 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 7, 272 pruebas) todavía no se ha ejecutado en Windows.** Las pruebas no hacen ninguna conexión externa (ver el protector de red más abajo) ni usan credenciales reales. La lectura de los `.xlsx` con openpyxl es opcional (se omite si no está instalado); **no se probó con Microsoft Excel**.
+ 
+ Contenido de la entrega: `cj_client.py`, `cj_extract.py`, `cj_xlsx.py`, `tests/test_tool.py`, `config.example.json`, `.gitignore`, `config.json` (los límites 2 páginas / 3500 puntos, sin claves), `README.md`, los `CHANGES_*.md`, `INFORME_RONDA4.md` y `SHA256_entrega.txt` (hashes de cada archivo que contiene el ZIP). No incluye carpetas `output/` ni registros de ejecuciones anteriores.
+ 
+diff -ruN -x __pycache__ r7_base_snapshot/SHA256_entrega.txt r7/cj-catalog-tool-v6-ronda7/SHA256_entrega.txt
+--- r7_base_snapshot/SHA256_entrega.txt	2026-12-04 13:21:33.312068155 -0600
++++ r7/cj-catalog-tool-v6-ronda7/SHA256_entrega.txt	2026-12-04 13:33:24.760961435 -0600
+@@ -8,15 +8,17 @@
+ dda86132915b101df0fde31df21003e400ccfee20d3f919874be88d20ee8a8df  CHANGES_v6_ronda3.md
+ 114959dae1e55146b550aeb13f65a656688b48142aa58f345bcf826887cb9f3b  CHANGES_v6_ronda4.md
+ cd237866fa76ca66d28edf60ff55dea58b7f3b7a1beff5167e2ad34a10ab048c  CHANGES_v6_ronda5.md
+-86d1bd22f3d56d70eb52090f12eabccdd316472b4db77ec071c08aca10226eb9  CHANGES_v6_ronda6.md
++7e88c5b5d069ce2e5630c8fadc1352df34c5aac561739a9305987badebc55163  CHANGES_v6_ronda6.md
++8afcd4a0ba75728ebe60b776a461c63fd522352d3836a55e2b983d9cea1b2627  CHANGES_v6_ronda7.md
+ f265c7147e477134f7238ca1e29b0c5d4acbcf6f3837d99a61c333a4ef838bca  INFORME_RONDA3.md
+ ba2f7ebaf3d44b83d4b038ca6db4dc24818c3f0c7694d283a94c4063ab50e72c  INFORME_RONDA4.md
+ ce0b15478cbae78843218a5fefa97d894e998ccb092a2031b00adc5a2e0c7706  INFORME_RONDA5.md
+-b2bcbc34fa9d9cd7c2b7b584a3666f22e0696f159c7a5c9bc28c8f3d7d12daac  INFORME_RONDA6.md
+-dff35731ed9f5057c31aecbdf9d9fe08254e353c47ecc5879a9f6619154823f2  README.md
++c23267808691e5ee4f312c6e678a14db0eee619a28a4dfcafd23b229e9b4b2a9  INFORME_RONDA6.md
++bb45c2c64857a5b3d860a9371dc9c56978becadb9388dad9544f3d277f95c56a  INFORME_RONDA7.md
++b2fa6ce2ae5f3a6c005738f34dceb026676219f968f72190e6d5032f98726ed8  README.md
+ 81e9af466e624edcd414a57cb803ff3244161d5c779347b3f9b60f48a256354a  cj_client.py
+-7cbf7b48f48f92733381d8c7ae6f1e691412aeb16c2584c8e97757c91c801bb8  cj_extract.py
++a901887b2e6d013a6d8c08c1be222ba9f75f89a3fa893d78873da76a8bff2d5a  cj_extract.py
+ 412736b4052d4cb04ac43f1eac6ea59b37cc3a90f5367cf9c15b6ff18e04c7cb  cj_xlsx.py
+ 3220261fefd3c22abd99ea2bb85608e3d2eee12a491c894c5af1271495b7c606  config.example.json
+ dcf0d5d1439da278078382b3410711ed3622ba36cfb692f6694ed882e92acb29  config.json
+-8857caf6a086aaee95a630ad72f4e9e19783da5be32e699073a193e8cf9cab39  tests/test_tool.py
++71c97930411fadbe3b1f741fe5054207375f9f5cc26503f165471ba9f986d3f1  tests/test_tool.py
+diff -ruN -x __pycache__ r7_base_snapshot/cj_extract.py r7/cj-catalog-tool-v6-ronda7/cj_extract.py
+--- r7_base_snapshot/cj_extract.py	2026-12-04 13:21:33.312099784 -0600
++++ r7/cj-catalog-tool-v6-ronda7/cj_extract.py	2026-12-04 13:22:31.683087101 -0600
+@@ -37,7 +37,7 @@
+                  "days are not specified by the docs, and they do not include a documented order-processing "
+                  "time. Require written supplier/CJ confirmation before approving any product.")
+ 
+-TOOL_VERSION = "v6-paqueteA-ronda6"
++TOOL_VERSION = "v6-paqueteA-ronda7"
+ # Error isolation: how many categories may end with an error that belongs to the category itself before the
+ # whole run stops (a systemic change in CJ's answers would otherwise cost one page per category).
+ ISOLATED_FAILURE_LIMIT = 3
+@@ -493,23 +493,37 @@
+ _COUNT_TEXT = re.compile(r"^[0-9]+(\.0+)?$")     # ASCII digits only: no '1_0', '1e3', '٥', signs, spaces inside
+ 
+ 
++MAX_INVENTORY_COUNT = 10 ** 9   # sanity bound of CASA NOVA for one inventory field of one variant, NOT a CJ rule
++
++
+ def parse_count(v):
+-    """A non-negative WHOLE number from an int, a float or a text of ASCII digits (optionally '.0'); None when the
+-    value is absent or cannot be read. It never returns 0 for 'unknown': 0 means CJ said zero. Text that Python's
+-    float() would accept but that is not a plain count ('1_0', '1e3', non-ASCII digits, 'nan') is NOT read."""
++    """A WHOLE number from 0 to MAX_INVENTORY_COUNT (10**9) from an int, a float or a text of ASCII digits (optionally
++    '.0'); None when the value is absent, cannot be read or is above the bound. It never returns 0 for 'unknown': 0
++    means CJ said zero, and a count above the bound is treated like any unreadable value (unknown, which the callers
++    already handle as 'no conclusion'), never as a confirmed quantity. Text that Python's float() would accept but
++    that is not a plain count ('1_0', '1e3', non-ASCII digits, 'nan') is NOT read. Nothing can raise: integers are
++    only compared (never converted to float) and a text is measured (leading zeros removed, at most 10 digits) BEFORE
++    int() is called, so a text of thousands of digits cannot hit Python's 4300-digit limit. Leading zeros of a valid
++    text are accepted as before ('007' is 7)."""
+     if isinstance(v, bool) or v is None:
+         return None
+     if isinstance(v, str):
+         v = v.strip()
+         if not _COUNT_TEXT.match(v):
+             return None
+-        return int(v.split(".")[0])
++        digits = v.split(".")[0].lstrip("0")
++        if len(digits) > len(str(MAX_INVENTORY_COUNT)):
++            return None
++        n = int(digits) if digits else 0
++        return n if n <= MAX_INVENTORY_COUNT else None
+     if isinstance(v, (int, float)):
+         if isinstance(v, float):
+             if not math.isfinite(v) or v != int(v):
+                 return None
++            if v > MAX_INVENTORY_COUNT:
++                return None
+             v = int(v)
+-        return v if v >= 0 else None
++        return v if 0 <= v <= MAX_INVENTORY_COUNT else None
+     return None
+ 
+ 
+diff -ruN -x __pycache__ r7_base_snapshot/tests/test_tool.py r7/cj-catalog-tool-v6-ronda7/tests/test_tool.py
+--- r7_base_snapshot/tests/test_tool.py	2026-12-04 13:21:33.312434470 -0600
++++ r7/cj-catalog-tool-v6-ronda7/tests/test_tool.py	2026-12-04 13:24:43.732004753 -0600
+@@ -2416,10 +2416,13 @@
+ 
+     # ---- I-2: unknown is not zero ---------------------------------------------------------------------
+     def test_parse_count_never_turns_unknown_into_zero(self):
+-        for good, want in ((0, 0), (5, 5), ("5", 5), (" 7 ", 7), (5.0, 5), ("5.0", 5), ("9007199254740993", 9007199254740993)):
++        for good, want in ((0, 0), (5, 5), ("5", 5), (" 7 ", 7), (5.0, 5), ("5.0", 5), ("999999999", 999999999),
++                           ("1000000000", 10 ** 9)):
+             self.assertEqual(cj_extract.parse_count(good), want, good)
++        # round 7: "9007199254740993" (above 2**53) used to be read as that exact integer; it is above the 10**9
++        # bound of CASA NOVA now and therefore unknown (None), like every other absurd quantity
+         for bad in (None, "", "  ", "abc", 5.5, -1, "-1", True, False, float("nan"), float("inf"), [], {}, "inf",
+-                    "1e3", "1_0", "\u0665", "+5", "5.5", "5,0", "0x10"):
++                    "1e3", "1_0", "\u0665", "+5", "5.5", "5,0", "0x10", "9007199254740993"):
+             self.assertIsNone(cj_extract.parse_count(bad), repr(bad))
+ 
+     def test_analyze_inventories_distinguishes_unknown_from_known(self):
+@@ -3100,16 +3103,16 @@
+ 
+     # ---- M-1 / M-3 ---------------------------------------------------------------------------------------------
+     def test_version_is_the_v6_package_in_every_metadata_file(self):
+-        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda6")
++        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda7")
+         self.run_cli("run", "--dry-run")
+         self.run_cli("enrich", "--ids", "C-KIT-P1")
+         self.run_cli("run")
+         for prefix, name in (("run", "run_meta.json"), ("enrich", "enrich_meta.json")):
+             meta = read_json(os.path.join(self.latest(prefix), name))
+-            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda6",) * 2)
++            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda7",) * 2)
+         dry = [d for d in os.listdir(self.tmp) if d.startswith("run_") and
+                os.path.exists(os.path.join(self.tmp, d, "dry_run_plan.json"))]
+-        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda6")
++        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda7")
+ 
+     def test_max_variants_default_is_three_and_what_is_not_queried_is_reported(self):
+         stock = [vrow(f"M-V{i}", "US", 5) for i in range(5)]
+@@ -4694,6 +4697,129 @@
+         self.assertFalse(meta["incomplete"])
+ 
+ 
++    # ======================================================================================================
++    # RONDA 7. parse_count: an absurd inventory quantity is unknown, never confirmed stock (bound: 10**9).
++    # ======================================================================================================
++    COUNT_TOO_BIG = [10 ** 9 + 1, 10 ** 10, 10 ** 400, 10 ** 4000, 2 ** 64, 1000000001.0, 1e10, 1e308,
++                     sys.float_info.max, "1000000001", "1000000001.0", "1000000001.000", "0001000000001", " 1000000001 ",
++                     "99999999999", "9" * 400, "9" * 400 + ".0", "9" * 4300, "9" * 4301, "9" * 5000, "9" * 5000 + ".0",
++                     "1" + "0" * 5000, "0" * 5000 + "1" + "0" * 9 + "1"]
++    COUNT_UNREADABLE = [None, True, False, float("nan"), float("inf"), float("-inf"), 1.5, 0.5, -1, -0.0001, -5e-324,
++                        -10 ** 400, -10 ** 9, -1e308, [5], [], {"a": 1}, {}, (), (5,), b"5", 1 + 0j, object(),
++                        "", " ", "1e3", "1_0", "7.5", "7.", ".5", "-1", "+1", "nan", "inf", "1,000", "0x10", "5 5",
++                        "\u0665", "\uff15", "x", "-0", "1e9"]
++    COUNT_VALID = [(0, 0), (0.0, 0), (-0.0, 0), (5, 5), (5.0, 5), (1, 1), (999999999, 999999999),
++                   (10 ** 9, 10 ** 9), (1e9, 10 ** 9), (float(10 ** 9), 10 ** 9), ("0", 0), ("000", 0), ("0.0", 0),
++                   ("5", 5), ("007", 7), (" 7 ", 7), ("\t7\n", 7), ("7.0", 7), ("7.00", 7), ("007.0", 7),
++                   ("1000000000", 10 ** 9), ("1000000000.0", 10 ** 9), ("0001000000000", 10 ** 9),
++                   ("999999999", 999999999), ("0" * 5000 + "7", 7), ("0" * 5000, 0), ("0" * 5000 + ".0", 0)]
++
++    def test_r7_parse_count_the_bound_is_the_documented_one(self):
++        self.assertEqual(cj_extract.MAX_INVENTORY_COUNT, 10 ** 9)
++
++    def test_r7_parse_count_above_the_bound_is_unknown_and_never_raises(self):
++        for value in self.COUNT_TOO_BIG:
++            with self.subTest(value=repr(value)[:40]):
++                # an exception (OverflowError, ValueError for a text of > 4300 digits) would fail the test
++                self.assertIsNone(cj_extract.parse_count(value))
++
++    def test_r7_parse_count_what_was_unreadable_stays_unreadable(self):
++        for value in self.COUNT_UNREADABLE:
++            with self.subTest(value=repr(value)[:40]):
++                self.assertIsNone(cj_extract.parse_count(value))
++
++    def test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour(self):
++        for value, expected in self.COUNT_VALID:
++            with self.subTest(value=repr(value)[:40]):
++                got = cj_extract.parse_count(value)
++                self.assertEqual(got, expected)
++                self.assertIs(type(got), int)                        # an int, as before (never a float or a str)
++        self.assertIs(type(cj_extract.parse_count(0)), int)
++        self.assertIsNotNone(cj_extract.parse_count(0))              # a REAL zero is a number, not 'unknown'
++        self.assertNotEqual(cj_extract.parse_count(None), cj_extract.parse_count(0))
++
++    def test_r7_parse_count_only_ever_returns_a_bounded_int_or_none(self):
++        for value in self.COUNT_TOO_BIG + self.COUNT_UNREADABLE + [v for v, _ in self.COUNT_VALID]:
++            got = cj_extract.parse_count(value)
++            self.assertTrue(got is None or (type(got) is int and 0 <= got <= cj_extract.MAX_INVENTORY_COUNT),
++                            repr(value)[:40])
++
++    def test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown(self):
++        a = cj_extract.analyze_variant_inventories
++        for field in ("cjInventory", "factoryInventory", "totalInventory"):
++            for value in (10 ** 9 + 1, 10 ** 400, 1e308, "9" * 400, "9" * 5000, 1000000001.0):
++                with self.subTest(field=field, value=repr(value)[:30]):
++                    row = {"countryCode": "US", "totalInventory": 5, "cjInventory": 5, "factoryInventory": 0,
++                           "verifiedWarehouse": 1}
++                    row[field] = value
++                    res = a(json.dumps([{"vid": "V1", "inventory": [row]}]), "US")
++                    self.assertFalse(res["ok"])
++                    self.assertEqual(res["problem"], "inventory_fields_invalid")     # unknown, not stock and not zero
++                    self.assertEqual(res["rows"], [])
++                    self.assertIn(field, res["detail"])
++        # the same field exactly at the bound, and normal values, are still read
++        for value in (10 ** 9, 999999999, 5, 0, "5", "1000000000"):
++            row = {"countryCode": "US", "totalInventory": value, "cjInventory": value, "factoryInventory": 0,
++                   "verifiedWarehouse": 1}
++            res = a(json.dumps([{"vid": "V1", "inventory": [row]}]), "US")
++            self.assertTrue(res["ok"], res["detail"])
++            self.assertEqual(res["rows"][0]["cj_real"], cj_extract.parse_count(value))
++
++    def test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country(self):
++        row_us = {"countryCode": "US", "totalInventory": 5, "cjInventory": 5, "factoryInventory": 0, "verifiedWarehouse": 1}
++        row_cn = {"countryCode": "CN", "totalInventory": 10 ** 400, "cjInventory": 10 ** 400, "factoryInventory": 0,
++                  "verifiedWarehouse": 1}
++        res = cj_extract.analyze_variant_inventories(json.dumps([{"vid": "V1", "inventory": [row_us, row_cn]}]), "US")
++        self.assertTrue(res["ok"])
++        by_country = {r["country"]: r for r in res["rows"]}
++        self.assertEqual(by_country["US"]["cj_real"], 5)
++        self.assertIsNone(by_country["CN"]["cj_real"])               # unknown, never the absurd number and never 0
++
++    def test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero(self):
++        too_big = {"P-BIG": 10 ** 400, "P-OVER": 10 ** 9 + 1, "P-FLOAT": 1e308, "P-TEXT": "9" * 5000,
++                   "P-TEXT400": "9" * 400}
++        products = [pv(pid, [vrow("V-" + pid, "US", value, 0, total=value, verified=1)], nameEn=pid)
++                    for pid, value in too_big.items()]
++        products += [pv("P-OK", [vrow("V-OK", "US", 5)], nameEn="P-OK"),
++                     pv("P-LIMIT", [vrow("V-LIMIT", "US", 10 ** 9, 0, total=10 ** 9, verified=1)], nameEn="P-LIMIT"),
++                     pv("P-ZERO", [vrow("V-ZERO", "US", 0, 0)], nameEn="P-ZERO")]
++        rc, out = self.run_products(products)
++        self.assertEqual(rc, 0)
++        rows = {r["cj_product_id"]: r for r in read_csv(os.path.join(out, "products.csv"))}
++        dropped = {r["cj_product_id"]: r for r in read_csv(os.path.join(out, "dropped_products.csv"))}
++        meta = read_json(os.path.join(out, "run_meta.json"))
++        for pid in too_big:
++            with self.subTest(product=pid):
++                self.assertIn(pid, rows)                                         # kept for review, not dropped
++                self.assertNotIn(pid, dropped)
++                self.assertEqual(rows[pid]["us_variants_eligible"], "")          # no derived number: unknown
++                self.assertEqual(rows[pid]["us_real_stock_reported_total"], "")
++                self.assertIn("cjInventory", rows[pid]["needs_review"])
++        self.assertEqual(meta["products_inventory_unknown"], len(too_big))
++        for pid, stock in (("P-OK", "5"), ("P-LIMIT", str(10 ** 9))):             # normal values and the bound itself
++            self.assertEqual((rows[pid]["us_variants_eligible"], rows[pid]["us_real_stock_reported_total"]), ("1", stock))
++        self.assertEqual(dropped["P-ZERO"]["drop_reason"], "us_zero_stock_confirmed")   # a real zero is still a KNOWN zero
++        self.assertEqual(dropped["P-ZERO"]["inventory_knowledge"], "known")
++        self.assertNotIn("P-ZERO", rows)
++
++    def test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity(self):
++        cases = {"V-OK": 5, "V-LIMIT": 10 ** 9, "V-ZERO": 0, "V-HUGE": 10 ** 400, "V-OVER": 10 ** 9 + 1,
++                 "V-FLOAT": 1e308, "V-TEXT": "9" * 5000, "V-TEXT400": "9" * 400}
++        rc, out, prod, checks = self._enrich_rows("H10", [vrow(v, "US", 5) for v in cases],
++                                                  {v: [dict(self.US_ROW, cjInventoryNum=n)] for v, n in cases.items()})
++        self.assertEqual(rc, 0)
++        for vid in ("V-OK", "V-LIMIT"):
++            self.assertEqual(checks[vid]["us_area_status"], cj_extract.WH_AREA_REPORTED, vid)
++            self.assertEqual(checks[vid]["us_area_reported_with_real_stock"], "True", vid)
++        for vid in ("V-HUGE", "V-OVER", "V-FLOAT", "V-TEXT", "V-TEXT400"):
++            self.assertEqual(checks[vid]["us_area_status"], cj_extract.WH_US_FIELDS_UNREADABLE, vid)   # unknown
++            self.assertEqual(checks[vid]["us_area_reported_with_real_stock"], "False", vid)
++            self.assertIn("cannot be read (unknown, not zero)", checks[vid]["needs_review"], vid)
++        self.assertEqual(checks["V-ZERO"]["us_area_status"], cj_extract.WH_NOT_CONFIRMED)              # real zero: known
++        self.assertNotIn("cannot be read", checks["V-ZERO"]["needs_review"])
++        self.assertEqual(prod["variants_us_area_reported"], "2")                                       # only OK and LIMIT
++
++
+ class Trap:
+     """A local TCP listener posing as a proxy. It records every connection made to it and never answers. Its
+     port is NOT registered with allow_local_server(), so the guard must refuse to connect to it."""

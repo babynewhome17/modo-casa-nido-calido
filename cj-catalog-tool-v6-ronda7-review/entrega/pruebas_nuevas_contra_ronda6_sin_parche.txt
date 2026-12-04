@@ -1,0 +1,481 @@
+FFFFFEFFFFFEFFFFFEFF2026-12-04 13:23:49,247 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+FFFFFFFFFFFFFFFFFFFEEEEEEEEEE.
+======================================================================
+ERROR: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='cjInventory', value="'99999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4752, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    res = a(json.dumps([{"vid": "V1", "inventory": [row]}]), "US")
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 628, in analyze_variant_inventories
+    cj, fac, tot = (parse_count(inv.get(k)) for k in ("cjInventory", "factoryInventory", "totalInventory"))
+    ^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 628, in <genexpr>
+    cj, fac, tot = (parse_count(inv.get(k)) for k in ("cjInventory", "factoryInventory", "totalInventory"))
+                    ~~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='factoryInventory', value="'99999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4752, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    res = a(json.dumps([{"vid": "V1", "inventory": [row]}]), "US")
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 628, in analyze_variant_inventories
+    cj, fac, tot = (parse_count(inv.get(k)) for k in ("cjInventory", "factoryInventory", "totalInventory"))
+    ^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 628, in <genexpr>
+    cj, fac, tot = (parse_count(inv.get(k)) for k in ("cjInventory", "factoryInventory", "totalInventory"))
+                    ~~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='totalInventory', value="'99999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4752, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    res = a(json.dumps([{"vid": "V1", "inventory": [row]}]), "US")
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 628, in analyze_variant_inventories
+    cj, fac, tot = (parse_count(inv.get(k)) for k in ("cjInventory", "factoryInventory", "totalInventory"))
+    ^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 628, in <genexpr>
+    cj, fac, tot = (parse_count(inv.get(k)) for k in ("cjInventory", "factoryInventory", "totalInventory"))
+                    ~~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'999999999999999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'999999999999999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'999999999999999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'100000000000000000000000000000000000000")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5001 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'000000000000000000000000000000000000000")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5011 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_only_ever_returns_a_bounded_int_or_none (test_tool.ToolTests.test_r7_parse_count_only_ever_returns_a_bounded_int_or_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4741, in test_r7_parse_count_only_ever_returns_a_bounded_int_or_none
+    self.assertTrue(got is None or (type(got) is int and 0 <= got <= cj_extract.MAX_INVENTORY_COUNT),
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'cj_extract' has no attribute 'MAX_INVENTORY_COUNT'
+
+======================================================================
+ERROR: test_r7_parse_count_the_bound_is_the_documented_one (test_tool.ToolTests.test_r7_parse_count_the_bound_is_the_documented_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4715, in test_r7_parse_count_the_bound_is_the_documented_one
+    self.assertEqual(cj_extract.MAX_INVENTORY_COUNT, 10 ** 9)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'cj_extract' has no attribute 'MAX_INVENTORY_COUNT'
+
+======================================================================
+ERROR: test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour (test_tool.ToolTests.test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour) (value="'000000000000000000000000000000000000000")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4731, in test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour
+    got = cj_extract.parse_count(value)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5001 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour (test_tool.ToolTests.test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour) (value="'000000000000000000000000000000000000000")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4731, in test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour
+    got = cj_extract.parse_count(value)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+ERROR: test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour (test_tool.ToolTests.test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour) (value="'000000000000000000000000000000000000000")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4731, in test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour
+    got = cj_extract.parse_count(value)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/cj_extract.py", line 506, in parse_count
+    return int(v.split(".")[0])
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+======================================================================
+FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero (test_tool.ToolTests.test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4784, in test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+    self.assertEqual(rc, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^
+AssertionError: 3 != 0
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='cjInventory', value='1000000001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='cjInventory', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='cjInventory', value='1e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='cjInventory', value="'99999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='cjInventory', value='1000000001.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='factoryInventory', value='1000000001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='factoryInventory', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='factoryInventory', value='1e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='factoryInventory', value="'99999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='factoryInventory', value='1000000001.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='totalInventory', value='1000000001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='totalInventory', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='totalInventory', value='1e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='totalInventory', value="'99999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown (test_tool.ToolTests.test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown) (field='totalInventory', value='1000000001.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4753, in test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+    self.assertFalse(res["ok"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country (test_tool.ToolTests.test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4773, in test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country
+    self.assertIsNone(by_country["CN"]["cj_real"])               # unknown, never the absurd number and never 0
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 is not None
+
+======================================================================
+FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity (test_tool.ToolTests.test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4807, in test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+    self.assertEqual(rc, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^
+AssertionError: 3 != 0
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='1000000001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000000001 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='10000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10000000000 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='18446744073709551616')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 18446744073709551616 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='1000000001.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000000001 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='10000000000.0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10000000000 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='1e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 100000000000000001097906362944045541740492309677311846336810682903157585404911491537163328978494688899061249669721172515611590283743140088328307009198146046031271664502933027185697489699588559043338384466165001178426897626212945177628091195786707458122783970171784415105291802893207873272974885715430223118336 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value='1.7976931348623157e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'1000000001'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000000001 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'1000000001.0'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000000001 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'1000000001.000'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000000001 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'0001000000001'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000000001 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="' 1000000001 '")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000000001 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'99999999999'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 99999999999 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'999999999999999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'999999999999999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 is not None
+
+======================================================================
+FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises (test_tool.ToolTests.test_r7_parse_count_above_the_bound_is_unknown_and_never_raises) (value="'999999999999999999999999999999999999999")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r7_tests_on_r6/tests/test_tool.py", line 4721, in test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+    self.assertIsNone(cj_extract.parse_count(value))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 is not None
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.544s
+
+FAILED (failures=36, errors=13)

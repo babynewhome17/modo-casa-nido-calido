@@ -1,0 +1,109 @@
+P-a no bound for integers (10**400 is a quantity)
+   detected: YES  (Ran 272 tests in 19.010s / FAILED (failures=17))
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      FAIL: test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+      FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+      (+1 more)
+P-b integers compared after float() (OverflowError for 10**400)
+   detected: YES  (Ran 272 tests in 18.852s / FAILED (failures=2, errors=8))
+      ERROR: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      ERROR: test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country
+      ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+      ERROR: test_r7_parse_count_only_ever_returns_a_bounded_int_or_none
+      ERROR: test_r7_parse_count_what_was_unreadable_stays_unreadable
+      (+2 more)
+P-c bound raised to 10**500 (400-digit quantities accepted)
+   detected: YES  (Ran 272 tests in 19.372s / FAILED (failures=41))
+      FAIL: test_parse_count_never_turns_unknown_into_zero
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      FAIL: test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+      (+2 more)
+P-d text length not checked before int() (ValueError for 5000 digits)
+   detected: YES  (Ran 272 tests in 19.926s / FAILED (failures=2, errors=8))
+      ERROR: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      ERROR: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+      ERROR: test_r7_parse_count_only_ever_returns_a_bounded_int_or_none
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+P-e text value not compared with the bound (10-digit text above 10**9 accepted)
+   detected: YES  (Ran 272 tests in 18.843s / FAILED (failures=6))
+      FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+      FAIL: test_r7_parse_count_only_ever_returns_a_bounded_int_or_none
+P-f an out-of-range integer becomes 0 instead of unknown
+   detected: YES  (Ran 272 tests in 18.057s / FAILED (failures=21))
+      FAIL: test_parse_count_never_turns_unknown_into_zero
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      FAIL: test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+      (+2 more)
+P-g leading zeros are not removed before measuring the text
+   detected: YES  (Ran 272 tests in 18.304s / FAILED (failures=4))
+      FAIL: test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour
+P-h a real zero text is read as unknown
+   detected: YES  (Ran 272 tests in 18.140s / FAILED (failures=5))
+      FAIL: test_r7_parse_count_valid_values_and_the_limit_keep_their_exact_behaviour
+P-i booleans accepted as counts
+   detected: YES  (Ran 272 tests in 18.938s / FAILED (failures=4))
+      FAIL: test_parse_count_never_turns_unknown_into_zero
+      FAIL: test_r7_parse_count_only_ever_returns_a_bounded_int_or_none
+      FAIL: test_r7_parse_count_what_was_unreadable_stays_unreadable
+P-j float above the bound accepted (float branch bound and final bound removed)
+   detected: YES  (Ran 272 tests in 19.854s / FAILED (failures=28))
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      FAIL: test_r7_an_out_of_range_quantity_in_another_country_does_not_touch_the_configured_country
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+      FAIL: test_r7_parse_count_above_the_bound_is_unknown_and_never_raises
+      (+1 more)
+P-k an unreadable US field no longer makes the variant inventory unreadable (listing)
+   detected: YES  (Ran 272 tests in 18.914s / FAILED (failures=23, errors=1))
+      ERROR: test_r2_h11_python_float_syntax_is_not_read_as_a_count
+      FAIL: test_analyze_inventories_distinguishes_unknown_from_known
+      FAIL: test_dropped_products_csv_lists_every_dropped_product_with_a_separate_reason
+      FAIL: test_r7_a_whole_run_keeps_out_of_range_products_as_unknown_not_as_stock_or_zero
+      FAIL: test_r7_an_out_of_range_listing_quantity_makes_the_variant_inventory_unknown
+      (+2 more)
+P-l an unreadable cjInventoryNum is not counted as unreadable (enrich)
+   detected: YES  (Ran 272 tests in 19.293s / FAILED (failures=2))
+      FAIL: test_r7_enrich_never_reports_an_area_with_an_out_of_range_quantity
+      FAIL: test_us_country_without_warehouse_identifier_is_not_a_confirmed_warehouse
+H8-a math.isfinite() on pointsInfo numbers
+   detected: YES  (Ran 272 tests in 18.668s / FAILED (failures=7, errors=22))
+      ERROR: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+      FAIL: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it
+      FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      (+2 more)
+H9-a math.isfinite() on the freight price
+   detected: YES  (Ran 272 tests in 18.393s / FAILED (failures=44, errors=28))
+      ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      ERROR: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      (+1 more)
+H7-a min_interval: math.isfinite() on any number
+   detected: YES  (Ran 272 tests in 18.681s / FAILED (errors=12))
+      ERROR: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      ERROR: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      ERROR: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H6-b id_problem trims the value again
+   detected: YES  (Ran 272 tests in 11.886s / FAILED (failures=29))
+      FAIL: test_r3_c_identical_repeats_of_a_vid_are_counted_once
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request
+      FAIL: test_r5_h6_catalog_and_enrich_agree_on_every_character
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+      (+2 more)
+R4-1 --max-points can raise the configured budget
+   detected: YES  (Ran 272 tests in 18.163s / FAILED (failures=3))
+      FAIL: test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request
+
+mutations: 17; not detected: 0

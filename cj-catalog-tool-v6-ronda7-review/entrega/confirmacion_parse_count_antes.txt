@@ -1,0 +1,60 @@
+tool_version: v6-paqueteA-ronda6
+
+== parse_count(v)
+10**400                        -> a number of 401 digits  (int)
+-10**400                       -> None (unreadable)
+10**4000                       -> a number of 4001 digits  (int)
+1e308                          -> a number of 309 digits  (int)
+-1e308                         -> None (unreadable)
+nan                            -> None (unreadable)
++inf                           -> None (unreadable)
+-inf                           -> None (unreadable)
+True                           -> None (unreadable)
+False                          -> None (unreadable)
+None                           -> None (unreadable)
+list                           -> None (unreadable)
+object                         -> None (unreadable)
+1.5 (fraction)                 -> None (unreadable)
+-1                             -> None (unreadable)
+-0.0                           -> 0  (int)
+text 400 digits                -> a number of 400 digits  (int)
+text 400 digits '.0'           -> a number of 400 digits  (int)
+text 4300 digits               -> a number of 4300 digits  (int)
+text 4301 digits               -> UNCONTROLLED ValueError: Exceeds the limit (4300 digits) for integer string
+text 5000 digits               -> UNCONTROLLED ValueError: Exceeds the limit (4300 digits) for integer string
+text 5000 digits '.0'          -> UNCONTROLLED ValueError: Exceeds the limit (4300 digits) for integer string
+text 1e3                       -> None (unreadable)
+text '1_0'                     -> None (unreadable)
+text ' 7 '                     -> 7  (int)
+text '007'                     -> 7  (int)
+text '7.00'                    -> 7  (int)
+text '7.5'                     -> None (unreadable)
+text ''                        -> None (unreadable)
+text 'nan'                     -> None (unreadable)
+text '-1'                      -> None (unreadable)
+0                              -> 0  (int)
+0.0                            -> 0  (int)
+text '0'                       -> 0  (int)
+5                              -> 5  (int)
+5.0                            -> 5  (int)
+text '5'                       -> 5  (int)
+999999999                      -> 999999999  (int)
+10**9                          -> 1000000000  (int)
+10**9 + 1                      -> 1000000001  (int)
+1e9                            -> 1000000000  (int)
+1000000001.0                   -> 1000000001  (int)
+text '1000000000'              -> 1000000000  (int)
+text '1000000001'              -> 1000000001  (int)
+text '1000000000.0'            -> 1000000000  (int)
+text '1000000001.0'            -> 1000000001  (int)
+text '0001000000000'           -> 1000000000  (int)
+text '0'*5000+'7'              -> UNCONTROLLED ValueError: Exceeds the limit (4300 digits) for integer string
+
+== analyze_variant_inventories (US row with the stated cjInventory): ok / problem / eligible variant?
+normal 5                       -> ok=True problem='' eligible_variants=['V1']
+10**400                        -> ok=True problem='' eligible_variants=['V1']
+1e308                          -> ok=True problem='' eligible_variants=['V1']
+text 400 digits                -> ok=True problem='' eligible_variants=['V1']
+text 5000 digits               -> UNCONTROLLED ValueError: Exceeds the limit (4300 digits) for integer string
+10**9 + 1                      -> ok=True problem='' eligible_variants=['V1']
+10**9                          -> ok=True problem='' eligible_variants=['V1']

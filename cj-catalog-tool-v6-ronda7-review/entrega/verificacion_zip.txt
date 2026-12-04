@@ -1,0 +1,81 @@
+== Archivos del ZIP
+cj-catalog-tool-v6-ronda7/.gitignore
+cj-catalog-tool-v6-ronda7/CHANGES_v5_fase1_2.md
+cj-catalog-tool-v6-ronda7/CHANGES_v5_fase3.md
+cj-catalog-tool-v6-ronda7/CHANGES_v5_fase3b.md
+cj-catalog-tool-v6-ronda7/CHANGES_v5_fase3c.md
+cj-catalog-tool-v6-ronda7/CHANGES_v6_paqueteA.md
+cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda2.md
+cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda3.md
+cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda4.md
+cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda5.md
+cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda6.md
+cj-catalog-tool-v6-ronda7/CHANGES_v6_ronda7.md
+cj-catalog-tool-v6-ronda7/INFORME_RONDA3.md
+cj-catalog-tool-v6-ronda7/INFORME_RONDA4.md
+cj-catalog-tool-v6-ronda7/INFORME_RONDA5.md
+cj-catalog-tool-v6-ronda7/INFORME_RONDA6.md
+cj-catalog-tool-v6-ronda7/INFORME_RONDA7.md
+cj-catalog-tool-v6-ronda7/README.md
+cj-catalog-tool-v6-ronda7/SHA256_entrega.txt
+cj-catalog-tool-v6-ronda7/cj_client.py
+cj-catalog-tool-v6-ronda7/cj_extract.py
+cj-catalog-tool-v6-ronda7/cj_xlsx.py
+cj-catalog-tool-v6-ronda7/config.example.json
+cj-catalog-tool-v6-ronda7/config.json
+cj-catalog-tool-v6-ronda7/tests/test_tool.py
+
+== Carpetas output/ o __pycache__ o .pyc o temporales en el ZIP: 0
+
+== Archivos necesarios presentes:
+  OK  cj_client.py
+  OK  cj_extract.py
+  OK  cj_xlsx.py
+  OK  tests/test_tool.py
+  OK  config.example.json
+  OK  config.json
+  OK  .gitignore
+  OK  README.md
+  OK  SHA256_entrega.txt
+  OK  CHANGES_v6_ronda7.md
+  OK  INFORME_RONDA7.md
+
+== Claves/tokens: valores de apiKey/password/token en JSON del ZIP (excluyendo pruebas): 0; config.json / config.example.json con apiKey o password con valor: 0
+  Cadenas largas (>=40 alfanumericas) que no son hashes, nombres de pruebas, filas de '=' o '-': 1  ->  us_inventory_status=unknown_not_interpretable 
+
+== Hashes del manifiesto contra los archivos extraidos del ZIP
+  .gitignore: OK
+  CHANGES_v5_fase1_2.md: OK
+  CHANGES_v5_fase3.md: OK
+  CHANGES_v5_fase3b.md: OK
+  CHANGES_v5_fase3c.md: OK
+  CHANGES_v6_paqueteA.md: OK
+  CHANGES_v6_ronda2.md: OK
+  CHANGES_v6_ronda3.md: OK
+  CHANGES_v6_ronda4.md: OK
+  CHANGES_v6_ronda5.md: OK
+  CHANGES_v6_ronda6.md: OK
+  CHANGES_v6_ronda7.md: OK
+  INFORME_RONDA3.md: OK
+  INFORME_RONDA4.md: OK
+  INFORME_RONDA5.md: OK
+  INFORME_RONDA6.md: OK
+  INFORME_RONDA7.md: OK
+  README.md: OK
+  cj_client.py: OK
+  cj_extract.py: OK
+  cj_xlsx.py: OK
+  config.example.json: OK
+  config.json: OK
+  tests/test_tool.py: OK
+  fallos: 0
+  archivos en el ZIP sin hash en el manifiesto: 0
+
+== Suite ejecutada DESDE el ZIP extraido (python -W error -m unittest discover -s tests)
+----------------------------------------------------------------------
+Ran 272 tests in 17.021s
+
+OK
+
+== Referencias del README: config.example.json: 2; .gitignore: 2
+== Carpetas output/ o __pycache__ creadas por la suite dentro del ZIP extraido: 0
