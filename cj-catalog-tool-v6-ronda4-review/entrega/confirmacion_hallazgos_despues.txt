@@ -1,0 +1,46 @@
+tool_version: v6-paqueteA-ronda4
+
+== H-1: config max_points=100
+  --max-points    50: ACCEPTED (reached the client) 
+  --max-points   100: ACCEPTED (reached the client) 
+  --max-points   101: rejected rc=1   - 'max_points' (--max-points) = 101 supera el 'max_points' de la configuracion (100, origen: config_file) (origen: cli). --max-points solo puede RED
+  --max-points  3500: rejected rc=1   - 'max_points' (--max-points) = 3500 supera el 'max_points' de la configuracion (100, origen: config_file) (origen: cli). --max-points solo puede RE
+
+== H-2: min_interval in the client (production mode)
+       nan: raises ValueError: min_interval must be a finite number >= 0 (seconds); got nan
+       inf: raises ValueError: min_interval must be a finite number >= 0 (seconds); got inf
+      -inf: raises ValueError: min_interval must be a finite number >= 0 (seconds); got -inf
+      True: raises ValueError: min_interval must be a finite number >= 0 (seconds); got True (bool)
+       '2': raises ValueError: min_interval must be a finite number >= 0 (seconds); got '2' (str)
+      None: raises ValueError: min_interval must be a finite number >= 0 (seconds); got None (NoneTyp
+       [1]: raises ValueError: min_interval must be a finite number >= 0 (seconds); got [1] (list)
+  {'a': 1}: raises ValueError: min_interval must be a finite number >= 0 (seconds); got {'a': 1} (dic
+         0: accepted; effective min_interval=1.1; throttle waited=yes
+       1.1: accepted; effective min_interval=1.1; throttle waited=yes
+         3: accepted; effective min_interval=3; throttle waited=yes
+
+== H-3: types in config (validate_config)
+  require_verified_variant='false': rejected
+  keep_unparsed_inventory='false': rejected
+  verified_warehouse='1': rejected
+  verified_warehouse=True: rejected
+  start_warehouse_inventory=-3: rejected
+  start_warehouse_inventory='x': rejected
+  max_categories='60': rejected
+  max_categories=True: rejected
+  max_categories=0: rejected
+  min_interval_seconds=nan: rejected
+  min_interval_seconds='fast': rejected
+  category_rules='kitchen': rejected
+  category_rules=[{'label': 'A'}]: rejected
+  category_rules=[{'label': 'A', 'patterns': ['(']}]: rejected
+  match_levels=['fourth']: rejected
+  match_levels='third': rejected
+
+== H-4: pid length
+  --ids pid of 40 chars: ACCEPTED; usable_product_id -> kept
+  --ids pid of 41 chars: rejected; usable_product_id -> None
+  --ids pid of 100 chars: rejected; usable_product_id -> None
+  --ids pid of 200 chars: rejected; usable_product_id -> None
+  --ids pid of 201 chars: rejected; usable_product_id -> None
+  usable_product_id('A B') -> None ; with zero-width -> None

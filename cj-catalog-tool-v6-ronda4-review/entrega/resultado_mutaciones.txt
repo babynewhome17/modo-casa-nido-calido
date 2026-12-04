@@ -1,0 +1,66 @@
+M1 --max-points can raise the configured budget
+   detected: YES  (Ran 239 tests in 10.462s / FAILED (failures=3))
+      FAIL: test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request
+M2 NaN/inf accepted as pacing interval (client)
+   detected: YES  (Ran 239 tests in 10.741s / FAILED (failures=6))
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+M3 invalid boolean type accepted in config ("false" etc.)
+   detected: YES  (Ran 239 tests in 10.894s / FAILED (failures=13))
+      FAIL: test_r4_h3_a_rejected_option_stops_before_any_request_and_nothing_is_coerced
+      FAIL: test_r4_h3_a_rejected_option_stops_before_any_request_and_nothing_is_coerced
+      FAIL: test_r4_h3_several_problems_are_reported_together
+      FAIL: test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option
+      FAIL: test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option
+      FAIL: test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option
+      (+7 more)
+M4 pid limit back to 200 characters
+   detected: YES  (Ran 239 tests in 10.918s / FAILED (failures=8))
+      FAIL: test_r4_h4_a_listing_product_with_an_unusable_id_is_kept_flagged_and_explained
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      (+2 more)
+M5 listing ids are not checked any more (usable_product_id)
+   detected: YES  (Ran 239 tests in 10.365s / FAILED (failures=8))
+      FAIL: test_r4_h4_a_listing_product_with_an_unusable_id_is_kept_flagged_and_explained
+      FAIL: test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers
+      FAIL: test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers
+      FAIL: test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers
+      FAIL: test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers
+      FAIL: test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers
+      (+2 more)
+M6 min_interval_seconds not validated in the config
+   detected: YES  (Ran 239 tests in 10.112s / FAILED (failures=17))
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      (+11 more)
+M7 category_rules regex errors not detected
+   detected: YES  (Ran 239 tests in 10.874s / FAILED (errors=2))
+      ERROR: test_r4_h3_a_rejected_option_stops_before_any_request_and_nothing_is_coerced
+      ERROR: test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option
+M8 vid limit lowered to 40
+   detected: YES  (Ran 239 tests in 10.488s / FAILED (failures=6))
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+M9 CLI check ignores the configured budget (only the absolute ceiling applies)
+   detected: YES  (Ran 239 tests in 11.376s / FAILED (failures=3))
+      FAIL: test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request

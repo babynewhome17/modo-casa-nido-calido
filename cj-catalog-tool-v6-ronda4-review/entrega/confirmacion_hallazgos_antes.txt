@@ -1,0 +1,46 @@
+tool_version: v6-paqueteA-ronda3
+
+== H-1: config max_points=100
+  --max-points    50: ACCEPTED (reached the client) 
+  --max-points   100: ACCEPTED (reached the client) 
+  --max-points   101: ACCEPTED (reached the client) 
+  --max-points  3500: ACCEPTED (reached the client) 
+
+== H-2: min_interval in the client (production mode)
+       nan: accepted; effective min_interval=nan; throttle waited=NO
+       inf: accepted; effective min_interval=inf; throttle waited=yes
+      -inf: accepted; effective min_interval=1.1; throttle waited=yes
+      True: accepted; effective min_interval=1.1; throttle waited=yes
+       '2': raises TypeError: '>' not supported between instances of 'float' and 'str'
+      None: raises TypeError: '>' not supported between instances of 'float' and 'NoneType'
+       [1]: raises TypeError: '>' not supported between instances of 'float' and 'list'
+  {'a': 1}: raises TypeError: '>' not supported between instances of 'float' and 'dict'
+         0: accepted; effective min_interval=1.1; throttle waited=yes
+       1.1: accepted; effective min_interval=1.1; throttle waited=yes
+         3: accepted; effective min_interval=3; throttle waited=yes
+
+== H-3: types in config (validate_config)
+  require_verified_variant='false': ACCEPTED
+  keep_unparsed_inventory='false': ACCEPTED
+  verified_warehouse='1': ACCEPTED
+  verified_warehouse=True: ACCEPTED
+  start_warehouse_inventory=-3: ACCEPTED
+  start_warehouse_inventory='x': ACCEPTED
+  max_categories='60': ACCEPTED
+  max_categories=True: ACCEPTED
+  max_categories=0: ACCEPTED
+  min_interval_seconds=nan: ACCEPTED
+  min_interval_seconds='fast': ACCEPTED
+  category_rules='kitchen': ACCEPTED
+  category_rules=[{'label': 'A'}]: ACCEPTED
+  category_rules=[{'label': 'A', 'patterns': ['(']}]: ACCEPTED
+  match_levels=['fourth']: ACCEPTED
+  match_levels='third': ACCEPTED
+
+== H-4: pid length
+  --ids pid of 40 chars: ACCEPTED; usable_product_id -> kept
+  --ids pid of 41 chars: ACCEPTED; usable_product_id -> kept
+  --ids pid of 100 chars: ACCEPTED; usable_product_id -> kept
+  --ids pid of 200 chars: ACCEPTED; usable_product_id -> kept
+  --ids pid of 201 chars: rejected; usable_product_id -> kept
+  usable_product_id('A B') -> 'A B' ; with zero-width -> 'A\u200bB'

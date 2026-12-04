@@ -1,0 +1,886 @@
+diff -ruN -x __pycache__ a/CHANGES_v6_ronda3.md b/CHANGES_v6_ronda3.md
+--- a/CHANGES_v6_ronda3.md	2026-12-04 12:14:56.454905207 -0600
++++ b/CHANGES_v6_ronda3.md	2026-12-04 12:23:34.604491846 -0600
+@@ -1,5 +1,7 @@
+ # v6 — tercera ronda (`TOOL_VERSION = "v6-paqueteA-ronda3"`)
+ 
++> **Estado posterior a este documento (se conserva el texto original de la ronda 3 más abajo).** Después de esta ronda hubo correcciones **solo de pruebas** (compatibilidad con Windows: guarda de `AF_UNIX`, limpieza de `expect_blocked()` y de `tearDownModule()`, simulación sin `AF_UNIX`; y un rastreador de `HTTPError` sin cerrar) y **una de producción** (`cj_client.py`: cada `HTTPError` se cierra explícitamente tras leer su cuerpo). Validación en **Windows / Python 3.15.2, ejecutada por el propietario**: 221 pruebas, `OK (skipped=1)`, sin `ResourceWarning`, sin traceback, sin fallos; la omitida es la lectura opcional con openpyxl (no instalado). Lo que dice más abajo sobre 207/208 pruebas y sobre "no se ejecutó en Windows" describe el estado en el momento de la ronda 3. La ronda 4 (`v6-paqueteA-ronda4`, 239 pruebas) está en `CHANGES_v6_ronda4.md` y todavía no se ha ejecutado en Windows. Nada de esto valida la herramienta contra la API real de CJ.
++
+ Ronda corta pedida tras la revisión independiente de la ronda 2. Solo se modificó v6; v4, su respaldo y v5 no se tocaron (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. Pruebas en Linux (Python 3.13); **no se ejecutaron en Windows ni con Python 3.15.2**. La herramienta **no está validada contra CJ** y **esta ronda no autoriza un piloto**.
+ 
+ No cambió: los seis endpoints permitidos, el máximo de tres errores aislados, la estrategia de selección de productos y variantes, `config.json` / `config.example.json` (2 páginas, 3500 puntos) ni los CSV (salvo lo que B y C cambian en su contenido).
+diff -ruN -x __pycache__ a/CHANGES_v6_ronda4.md b/CHANGES_v6_ronda4.md
+--- a/CHANGES_v6_ronda4.md	1969-12-31 18:00:00.000000000 -0600
++++ b/CHANGES_v6_ronda4.md	2026-12-04 12:24:10.548058359 -0600
+@@ -0,0 +1,36 @@
++# v6 — cuarta ronda (`TOOL_VERSION = "v6-paqueteA-ronda4"`)
++
++Ronda de correcciones pedida tras una revisión independiente del código publicado (H-1 a H-5). Se trabajó en una **copia nueva** (`cj-catalog-tool-v6-ronda4`); no se modificaron v4, su respaldo, v5 ni las copias anteriores de v6 (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. No se tocó Shopify. Esta ronda **no declara la herramienta lista para un piloto ni recomienda llamadas reales a CJ**.
++
++No cambió: los seis endpoints permitidos, el máximo de tres errores aislados, los techos absolutos (2 páginas por categoría, 3500 puntos), la selección de productos y variantes, el protector de red de las pruebas ni `config.example.json`.
++
++Antes de cambiar código se reprodujeron los cuatro hallazgos de código contra la versión anterior (`confirmacion_hallazgos_antes.txt`): **ninguno estaba corregido**.
++
++| ID | Qué cambió | Dónde | Pruebas |
++|---|---|---|---|
++| H-1 | `--max-points` solo puede **reducir** el presupuesto de la configuración: con `max_points = 100` se aceptan 50 y 100; 101 y 3500 se rechazan **antes** de cualquier solicitud, de crear carpetas o de pedir la clave. Un `max_points` inválido o sobre el techo en el archivo sigue rechazándose aunque el CLI sea válido. `config_effective.effective_limits` y la primera línea de `run.log` muestran el límite real, su origen, el valor del archivo y el techo | `validate_config(..., cli_max_points)`, `effective_limits`, `main` | `test_r4_h1_*` (5) y `test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise` (ajustada) |
++| H-2 | `min_interval` debe ser un número finito y no negativo; `NaN`, `±inf`, booleanos, texto, `null`, listas, objetos y negativos se rechazan **en el cliente** (`ValueError`) y **en la configuración** (`ConfigError`). Mínimo de producción 1.1 s intacto; se aceptan 0, 1.1, 3. Antes, `NaN` pasaba y la espera desaparecía | `cj_client.validate_min_interval`, `CJClient.__init__`, `_check_selection_fields` | `test_r4_h2_*` (3) |
++| H-3 | Validación estricta de tipos/estructura de `require_verified_variant`, `keep_unparsed_inventory`, `verified_warehouse`, `start_warehouse_inventory`, `max_categories`, `min_interval_seconds`, `order_by`, `product_url_template`, `match_levels` y `category_rules` (incluida la compilación de cada expresión regular). Sin coerciones: `"false"` ya no es `false` | `_check_selection_fields` | `test_r4_h3_*` (4) |
++| H-4 | Largos documentados por tipo de ID: **pid 40** (`enrich --ids/--ids-file` y `id` de la lista), **vid 200**. Se mantienen vacío, espacios internos, control/invisibles. Sin conversión numérica; ceros iniciales intactos. Un `id` de lista inválido **no se descarta**: queda como "sin id utilizable" con el motivo en `needs_review` y en el contador `products_with_unusable_id`; un `vid` inválido deja el inventario **desconocido** con el motivo | `MAX_PID_LENGTH`, `MAX_VID_LENGTH`, `id_problem`, `usable_product_id`, `_valid_vid`, `_check_token` | `test_r4_h4_*` (6) |
++| H-5 | README, `CHANGES_v6_ronda3.md` e `INFORME_RONDA3.md` actualizados (con el estado real de validación); `SHA256_entrega.txt` regenerado desde los archivos que contiene el ZIP; ZIP sin `output/` | documentación | `verificacion_zip.txt` |
++
++## Cambios de comportamiento a tener en cuenta (todos intencionales)
++- `enrich --ids` / `--ids-file`: un ID de más de **40** caracteres ya no se acepta (antes, hasta 200).
++- Un `id` de producto de la lista que antes se aceptaba (más de 40 caracteres, espacios o caracteres invisibles dentro) ahora se trata como "sin id utilizable" (se conserva y se marca; no se mezcla con otros).
++- Un `vid` con espacios dentro, caracteres de control/invisibles o más de 200 caracteres en una fila del país configurado hace que ese producto quede con inventario desconocido (`inventory_fields_invalid`). Los espacios en los extremos se siguen tolerando, como antes.
++- Configuraciones que antes pasaban sin ser válidas (`"false"` como texto, `category_rules` con una expresión regular inválida, `match_levels` con un nivel inexistente, `max_categories` 0…) ahora se detienen con un `ConfigError` antes de cualquier llamada. `config.json` y `config.example.json` siguen siendo válidos (hay una prueba).
++- Un `min_interval` inválido pasado a `CJClient` ahora levanta `ValueError` (antes, `TypeError` o, con `NaN`, se aceptaba).
++
++## Cambios en pruebas
++- `test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise` fijaba que con `max_points = 100` el CLI podía subir a 3500 (justo lo que H-1 corrige): ahora exige rechazarlo y que 50 funcione.
++- Las cadenas de versión de las pruebas pasan a `v6-paqueteA-ronda4`.
++- 18 pruebas nuevas (221 → 239). El resto no se tocó. El protector de red, `expect_blocked()`, el rastreador de `HTTPError` y `tearDownModule()` no cambian.
++
++## Ambigüedades que NO se resolvieron (no se inventaron reglas de negocio)
++- Valores admitidos por CJ para el parámetro **de petición** `verifiedWarehouse`: se aceptan 1 y 2 porque son los valores que el código ya reconoce en la respuesta; la documentación disponible no los define para la petición.
++- Máximo de `startWarehouseInventory` y valores admitidos de `orderBy`: solo se exige un entero ≥ 0 y un texto no vacío, respectivamente.
++- Formato real de `pid`/`vid`: solo se aplican los **largos** documentados (40 y 200); no se impone formato alfanumérico.
++- `category_rules` y `match_levels`: se exige lista no vacía (una lista vacía hace que la ejecución falle siempre más adelante con "No categories matched"); si prefieres permitirlas, es un cambio de una línea.
++
++## Qué sigue dependiendo de CJ / de otros entornos
++Formato real de `pid`/`vid`; significado real de `areaId`/`areaEn`; formas reales de las respuestas; si el sobre real cumple la regla estricta; origen del flete; cómo muestra Microsoft Excel los `.xlsx` (solo se leyeron con openpyxl y LibreOffice); ejecución de **esta** versión en Windows (la versión anterior de 221 pruebas pasó en Windows / Python 3.15.2: `OK (skipped=1)`). Revisión independiente pendiente.
+diff -ruN -x __pycache__ a/INFORME_RONDA3.md b/INFORME_RONDA3.md
+--- a/INFORME_RONDA3.md	2026-12-04 12:14:56.455022656 -0600
++++ b/INFORME_RONDA3.md	2026-12-04 12:23:34.604721470 -0600
+@@ -1,5 +1,7 @@
+ # Informe de la ronda 3 — v6 (`v6-paqueteA-ronda3`)
+ 
++> **Actualización posterior (el texto original sigue abajo):** tras esta ronda se corrigió el límite de magnitud de los decimales en el XLSX, la compatibilidad de la suite con Windows, el cierre de `HTTPError` y la limpieza de `tearDownModule()`. La versión de 221 pruebas se ejecutó en **Windows / Python 3.15.2 (por el propietario)**: `OK (skipped=1)`, sin `ResourceWarning`, sin traceback, sin fallos; la prueba omitida es la lectura opcional con openpyxl. Las cifras de abajo (207 pruebas; "no se ejecutaron en Windows") describen el momento de la ronda 3. La ronda 4 está en `INFORME_RONDA4.md`. La herramienta sigue **sin estar validada contra la API real de CJ**.
++
+ Solo v6. v4, su respaldo y v5: hashes idénticos antes y después. Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas en **Linux, Python 3.13.18**; **no se ejecutaron en Windows ni con Python 3.15.2**. La herramienta **no está validada contra CJ**. No se ejecutó ningún piloto.
+ 
+ ## Hallazgos
+diff -ruN -x __pycache__ a/INFORME_RONDA4.md b/INFORME_RONDA4.md
+--- a/INFORME_RONDA4.md	1969-12-31 18:00:00.000000000 -0600
++++ b/INFORME_RONDA4.md	2026-12-04 12:24:10.549226692 -0600
+@@ -0,0 +1,23 @@
++# Informe de la ronda 4 — v6 (`v6-paqueteA-ronda4`)
++
++Copia nueva `cj-catalog-tool-v6-ronda4`. v4, su respaldo, v5 y las copias anteriores de v6: sin cambios. Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas ejecutadas por mí en **Linux, Python 3.13.18**. La versión anterior (221 pruebas) fue ejecutada por el propietario en **Windows, Python 3.15.2**: `OK (skipped=1)`; **esta versión no se ha ejecutado en Windows**. La herramienta **no está validada contra la API real de CJ** y esta ronda **no la declara lista para un piloto**.
++
++## Estado por hallazgo
++| ID | Estado | Justificación | Pruebas | Mutación (revertir el arreglo → las pruebas deben fallar) |
++|---|---|---|---|---|
++| H-1 | **Corregido** | Confirmado antes del cambio: con `max_points = 100`, `--max-points 3500` se aceptaba. Ahora 50 y 100 sí; 101 y 3500 no; validado antes de cualquier solicitud; el límite efectivo y su origen quedan registrados | `test_r4_h1_*` (5), `test_r3_f_*` ajustada | M1 y M9: detectadas |
++| H-2 | **Corregido** | Confirmado: `NaN` entraba a `max(...)` y `_throttle()` no esperaba; `+inf` también se aceptaba. Ahora el cliente y la configuración rechazan los valores no finitos, los booleanos, el texto, `null`, listas, objetos y negativos | `test_r4_h2_*` (3) | M2 y M6: detectadas |
++| H-3 | **Corregido** (con ambigüedades señaladas) | Confirmado: ninguno de esos campos se validaba (`"false"` pasaba). Reglas solo donde el código las justifica; ver ambigüedades en `CHANGES_v6_ronda4.md` | `test_r4_h3_*` (4) | M3 y M7: detectadas |
++| H-4 | **Corregido** | Confirmado: un pid de 200 caracteres se aceptaba. pid 40 / vid 200; sin formato inventado; sin conversión; los registros inválidos se conservan y se explican | `test_r4_h4_*` (6) | M4, M5 y M8: detectadas |
++| H-5 | **Corregido** | README, CHANGES_v6_ronda3 e INFORME_RONDA3 con el estado real; `SHA256_entrega.txt` regenerado; ZIP verificado | `verificacion_zip.txt` | no aplica |
++
++## Hallazgo adicional sobre la entrega (H-5)
++Los ZIP `winfix` a `winfix5` publicados en la rama de revisión incluían una carpeta `output/` (15 archivos: `run.log` y CSV de categorías de ejecuciones locales anteriores a esta ronda) y no estaban pensados para ello. No contienen claves ni tokens (se comprobó), pero **no deben formar parte de la entrega**; el ZIP de esta ronda no la incluye (`verificacion_zip.txt`). Los ZIP antiguos siguen en la rama de revisión: retirarlos es una decisión del propietario.
++
++## Qué se comprobó y qué no
++- Suite completa: 239 pruebas, OK con `-W error`, 0 `ResourceWarning`. Escáner de `HTTPError`: 0 respuestas abiertas. Protección de red: las pruebas de `NetworkGuardTests` pasan y `strace` solo muestra conexiones a `127.0.0.1` (`evidencia_red.txt`).
++- Mutaciones: `resultado_mutaciones.txt`.
++- **No** se abrió ningún `.xlsx` en Microsoft Excel. **No** se ejecutó esta versión en Windows. Nada se probó contra la API real de CJ.
++
++## Pendiente (depende de CJ / otros entornos)
++Formato real de `pid`/`vid`; significado de `areaId`/`areaEn`; formas reales de las respuestas; sobre real; origen del flete; Excel real; Windows para esta versión; revisión independiente de esta ronda.
+diff -ruN -x __pycache__ a/README.md b/README.md
+--- a/README.md	2026-12-04 12:14:56.455005996 -0600
++++ b/README.md	2026-12-04 12:23:34.604196288 -0600
+@@ -19,7 +19,7 @@
+ ## Seguridad de la clave y del token
+ 
+ - **Las credenciales solo pueden ir al servidor oficial de CJ** (`https://developers.cjdropshipping.com/api2.0/v1`). No hay opción de línea de comandos ni de configuración para cambiar el servidor, y las **redirecciones HTTP están bloqueadas** (antes, una redirección habría reenviado el token a otro destino: se comprobó y se corrigió). Solo las pruebas automáticas, desde código Python, pueden usar un servidor simulado local (127.0.0.1) por HTTP.
+-- **Ritmo mínimo de 1.1 s entre llamadas, no configurable**: si `min_interval_seconds` en el config es menor, el código usa 1.1.
++- **Ritmo mínimo de 1.1 s entre llamadas, no configurable**: si `min_interval_seconds` en el config es menor, el código usa 1.1; un valor mayor se respeta. `min_interval_seconds` debe ser un número **finito y no negativo**: `NaN`, `+inf`, `-inf`, booleanos, texto, listas, objetos y `null` se rechazan (en la configuración **y** en el cliente) en lugar de dejar que la espera desaparezca.
+ - La clave se lee de la variable de entorno `CJ_API_KEY` **o, si no existe, se pide con entrada oculta** al ejecutar. **Recomendado: deja que la herramienta te la pida.** Así no queda en el historial de PowerShell.
+ - El token de acceso solo vive en memoria. No se guarda en disco, ni en el CSV/JSON, ni en el log. Todo texto que se registra, y **todo archivo que se escribe (CSV y JSON, incluidas las respuestas originales de CJ)**, pasa por un filtro que oculta la clave y el token (hay pruebas que buscan la clave dentro de todos los archivos de salida).
+ - No pegues tu clave en ningún chat ni la incluyas en un config. `config.json`, `output/` y `*.log` están en `.gitignore` por si algún día esta carpeta se sube a git.
+@@ -97,9 +97,9 @@
+ | `cj_product_id` (el campo `id` del producto en CJ; el parámetro `pid` del inventario por producto) | columna `cj_product_id` de `products.csv`, `dropped_products.csv` y `enrich_*.csv` | es lo que va en `enrich --ids` y `--ids-file`: **un ID de producto por entrada** |
+ | `vid` (variante) | `variants_us.csv`, `enrich_variant_checks.csv`, `enrich_variant_warehouses.csv`, `enrich_freight.csv` | identifica una **variante**; la herramienta lo usa por dentro (`queryByVid`, flete). **`enrich --ids` NO lo acepta.** |
+ 
+-Lo que sé y lo que no: de los **IDs de categoría** he visto datos reales (en tu `categories_all.csv`: unos tienen formato GUID de 36 caracteres y otros son números de 19 dígitos). **No he visto ningún ID de producto ni de variante real** (ninguna ejecución real ha llegado a Product List V2), y la documentación de CJ solo dice que `pid` es texto de hasta 40 caracteres y que `vid` es `bigint` en una de sus tablas. Por eso la herramienta **no valida el formato** de los IDs de producto; solo rechaza lo que no puede ser un identificador (ver más abajo).
++Lo que sé y lo que no: de los **IDs de categoría** he visto datos reales (en tu `categories_all.csv`: unos tienen formato GUID de 36 caracteres y otros son números de 19 dígitos). **No he visto ningún ID de producto ni de variante real** (ninguna ejecución real ha llegado a Product List V2), y la documentación de CJ solo dice que `pid` es texto de hasta 40 caracteres y que `vid` es `bigint` en una de sus tablas. Por eso la herramienta **no valida el formato** de los IDs de producto; solo rechaza lo que no puede ser un identificador y aplica los **largos documentados** (pid: 40, vid: 200; ver más abajo). Un `id` de la lista de CJ que no cumple (más de 40 caracteres, espacios dentro, caracteres de control o invisibles, vacío, booleano…) **no se descarta**: el producto se conserva como "sin id utilizable", sin mezclarlo con otros, con `needs_review` que dice el motivo y contado en `products_with_unusable_id` del `run_meta.json`. Un `vid` inválido en una fila del país configurado deja ese inventario como **desconocido** (`inventory_fields_invalid`, con el motivo), nunca como "sin stock". Los IDs no se convierten a números y los ceros iniciales se conservan.
+ 
+-**Archivo de IDs (`--ids-file`):** texto UTF-8 (el Bloc de notas puede añadir un BOM: se acepta), un ID por línea; las líneas en blanco y las que empiezan con `#` se ignoran. Cada ID se recorta de espacios y se valida **antes de contactar a CJ** (antes incluso de pedir la clave): no puede estar vacío, ni tener caracteres de control o invisibles, ni espacios dentro, ni pasar de 200 caracteres, ni contener delimitadores o símbolos de URL/consulta (`, ; " ' \` / \ & ? # = % < > { } [ ] ( ) | * : @ ! ^ ~ $ +`), ni caracteres no ASCII (esto evita pegar una URL, una fila de CSV o un número con dígitos de otro alfabeto). **Esto es una lista de lo que no puede ser un identificador, no un formato:** la forma de cada ID aceptado se anota en `enrich_meta.json` (`id_shapes`: `guid36`, `digits` u `other`, solo informativo) y la nota `id_format_note` dice qué hay de evidencia (solo `category_id`) y qué es desconocido (no se ha visto ningún `pid`/`vid` real; no se valida ningún formato). Con `--ids a,b,c` una coma de más (`a,,b`, `a,b,`) también es un error, no se ignora. Un archivo guardado en UTF-16 (PowerShell 5 con `>`) se rechaza con un mensaje claro.
++**Archivo de IDs (`--ids-file`):** texto UTF-8 (el Bloc de notas puede añadir un BOM: se acepta), un ID por línea; las líneas en blanco y las que empiezan con `#` se ignoran. Cada ID se recorta de espacios y se valida **antes de contactar a CJ** (antes incluso de pedir la clave): no puede estar vacío, ni tener caracteres de control o invisibles, ni espacios dentro, ni pasar de **40 caracteres** (el largo máximo que CJ documenta para un `pid`; el de un `vid` es 200 y se aplica a los `vid`), ni contener delimitadores o símbolos de URL/consulta (`, ; " ' \` / \ & ? # = % < > { } [ ] ( ) | * : @ ! ^ ~ $ +`), ni caracteres no ASCII (esto evita pegar una URL, una fila de CSV o un número con dígitos de otro alfabeto). **Esto es una lista de lo que no puede ser un identificador, no un formato:** la forma de cada ID aceptado se anota en `enrich_meta.json` (`id_shapes`: `guid36`, `digits` u `other`, solo informativo) y la nota `id_format_note` dice qué hay de evidencia (solo `category_id`) y qué es desconocido (no se ha visto ningún `pid`/`vid` real; no se valida ningún formato). Con `--ids a,b,c` una coma de más (`a,,b`, `a,b,`) también es un error, no se ignora. Un archivo guardado en UTF-16 (PowerShell 5 con `>`) se rechaza con un mensaje claro.
+ 
+ ### Riesgo de Excel con identificadores de más de 15 dígitos
+ 
+@@ -164,9 +164,17 @@
+ 
+ - **Máximos absolutos del código (no son valores por defecto):** **2 páginas por categoría** (`ABSOLUTE_MAX_PAGES_PER_CATEGORY`) y **3,500 puntos** (`ABSOLUTE_MAX_POINTS`, en `cj_client.py`). El archivo de configuración y `--max-points` solo pueden fijar valores **iguales o inferiores**; un valor mayor se rechaza con un mensaje que lo dice ("supera el MAXIMO ABSOLUTO") antes de crear carpetas o contactar a CJ. El propio cliente rechaza un presupuesto local mayor. Subir el tope exige editar el código y revisarlo; no hay opción de línea de comandos, de configuración ni variable de entorno para hacerlo (solo las pruebas automáticas elevan esas dos constantes dentro de su propio proceso para ejercitar paginación con más páginas).
+ - `max_pages_per_category`: entero de 1 a 2 (y nunca más de ⌈6000 / `page_size`⌉).
+-- `max_points`: entero de 10 a 3,500. `--max-points N` puede **bajarlo** por línea de comandos (se valida igual y queda registrado como `cli`), nunca subirlo.
++- `max_points`: entero de 10 a 3,500. `--max-points N` solo puede **bajarlo**: debe ser ≤ al `max_points` del archivo de configuración (si lo hay) y ≤ 3,500; con `max_points = 100` se aceptan 50 y 100, y se rechazan 101 y 3500. Se valida **antes de cualquier solicitud** (y antes de crear carpetas o pedir la clave); un `max_points` inválido o mayor que el techo en el archivo se rechaza aunque se pase un `--max-points` válido. El límite realmente usado y su origen quedan en `config_effective.effective_limits` (valor, origen `config_file` o `cli`, valor del archivo y techo absoluto) y en la primera línea de `run.log`.
+ - `page_size`: entero de 1 a 100.
+ - Una clave desconocida en el config (por ejemplo, un error de ortografía como `max_page_per_category`) también detiene el programa.
++- **Tipos y valores estrictos de las opciones de selección** (`ConfigError` claro antes de cualquier llamada a CJ; nada se convierte en silencio: el texto `"false"` **no** es el booleano `false`):
++  - `require_verified_variant`, `keep_unparsed_inventory`: booleanos JSON (`true` / `false`).
++  - `verified_warehouse`: el entero 1 o 2 (los únicos valores del indicador `verifiedWarehouse` que la herramienta reconoce en las respuestas). `start_warehouse_inventory`: entero ≥ 0. `max_categories`: entero ≥ 1. Los booleanos no valen como enteros.
++  - `min_interval_seconds`: número finito ≥ 0 (ver arriba).
++  - `order_by`: `null` o texto no vacío. `product_url_template`: texto (puede ser vacío).
++  - `match_levels`: lista no vacía con valores de `first`, `second`, `third`.
++  - `category_rules`: lista no vacía de objetos con **solo** `label` (texto no vacío) y `patterns` (lista no vacía de expresiones regulares; cada una se compila al validar, así que una expresión inválida se detecta antes de gastar nada).
++  - **Semántica ambigua, no resuelta por esta ronda:** la documentación que tengo no define el rango del parámetro de petición `verifiedWarehouse` (por eso se aceptan 1 y 2, los valores que el código ya reconoce en la respuesta), ni un máximo para `startWarehouseInventory`, ni los valores admitidos de `orderBy` (solo se exige texto no vacío); no impuse restricciones de negocio sobre ellos.
+ - `categories` no gasta puntos, por eso no exige estos límites; si están presentes, se validan.
+ 
+ Primera configuración de CASA NOVA: `"max_pages_per_category": 2` y `"max_points": 3500` (33 categorías × 2 páginas × 50 = 3,300 puntos en el peor caso; 200 de margen, es decir, 4 intentos extra).
+@@ -268,7 +276,7 @@
+ 
+ ## Qué NO está verificado (léelo antes de fiarte de los datos)
+ 
+-- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (208, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
++- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (239 en esta versión; todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Estado de ejecución: Linux / Python 3.13.18 (ejecutado por mí): **239 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 4, 239 pruebas) todavía no se ha ejecutado en Windows.** Nada de esto valida la herramienta contra la API real de CJ.
+ - **El sobre de las respuestas se exige estricto y no se ha visto uno real:** una respuesta HTTP 2xx solo se acepta si `code` es el **entero** 200 o `result` es el booleano `true`, y ninguno de los dos que estén presentes puede ser `null`, texto, decimal (`200.0`), ni contradecir al otro (`{"code": 200, "result": null}`, `{"code": "200"}`, `{"result": "true"}`, `{"code": null}` no son éxito). La documentación pública de CJ describe `code` como entero y `result` como booleano y no encontré nada que lo contradiga, pero **si la API real los enviara de otra forma, la herramienta se detendría ya en la autenticación (0 puntos)** en lugar de interpretar datos.
+ - **El formato real de `totalPages` no se ha observado.** Si CJ lo envía como texto o lo omite, la herramienta marcará `pagination_unverified` (fallo seguro) y terminará con código 3 en lugar de adivinar.
+ - El campo `variantInventories` de Product List V2 está descrito solo como "cadena JSON". El parser espera la misma forma que documenta el endpoint de inventario por producto; si CJ usa otra, verás `needs_review` y podrás leer el dato original en `products_raw.json`.
+@@ -283,9 +291,13 @@
+ ## Pruebas
+ 
+ ```powershell
+-py -m unittest discover -s tests -v
++py -W error -m unittest discover -s tests -v
+ ```
+ 
++Resultado actual: Linux / Python 3.13.18 (ejecutado por mí): **239 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 4, 239 pruebas) todavía no se ha ejecutado en Windows.** Las pruebas no hacen ninguna conexión externa (ver el protector de red más abajo) ni usan credenciales reales. La lectura de los `.xlsx` con openpyxl es opcional (se omite si no está instalado); **no se probó con Microsoft Excel**.
++
++Contenido de la entrega: `cj_client.py`, `cj_extract.py`, `cj_xlsx.py`, `tests/test_tool.py`, `config.example.json`, `.gitignore`, `config.json` (los límites 2 páginas / 3500 puntos, sin claves), `README.md`, los `CHANGES_*.md`, `INFORME_RONDA4.md` y `SHA256_entrega.txt` (hashes de cada archivo que contiene el ZIP). No incluye carpetas `output/` ni registros de ejecuciones anteriores.
++
+ ### Qué garantiza el protector de red de las pruebas (y qué no)
+ 
+ Las pruebas solo pueden hablar con los **servidores simulados que ellas mismas abren en `127.0.0.1`**. Capas independientes (cada una basta por sí sola):
+diff -ruN -x __pycache__ a/cj_client.py b/cj_client.py
+--- a/cj_client.py	2026-12-04 12:14:56.454865525 -0600
++++ b/cj_client.py	2026-12-04 12:18:10.870786765 -0600
+@@ -51,6 +51,18 @@
+ MIN_INTERVAL_PRODUCTION = 1.1
+ LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+ 
++
++def validate_min_interval(value):
++    """The pacing interval in seconds: a finite, non-negative number (int or float). Anything else (NaN, +/-inf,
++    booleans, text, None, lists, objects, negative numbers) is refused, never coerced: NaN would make every
++    comparison false and the throttle would stop waiting. Returns the value unchanged."""
++    if isinstance(value, bool) or not isinstance(value, (int, float)):
++        raise ValueError(f"min_interval must be a finite number >= 0 (seconds); got {value!r} "
++                         f"({type(value).__name__})")
++    if not math.isfinite(value) or value < 0:
++        raise ValueError(f"min_interval must be a finite number >= 0 (seconds); got {value!r}")
++    return value
++
+ # Points per call, from CJ "API Points Resource Rules". Endpoints not listed there cost 0.
+ ABSOLUTE_MAX_POINTS = 3500   # ceiling of this code: config and --max-points may only choose LOWER values
+ POINT_COST = {
+@@ -254,6 +266,7 @@
+     def __init__(self, api_key, base_url=OFFICIAL_BASE_URL, min_interval=MIN_INTERVAL_PRODUCTION,
+                  max_points=None, timeout=30, max_retries=5, redactor=None, sleep=time.sleep,
+                  allow_test_server=False):
++        min_interval = validate_min_interval(min_interval)
+         if max_points is None:
+             max_points = ABSOLUTE_MAX_POINTS
+         if (not isinstance(max_points, int) or isinstance(max_points, bool) or max_points < 0
+diff -ruN -x __pycache__ a/cj_extract.py b/cj_extract.py
+--- a/cj_extract.py	2026-12-04 12:14:56.454925888 -0600
++++ b/cj_extract.py	2026-12-04 12:18:33.302050652 -0600
+@@ -37,7 +37,7 @@
+                  "days are not specified by the docs, and they do not include a documented order-processing "
+                  "time. Require written supplier/CJ confirmation before approving any product.")
+ 
+-TOOL_VERSION = "v6-paqueteA-ronda3"
++TOOL_VERSION = "v6-paqueteA-ronda4"
+ # Error isolation: how many categories may end with an error that belongs to the category itself before the
+ # whole run stops (a systemic change in CJ's answers would otherwise cost one page per category).
+ ISOLATED_FAILURE_LIMIT = 3
+@@ -47,6 +47,11 @@
+ # The points ceiling lives in cj_client (ABSOLUTE_MAX_POINTS, 3500) because the client enforces it too.
+ ABSOLUTE_MAX_PAGES_PER_CATEGORY = 2
+ 
++# Length limits that CJ's documentation gives for identifiers (a LENGTH only: no format is documented).
++MAX_PID_LENGTH = 40      # CJ docs: product id (pid) length 40
++MAX_VID_LENGTH = 200     # CJ docs: variant id (vid) length 200
++MAX_ID_LENGTH = MAX_VID_LENGTH   # generic limit for text that is not a product id (e.g. ZIPs)
++
+ # These two limits have NO default on purpose: they must be written in the config file, so a typo or an
+ # omission stops the program instead of silently falling back to a value nobody chose.
+ REQUIRED_LIMIT_KEYS = ("max_pages_per_category", "max_points")
+@@ -125,11 +130,86 @@
+     return cfg, sources
+ 
+ 
+-def validate_config(cfg, sources, command):
+-    """Stops (ConfigError) on unknown keys and on a missing/invalid page_size, max_pages_per_category or
+-    max_points. `run` and `enrich` spend points, so for them both limits are REQUIRED in the config file
+-    (max_points may instead come from --max-points). `categories` spends no points, so for it the limits
+-    are only validated if present. Nothing falls back silently to a default."""
++MATCH_LEVELS_ALLOWED = ("first", "second", "third")      # the keys of the category rows (see flatten_categories)
++
++
++def _check_bool(cfg, key, problems):
++    value = cfg.get(key)
++    if not isinstance(value, bool):
++        problems.append(f"'{key}' debe ser true o false (booleano JSON; ni texto como \"false\" ni numero); "
++                        f"valor actual: {value!r}")
++
++
++def _check_int_min(cfg, key, minimum, problems, note=""):
++    value = cfg.get(key)
++    if not _is_int(value) or value < minimum:
++        problems.append(f"'{key}' debe ser un numero entero >= {minimum}{note}; valor actual: {value!r}")
++
++
++def _check_selection_fields(cfg, problems):
++    """Types and structure of the options that decide WHICH categories and products are selected. Nothing is
++    coerced: a text "false" is not the boolean false. Only limits that follow from the code are imposed."""
++    _check_bool(cfg, "require_verified_variant", problems)
++    _check_bool(cfg, "keep_unparsed_inventory", problems)
++    value = cfg.get("verified_warehouse")
++    if not _is_int(value) or value not in (1, 2):
++        problems.append(f"'verified_warehouse' debe ser el entero 1 o 2 (los unicos valores del indicador "
++                        f"verifiedWarehouse que esta herramienta reconoce); valor actual: {value!r}")
++    _check_int_min(cfg, "start_warehouse_inventory", 0, problems)
++    _check_int_min(cfg, "max_categories", 1, problems)
++    try:
++        cj_client.validate_min_interval(cfg.get("min_interval_seconds"))
++    except ValueError as exc:
++        problems.append(f"'min_interval_seconds' invalido: {exc}")
++    order_by = cfg.get("order_by")
++    if order_by is not None and not (isinstance(order_by, str) and order_by.strip()):
++        problems.append(f"'order_by' debe ser null o un texto no vacio; valor actual: {order_by!r}")
++    if not isinstance(cfg.get("product_url_template"), str):
++        problems.append(f"'product_url_template' debe ser un texto (puede ser vacio); "
++                        f"valor actual: {cfg.get('product_url_template')!r}")
++    levels = cfg.get("match_levels")
++    if (not isinstance(levels, list) or not levels
++            or any(not isinstance(lv, str) or lv not in MATCH_LEVELS_ALLOWED for lv in levels)):
++        problems.append(f"'match_levels' debe ser una lista no vacia con valores de "
++                        f"{', '.join(MATCH_LEVELS_ALLOWED)}; valor actual: {levels!r}")
++    rules = cfg.get("category_rules")
++    if not isinstance(rules, list) or not rules:
++        problems.append(f"'category_rules' debe ser una lista no vacia de reglas {{\"label\": ..., "
++                        f"\"patterns\": [...]}}; valor actual: {rules!r}")
++        return
++    for i, rule in enumerate(rules, 1):
++        where = f"category_rules[{i}]"
++        if not isinstance(rule, dict):
++            problems.append(f"{where} debe ser un objeto con 'label' y 'patterns'; valor actual: {rule!r}")
++            continue
++        extra = sorted(str(k) for k in rule if k not in ("label", "patterns"))
++        if extra:
++            problems.append(f"{where}: clave(s) desconocida(s): {', '.join(extra)} (solo 'label' y 'patterns')")
++        label = rule.get("label")
++        if not (isinstance(label, str) and label.strip()):
++            problems.append(f"{where}: 'label' debe ser un texto no vacio; valor actual: {label!r}")
++        patterns = rule.get("patterns")
++        if not isinstance(patterns, list) or not patterns:
++            problems.append(f"{where}: 'patterns' debe ser una lista no vacia de expresiones regulares; "
++                            f"valor actual: {patterns!r}")
++            continue
++        for j, pattern in enumerate(patterns, 1):
++            if not (isinstance(pattern, str) and pattern):
++                problems.append(f"{where}.patterns[{j}] debe ser un texto no vacio; valor actual: {pattern!r}")
++                continue
++            try:
++                re.compile(pattern, re.I)
++            except re.error as exc:
++                problems.append(f"{where}.patterns[{j}] no es una expresion regular valida ({exc}): {pattern!r}")
++
++
++def validate_config(cfg, sources, command, cli_max_points=None):
++    """Stops (ConfigError) on unknown keys, on wrong types/structures of the selection options and on a
++    missing/invalid page_size, max_pages_per_category or max_points. `run` and `enrich` spend points, so for them
++    both limits are REQUIRED in the config file (max_points may instead come from --max-points). `categories`
++    spends no points, so for it the limits are only validated if present. Nothing falls back silently to a default.
++    `cli_max_points` (--max-points) is checked here, BEFORE anything is requested, and it can only LOWER the limit:
++    it must not exceed the max_points of the config file (when there is one) nor the absolute ceiling."""
+     problems = []
+     known = set(DEFAULT_CONFIG) | set(REQUIRED_LIMIT_KEYS)
+     unknown = sorted(k for k in cfg if k not in known)
+@@ -150,9 +230,10 @@
+         problems.append(f"'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta "
+                         f"'CN', 'US', 'GB'); valor actual: {cc!r}")
+     spends_points = command in ("run", "enrich")
++    _check_selection_fields(cfg, problems)
+     for key in REQUIRED_LIMIT_KEYS:
+         if key not in cfg:
+-            if spends_points:
++            if spends_points and not (key == "max_points" and cli_max_points is not None):
+                 problems.append(f"falta '{key}'. Escribelo en el archivo de configuracion (--config config.json); "
+                                 "no hay valor por defecto a proposito")
+             continue
+@@ -170,11 +251,35 @@
+         elif not _is_int(value) or not lo <= value <= hi:
+             problems.append(f"'{key}' invalido: {value!r} (origen: {sources.get(key, '?')}). Debe ser un "
+                             f"numero entero entre {lo} y {hi}")
++    if cli_max_points is not None:
++        absolute = cj_client.ABSOLUTE_MAX_POINTS
++        configured = cfg.get("max_points")
++        limit = configured if (_is_int(configured) and MAX_POINTS_MIN <= configured <= absolute) else absolute
++        if not _is_int(cli_max_points) or cli_max_points < MAX_POINTS_MIN:
++            problems.append(f"'max_points' (--max-points) invalido: {cli_max_points!r} (origen: cli). Debe ser un numero entero "
++                            f">= {MAX_POINTS_MIN}")
++        elif cli_max_points > absolute:
++            problems.append(f"'max_points' (--max-points) = {cli_max_points} supera el MAXIMO ABSOLUTO del codigo ({absolute}) "
++                            f"(origen: cli). --max-points solo puede fijar un valor igual o inferior al limite "
++                            f"configurado; el programa no lo ajusta en silencio")
++        elif cli_max_points > limit:
++            problems.append(f"'max_points' (--max-points) = {cli_max_points} supera el 'max_points' de la configuracion "
++                            f"({limit}, origen: {sources.get('max_points', '?')}) (origen: cli). --max-points solo "
++                            f"puede REDUCIR el limite configurado, nunca subirlo; el programa no lo ajusta en silencio")
+     if problems:
+         raise ConfigError("\n  - " + "\n  - ".join(problems))
+ 
+ 
+-def build_config_record(cfg, sources, args):
++def effective_limits(cfg, sources, file_limits=None):
++    """The limits that are really in force, where each comes from, what the config file said and the ceiling."""
++    file_limits = file_limits or {}
++    ceilings = {"max_points": cj_client.ABSOLUTE_MAX_POINTS,
++                "max_pages_per_category": ABSOLUTE_MAX_PAGES_PER_CATEGORY}
++    return {key: {"value": cfg.get(key), "source": sources.get(key), "config_file_value": file_limits.get(key),
++                  "absolute_ceiling": ceilings[key]} for key in REQUIRED_LIMIT_KEYS}
++
++
++def build_config_record(cfg, sources, args, file_limits=None):
+     """The EFFECTIVE configuration of this execution, for run_meta.json / enrich_meta.json."""
+     digest = None
+     if args.config and os.path.exists(args.config):
+@@ -182,6 +287,7 @@
+             digest = hashlib.sha256(fh.read()).hexdigest()
+     return {"tool_version": TOOL_VERSION, "command": args.command, "config_file": args.config,
+             "config_file_sha256": digest, "values": json.loads(json.dumps(cfg)), "sources": dict(sources),
++            "effective_limits": effective_limits(cfg, sources, file_limits),
+             "cli_overrides": {"max_points": args.max_points} if args.max_points is not None else {}}
+ 
+ 
+@@ -393,8 +499,35 @@
+     return None
+ 
+ 
++def id_problem(value, max_len):
++    """Why `value` cannot be used as a CJ identifier, or None if it can. Only what cannot be an identifier is
++    refused (absent, empty, boolean/other types, control or invisible characters, whitespace inside, longer than the
++    DOCUMENTED length); no alphanumeric format is imposed because CJ documents none. Outer plain whitespace is
++    ignored (as everywhere in this tool) and the value is never converted or altered: leading zeros stay."""
++    if value is None:
++        return "absent or null"
++    if isinstance(value, bool):
++        return "a boolean"
++    if isinstance(value, int):
++        text = str(value)
++    elif isinstance(value, str):
++        text = value.strip()
++    else:
++        return f"a {type(value).__name__}, not text or an integer"
++    if not text:
++        return "empty"
++    for ch in text:
++        if unicodedata.category(ch).startswith("C"):
++            return f"contains a control or invisible character (U+{ord(ch):04X})"
++        if ch.isspace():
++            return "contains whitespace inside"
++    if len(text) > max_len:
++        return f"is longer than the documented maximum ({len(text)} > {max_len} characters)"
++    return None
++
++
+ def _valid_vid(vid):
+-    return (isinstance(vid, str) and bool(vid.strip())) or (isinstance(vid, int) and not isinstance(vid, bool))
++    return id_problem(vid, MAX_VID_LENGTH) is None
+ 
+ 
+ def _dedupe_rows_by_vid(rows, country):
+@@ -477,8 +610,9 @@
+             if cc == country:
+                 why = [k for k, v in (("cjInventory", cj), ("factoryInventory", fac), ("totalInventory", tot))
+                        if v is None]
+-                if not _valid_vid(vid):
+-                    why.append("vid")
++                vid_why = id_problem(vid, MAX_VID_LENGTH)
++                if vid_why:
++                    why.append(f"vid ({vid_why})")
+                 if (cj or fac) and str(verified).strip() not in ("1", "2"):
+                     why.append("verifiedWarehouse")
+                 if why:
+@@ -662,15 +796,11 @@
+ 
+ 
+ def usable_product_id(pid):
+-    """A non-empty text or a (non-boolean) integer; anything else (missing, null, empty, boolean, list...) is
+-    'no id'."""
+-    if isinstance(pid, bool):
+-        return None
+-    if isinstance(pid, int):
+-        return pid
+-    if isinstance(pid, str) and pid.strip():
+-        return pid
+-    return None
++    """The id as received (never converted: leading zeros stay) when it can be a CJ product id: a non-empty text or
++    a (non-boolean) integer, without control/invisible characters or inner whitespace, of at most MAX_PID_LENGTH (40,
++    the length CJ documents for a pid) characters. Anything else is 'no usable id': the caller keeps the product,
++    flags it and says why (id_problem), it is never dropped silently."""
++    return pid if id_problem(pid, MAX_PID_LENGTH) is None else None
+ 
+ 
+ UNQUANTIFIED_RISKS = [
+@@ -996,6 +1126,7 @@
+             "points_counter_notes": POINTS_COUNTER_NOTES, "categories_selected": selected,
+             "categories_processed": [], "categories_not_attempted": [], "warnings": [], "incomplete": False,
+             "incomplete_reason": "", "malformed_products": 0, "products_without_id": 0,
++            "products_with_unusable_id": 0,
+             "pagination_verified": True,
+             "pagination_unverified_categories": [], "invalid_response_categories": [], "failed_categories": [],
+             "exit_code_reasons": []}
+@@ -1030,7 +1161,10 @@
+                 # another product (each one keeps its own row) and it is flagged.
+                 meta["products_without_id"] += 1
+                 received = "absent" if "id" not in p else json.dumps(p.get("id"), ensure_ascii=False)[:80]
+-                note = f"{NO_ID_NOTE} (id as received: {received})"
++                why_id = id_problem(p.get("id"), MAX_PID_LENGTH)
++                if "id" in p and p.get("id") is not None:
++                    meta["products_with_unusable_id"] += 1
++                note = f"{NO_ID_NOTE} (id as received: {received}; reason: {why_id})"
+                 summary["needs_review"] = "; ".join(x for x in (summary["needs_review"], note) if x)
+                 summary["_drop_detail"] = "; ".join(x for x in (summary["_drop_detail"], note) if x)
+             else:
+@@ -1136,9 +1270,6 @@
+     requested from CJ."""
+ 
+ 
+-MAX_ID_LENGTH = 200      # CJ docs: vid length 200 (pid 40)
+-
+-
+ # Characters that come from pasted CSV rows, URLs, lists or code, not from an identifier. This is NOT a format
+ # check: the only real identifiers seen so far are category ids (see ID_FORMAT_NOTE), and none for pid / vid.
+ ID_FORBIDDEN_CHARS = frozenset(",;\"'`/\\&?#=%<>{}[]()|*:@!^~$+")
+@@ -1148,8 +1279,9 @@
+                   "numericas). De cj_product_id (pid) y vid NO se ha visto ningun valor real: la documentacion de CJ "
+                   "solo da un largo maximo (pid 40, vid 200). Por eso la herramienta NO valida ningun formato de ID: "
+                   "solo rechaza lo que no puede ser un identificador (vacio, espacios, caracteres de control o "
+-                  "invisibles, caracteres que no son ASCII, delimitadores de texto/URL/lista y mas de 200 "
+-                  "caracteres). La forma de cada ID solo se informa en enrich_meta.json (id_shapes), sin rechazarla.")
++                  "invisibles, caracteres que no son ASCII, delimitadores de texto/URL/lista y mas del largo "
++                  "maximo documentado: 40 caracteres para un pid, 200 para un vid). La forma de cada ID solo se informa "
++                  "en enrich_meta.json (id_shapes), sin rechazarla.")
+ 
+ _GUID36 = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
+ 
+@@ -1163,9 +1295,9 @@
+     return "other"
+ 
+ 
+-def _check_token(item, where, problems, what="identificador", strict=False):
+-    """Empty, with control/invisible characters, with inner whitespace or too long -> problem text. With
+-    strict=True (product ids) also characters that are not ASCII or that are text/URL/list delimiters."""
++def _check_token(item, where, problems, what="identificador", strict=False, max_len=MAX_ID_LENGTH):
++    """Empty, with control/invisible characters, with inner whitespace or longer than max_len -> problem text.
++    With strict=True (product ids) also characters that are not ASCII or that are text/URL/list delimiters."""
+     if not item:
+         problems.append(f"{where}: entrada vacia")
+         return False
+@@ -1177,8 +1309,8 @@
+         if ch.isspace():
+             problems.append(f"{where}: el {what} {item!r} contiene espacios")
+             return False
+-    if len(item) > MAX_ID_LENGTH:
+-        problems.append(f"{where}: el {what} es demasiado largo ({len(item)} caracteres; maximo {MAX_ID_LENGTH})")
++    if len(item) > max_len:
++        problems.append(f"{where}: el {what} es demasiado largo ({len(item)} caracteres; maximo {max_len})")
+         return False
+     if strict:
+         bad = sorted({c for c in item if c in ID_FORBIDDEN_CHARS or not c.isascii()})
+@@ -1194,13 +1326,15 @@
+     """Product ids for `enrich`. `--ids` is comma separated; an EMPTY element ("a,,b", "a,b,") is an error.
+     `--ids-file` is read as UTF-8 (a BOM, as Windows Notepad writes it, is accepted), one id per line; blank
+     lines and lines starting with # are skipped. Every id is trimmed and validated (not empty, no control or
+-    invisible characters, no inner spaces, at most 200 characters) BEFORE any request is made. Nothing is
++    invisible characters, no inner spaces, at most 40 characters: the documented length of a pid) BEFORE any
++    request is made. Nothing is
+     converted or guessed. Returns the ids without duplicates, in order."""
+     problems, ids = [], []
+     if ids_arg is not None:
+         for n, part in enumerate(ids_arg.split(","), 1):
+             item = part.strip()
+-            if _check_token(item, f"--ids (elemento {n})", problems, strict=True):
++            if _check_token(item, f"--ids (elemento {n})", problems, what="pid", strict=True,
++                            max_len=MAX_PID_LENGTH):
+                 ids.append(item)
+     if ids_file:
+         try:
+@@ -1215,7 +1349,8 @@
+             item = line.strip()
+             if not item or item.startswith("#"):
+                 continue
+-            if _check_token(item, f"{ids_file} (linea {n})", problems, strict=True):
++            if _check_token(item, f"{ids_file} (linea {n})", problems, what="pid", strict=True,
++                            max_len=MAX_PID_LENGTH):
+                 ids.append(item)
+     if problems:
+         raise InputError("\n  - " + "\n  - ".join(problems))
+@@ -1685,10 +1820,11 @@
+         parser.error("--max-variants must be at least 1")
+     try:                                   # config problems stop here: no output folder, no API contact
+         cfg, sources = load_config(args.config)
++        file_limits = {k: cfg[k] for k in REQUIRED_LIMIT_KEYS if k in cfg and sources.get(k) == "config_file"}
++        validate_config(cfg, sources, args.command, cli_max_points=args.max_points)   # the override is checked FIRST
+         if args.max_points is not None:
+-            cfg["max_points"] = args.max_points
++            cfg["max_points"] = args.max_points            # only reached when it does not exceed any limit
+             sources["max_points"] = "cli"
+-        validate_config(cfg, sources, args.command)
+         ids = zips = None
+         if args.command == "enrich":              # validated BEFORE the output folder, the key or any request
+             ids = read_ids(args.ids, args.ids_file)
+@@ -1699,11 +1835,17 @@
+     except ConfigError as exc:
+         print(f"ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): {exc}", file=sys.stderr)
+         return 1
+-    config_record = build_config_record(cfg, sources, args)
++    config_record = build_config_record(cfg, sources, args, file_limits)
+     redactor = Redactor()
+     _redact = redactor
+     out_dir = make_out_dir(args.out, args.command)
+     setup_logging(out_dir, redactor)
++    limits = config_record["effective_limits"]
++    log.info("Effective limits: max_points=%s (source: %s; config file: %s; absolute ceiling %s), "
++             "max_pages_per_category=%s (source: %s; absolute ceiling %s).",
++             limits["max_points"]["value"], limits["max_points"]["source"], limits["max_points"]["config_file_value"],
++             limits["max_points"]["absolute_ceiling"], limits["max_pages_per_category"]["value"],
++             limits["max_pages_per_category"]["source"], limits["max_pages_per_category"]["absolute_ceiling"])
+     try:
+         client = CJClient(get_api_key(), base_url=_test_base_url or OFFICIAL_BASE_URL,
+                           min_interval=cfg["min_interval_seconds"], max_points=cfg.get("max_points", 0),
+diff -ruN -x __pycache__ a/tests/test_tool.py b/tests/test_tool.py
+--- a/tests/test_tool.py	2026-12-04 12:14:56.455055119 -0600
++++ b/tests/test_tool.py	2026-12-04 12:20:13.916224206 -0600
+@@ -2640,6 +2640,293 @@
+         self.assertEqual([r["cj_product_id"] for r in prods], ["C-KIT-P1"])
+         self.assertEqual(prods[0]["variants_queried"], "2")
+ 
++    # ====================================================================================================
++    # Ronda 4 (H-1 .. H-4)
++    # ====================================================================================================
++    def _no_client_no_key(self):
++        """Any attempt to build a client or to ask for the key fails the test: a rejected setting must stop earlier."""
++        for target in ("cj_extract.CJClient", "cj_extract.get_api_key"):
++            patcher = mock.patch(target, side_effect=AssertionError(f"{target} was reached"))
++            patcher.start()
++            self.addCleanup(patcher.stop)
++
++    # ---- H-1: --max-points can only LOWER the configured budget ------------------------------------------------
++    def test_r4_h1_cli_max_points_below_or_equal_to_the_config_budget_is_accepted(self):
++        with real_ceilings():
++            self.write_cfg({"max_pages_per_category": 2, "max_points": 100})
++            for cli in (50, 100, 10):
++                with self.subTest(cli=cli):
++                    self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", str(cli)]), 0)
++                    rec = read_json(os.path.join(self.latest("run"), "dry_run_plan.json"))["config_effective"]
++                    self.assertEqual(rec["values"]["max_points"], cli)
++                    self.assertEqual(rec["sources"]["max_points"], "cli")
++                    self.assertEqual(rec["effective_limits"]["max_points"],
++                                     {"value": cli, "source": "cli", "config_file_value": 100, "absolute_ceiling": 3500})
++                    self.assertEqual(rec["effective_limits"]["max_pages_per_category"],
++                                     {"value": 2, "source": "config_file", "config_file_value": 2, "absolute_ceiling": 2})
++
++    def test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request(self):
++        with real_ceilings():
++            self.write_cfg({"max_pages_per_category": 2, "max_points": 100})
++            self._no_client_no_key()
++            for cli in ("101", "3500", "3501", "99999"):
++                with self.subTest(cli=cli):
++                    State.seen_paths = []
++                    before = set(os.listdir(self.tmp))
++                    with contextlib.redirect_stderr(io.StringIO()) as err:
++                        rc = self.run_cli("run", "--dry-run", base_args=["--max-points", cli])
++                    self.assertEqual(rc, 1)
++                    self.assertEqual(State.seen_paths, [])                            # nothing was sent to CJ
++                    self.assertEqual(set(os.listdir(self.tmp)) - before, set())        # no output folder either
++                    self.assertIn("max-points", err.getvalue())
++                    self.assertIn("cli", err.getvalue())                              # it names the origin
++                    self.assertIn("MAXIMO ABSOLUTO" if int(cli) > 3500 else "100", err.getvalue())
++
++    def test_r4_h1_the_same_rule_applies_to_enrich_and_to_a_budget_that_is_already_over_the_ceiling(self):
++        with real_ceilings():
++            self.write_cfg({"max_pages_per_category": 2, "max_points": 100})
++            self._no_client_no_key()
++            State.seen_paths = []
++            with contextlib.redirect_stderr(io.StringIO()):
++                self.assertEqual(self.run_cli("enrich", "--ids", "C-KIT-P1", base_args=["--max-points", "101"]), 1)
++            self.assertEqual(State.seen_paths, [])
++            # a configured budget above the absolute ceiling stays rejected, with or without a lower CLI value
++            self.write_cfg({"max_pages_per_category": 2, "max_points": 4000})
++            for base in ([], ["--max-points", "50"]):
++                with self.subTest(base=base):
++                    with contextlib.redirect_stderr(io.StringIO()) as err:
++                        self.assertEqual(self.run_cli("run", "--dry-run", base_args=base), 1)
++                    self.assertIn("MAXIMO ABSOLUTO", err.getvalue())
++                    self.assertIn("config_file", err.getvalue())
++
++    def test_r4_h1_an_invalid_config_budget_is_not_hidden_by_a_valid_cli_value(self):
++        with real_ceilings():
++            self._no_client_no_key()
++            for bad in ("abc", 5, True, 100.5, None):
++                with self.subTest(config_value=bad):
++                    self.write_cfg({"max_pages_per_category": 2, "max_points": bad})
++                    with contextlib.redirect_stderr(io.StringIO()) as err:
++                        self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "50"]), 1)
++                    self.assertIn("max_points", err.getvalue())
++
++    def test_r4_h1_without_a_config_budget_the_cli_value_is_limited_by_the_absolute_ceiling_only(self):
++        with real_ceilings():
++            self.write_cfg({"max_pages_per_category": 2, "max_points": MISSING})
++            self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3500"]), 0)
++            rec = read_json(os.path.join(self.latest("run"), "dry_run_plan.json"))["config_effective"]
++            self.assertEqual(rec["effective_limits"]["max_points"],
++                             {"value": 3500, "source": "cli", "config_file_value": None, "absolute_ceiling": 3500})
++            self._no_client_no_key()
++            with contextlib.redirect_stderr(io.StringIO()):
++                self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3501"]), 1)
++
++    def test_r4_h1_the_log_shows_the_limit_in_force_and_where_it_comes_from(self):
++        with real_ceilings():
++            self.write_cfg({"max_pages_per_category": 2, "max_points": 300})
++            self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "200"]), 0)
++            with open(os.path.join(self.latest("run"), "run.log"), encoding="utf-8") as fh:
++                log_text = fh.read()
++            self.assertIn("Effective limits: max_points=200 (source: cli; config file: 300; absolute ceiling 3500)", log_text)
++
++    # ---- H-2: min_interval must be a finite number >= 0 ---------------------------------------------------------
++    BAD_INTERVALS = [float("nan"), float("inf"), float("-inf"), True, False, "1.1", "", None, [1.1], {"a": 1}, -1, -0.5,
++                     (1.1,), b"1"]
++
++    def test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes(self):
++        for value in self.BAD_INTERVALS:
++            for test_mode in (False, True):
++                with self.subTest(value=repr(value), test_mode=test_mode):
++                    with self.assertRaises(ValueError) as ctx:
++                        CJClient(API_KEY, base_url=self.url if test_mode else cj_client.OFFICIAL_BASE_URL,
++                                 min_interval=value, allow_test_server=test_mode)
++                    self.assertIn("min_interval", str(ctx.exception))
++                    with self.assertRaises(ValueError):
++                        cj_client.validate_min_interval(value)
++
++    def test_r4_h2_valid_intervals_keep_the_production_floor_and_the_throttle_waits(self):
++        for value, production in ((0, 1.1), (0.0, 1.1), (1, 1.1), (1.1, 1.1), (3, 3), (2.5, 2.5)):
++            with self.subTest(value=value):
++                waits = []
++                # production mode: constructed only, no request is ever sent (the clock and the sleep are local)
++                client = CJClient(API_KEY, base_url=cj_client.OFFICIAL_BASE_URL, min_interval=value, sleep=waits.append)
++                self.assertEqual(client.min_interval, production)
++                client._last_call = time.monotonic()
++                client._throttle()
++                self.assertEqual(len(waits), 1)                                   # it really waits
++                self.assertGreater(waits[0], production - 0.5)
++                self.assertLessEqual(waits[0], production)
++        for value in (0, 1.1, 3):                                                 # test mode keeps the value as given
++            self.assertEqual(CJClient(API_KEY, base_url=self.url, min_interval=value, allow_test_server=True).min_interval,
++                             value)
++
++    def test_r4_h2_the_config_refuses_the_same_values_before_any_request(self):
++        self._no_client_no_key()
++        for value in [v for v in self.BAD_INTERVALS if not isinstance(v, bytes)]:    # bytes cannot be written as JSON
++            with self.subTest(value=repr(value)):
++                self.write_cfg({"min_interval_seconds": value})        # json writes NaN / Infinity, and json.load reads them
++                msg = self.run_expecting_config_error("run", "--dry-run")
++                self.assertIn("min_interval_seconds", msg)
++        for ok in (0, 1.1, 3):
++            cfg, src = cj_extract.load_config(self._config_path({"min_interval_seconds": ok}))
++            cj_extract.validate_config(cfg, src, "run")
++
++    def _config_path(self, extra):
++        self.write_cfg(extra)
++        return self.cfg
++
++    # ---- H-3: strict types and values of the selection options -------------------------------------------------
++    def _validate(self, extra, command="run"):
++        cfg, src = cj_extract.load_config(self._config_path(extra))
++        cj_extract.validate_config(cfg, src, command)
++
++    GOOD_RULE = {"label": "Kitchen", "patterns": ["kitchen"]}
++
++    def test_r4_h3_correct_values_and_limit_values_are_accepted(self):
++        good = [("require_verified_variant", True), ("require_verified_variant", False),
++                ("keep_unparsed_inventory", True), ("keep_unparsed_inventory", False),
++                ("verified_warehouse", 1), ("verified_warehouse", 2),
++                ("start_warehouse_inventory", 0), ("start_warehouse_inventory", 1), ("start_warehouse_inventory", 500),
++                ("max_categories", 1), ("max_categories", 60), ("max_categories", 100000),
++                ("min_interval_seconds", 0), ("min_interval_seconds", 1.1), ("min_interval_seconds", 3),
++                ("order_by", None), ("order_by", "listedNum"), ("product_url_template", ""),
++                ("product_url_template", "https://example.invalid/{id}"),
++                ("match_levels", ["third"]), ("match_levels", ["first", "second", "third"]),
++                ("category_rules", [self.GOOD_RULE]),
++                ("category_rules", [self.GOOD_RULE, {"label": "B", "patterns": ["^Bath", "towel", r"\\s*x"]}])]
++        for key, value in good:
++            with self.subTest(key=key, value=value):
++                self._validate({key: value})
++        for name in ("config.example.json", "config.json"):
++            path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), name)
++            if os.path.exists(path):
++                cfg, src = cj_extract.load_config(path)
++                cj_extract.validate_config(cfg, src, "run")
++
++    def test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option(self):
++        rule = self.GOOD_RULE
++        bad = [("require_verified_variant", "false"), ("require_verified_variant", "true"), ("require_verified_variant", 0),
++               ("require_verified_variant", 1), ("require_verified_variant", None), ("require_verified_variant", []),
++               ("keep_unparsed_inventory", "false"), ("keep_unparsed_inventory", "no"), ("keep_unparsed_inventory", 0),
++               ("keep_unparsed_inventory", None),
++               ("verified_warehouse", "1"), ("verified_warehouse", True), ("verified_warehouse", 1.0),
++               ("verified_warehouse", 0), ("verified_warehouse", 3), ("verified_warehouse", None),
++               ("start_warehouse_inventory", "1"), ("start_warehouse_inventory", True), ("start_warehouse_inventory", -1),
++               ("start_warehouse_inventory", 1.5), ("start_warehouse_inventory", None),
++               ("max_categories", "60"), ("max_categories", True), ("max_categories", 0), ("max_categories", -5),
++               ("max_categories", 2.0), ("max_categories", None),
++               ("min_interval_seconds", "1.1"), ("min_interval_seconds", True), ("min_interval_seconds", -1),
++               ("min_interval_seconds", None),
++               ("order_by", ""), ("order_by", "   "), ("order_by", 5), ("order_by", []),
++               ("product_url_template", None), ("product_url_template", 5), ("product_url_template", ["x"]),
++               ("match_levels", "third"), ("match_levels", []), ("match_levels", ["fourth"]), ("match_levels", ["Third"]),
++               ("match_levels", ["third", 3]), ("match_levels", None), ("match_levels", {"third": True}),
++               ("category_rules", "kitchen"), ("category_rules", []), ("category_rules", None), ("category_rules", {}),
++               ("category_rules", ["kitchen"]), ("category_rules", [rule, None]),
++               ("category_rules", [{"patterns": ["a"]}]), ("category_rules", [{"label": "", "patterns": ["a"]}]),
++               ("category_rules", [{"label": 5, "patterns": ["a"]}]), ("category_rules", [{"label": "A"}]),
++               ("category_rules", [{"label": "A", "patterns": []}]), ("category_rules", [{"label": "A", "patterns": "a"}]),
++               ("category_rules", [{"label": "A", "patterns": [""]}]), ("category_rules", [{"label": "A", "patterns": [5]}]),
++               ("category_rules", [{"label": "A", "patterns": ["("]}]),
++               ("category_rules", [{"label": "A", "patterns": ["a"], "pattern": "typo"}])]
++        for key, value in bad:
++            with self.subTest(key=key, value=value):
++                with self.assertRaises(cj_extract.ConfigError) as ctx:
++                    self._validate({key: value})
++                self.assertIn(key, str(ctx.exception))
++
++    def test_r4_h3_a_rejected_option_stops_before_any_request_and_nothing_is_coerced(self):
++        self._no_client_no_key()
++        for key, value in (("require_verified_variant", "false"), ("keep_unparsed_inventory", "false"),
++                           ("max_categories", "60"), ("verified_warehouse", "1"),
++                           ("match_levels", ["fourth"]), ("category_rules", [{"label": "A", "patterns": ["("]}])):
++            with self.subTest(key=key):
++                self.write_cfg({key: value})
++                self.assertIn(key, self.run_expecting_config_error("run", "--dry-run"))
++                self.assertIn(key, self.run_expecting_config_error("categories"))
++
++    def test_r4_h3_several_problems_are_reported_together(self):
++        with self.assertRaises(cj_extract.ConfigError) as ctx:
++            self._validate({"require_verified_variant": "false", "max_categories": 0, "match_levels": ["x"]})
++        for key in ("require_verified_variant", "max_categories", "match_levels"):
++            self.assertIn(key, str(ctx.exception))
++
++    # ---- H-4: identifier lengths (pid 40, vid 200) and no silent drops ---------------------------------------
++    def test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40(self):
++        self.assertEqual(cj_extract.read_ids("P" * 40, None), ["P" * 40])
++        for size in (41, 100, 200, 201):
++            with self.subTest(size=size):
++                with self.assertRaises(cj_extract.InputError) as ctx:
++                    cj_extract.read_ids("P" * size, None)
++                self.assertIn("demasiado largo", str(ctx.exception))
++                self.assertIn(f"{size} caracteres; maximo 40", str(ctx.exception))
++                path = self.write_ids(("OK-1\n" + "P" * size + "\n").encode("utf-8"))
++                with self.assertRaises(cj_extract.InputError) as ctx2:
++                    cj_extract.read_ids(None, path)
++                self.assertIn("linea 2", str(ctx2.exception))
++                self.assertIn("maximo 40", str(ctx2.exception))
++        self.assertEqual((cj_extract.MAX_PID_LENGTH, cj_extract.MAX_VID_LENGTH), (40, 200))
++
++    def test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers(self):
++        ids = ["0001234567890", "0" * 40, "00042", "007"]
++        self.assertEqual(cj_extract.read_ids(",".join(ids), None), ids)
++        for pid in ids:
++            self.assertIs(cj_extract.usable_product_id(pid), pid)               # the very same text, not converted
++        self.assertEqual(cj_extract.usable_product_id(12345678901234567890), 12345678901234567890)   # an int stays as received
++        for bad in ("A B", "A​B", "A﻿B", "A\tB", "A\x00B", "", "   ", None, True, False, [], {}, 1.5,
++                    "P" * 41, 10 ** 40):
++            with self.subTest(pid=repr(bad)):
++                self.assertIsNone(cj_extract.usable_product_id(bad))
++        self.assertIsNotNone(cj_extract.usable_product_id("P" * 40))
++        self.assertIsNotNone(cj_extract.usable_product_id(10 ** 39))             # 40 digits
++
++    def test_r4_h4_enrich_still_rejects_spaces_control_and_invisible_characters_in_pids(self):
++        for text in ("A B", "A B", "A​B", "A﻿B", "A\x07B", "A\tB"):
++            with self.subTest(item=repr(text)):
++                with self.assertRaises(cj_extract.InputError):
++                    cj_extract.read_ids(None, self.write_ids(("OK-1\n" + text + "\n").encode("utf-8")))
++
++    def test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported(self):
++        def read(vid):
++            return cj_extract.analyze_variant_inventories([vrow(vid, "US", 5)], "US")
++        for ok in ("V" * 200, "00042", "0" * 200, "WH-OK", 42):
++            with self.subTest(vid=ok):
++                res = read(ok)
++                self.assertTrue(res["ok"], res["detail"])
++                self.assertEqual(res["rows"][0]["vid"], ok)                     # unchanged, leading zeros included
++        for vid, why in (("V" * 201, "201 > 200"), ("A B", "whitespace"), ("A​B", "U+200B"),
++                         ("A\x00B", "U+0000"), ("", "empty"), ("   ", "empty"), (True, "boolean"), (None, "absent or null"),
++                         (10 ** 200, "201 > 200")):
++            with self.subTest(vid=repr(vid)[:30]):
++                res = read(vid)
++                self.assertFalse(res["ok"])
++                self.assertEqual(res["problem"], "inventory_fields_invalid")    # unknown, never 'no stock'
++                self.assertIn("vid (", res["detail"])
++                self.assertIn(why, res["detail"])
++        # a variant id longer than 40 is fine for a vid (the pid limit does not apply to it)
++        self.assertTrue(read("V" * 41)["ok"])
++
++    def test_r4_h4_a_listing_product_with_an_unusable_id_is_kept_flagged_and_explained(self):
++        good = [vrow("H4-V1", "US", 5)]
++        long_pid, spaced, zero_width = "P" * 41, "AB CD", "AB​CD"
++        self.write_cfg({"category_rules": [{"label": "Both", "patterns": ["kitchen", "decor"]}]})
++        self.hook_for(lst={"C-KIT": [pv(long_pid, good, nameEn="too long"), pv(spaced, good, nameEn="spaced"),
++                                     pv("P" * 40, good, nameEn="exactly 40"), pv("0042", good, nameEn="leading zeros")],
++                           "C-DEC": [pv(zero_width, good, nameEn="invisible")]})
++        self.assertEqual(self.run_cli("run"), 0)
++        out = self.latest("run")
++        meta = read_json(os.path.join(out, "run_meta.json"))
++        rows = {r["name"]: r for r in read_csv(os.path.join(out, "products.csv"))}
++        self.assertEqual(set(rows), {"too long", "spaced", "exactly 40", "invisible", "leading zeros"})   # none dropped
++        self.assertEqual(rows["exactly 40"]["cj_product_id"], "P" * 40)
++        self.assertEqual(rows["leading zeros"]["cj_product_id"], "0042")
++        for name, reason in (("too long", "41 > 40"), ("spaced", "whitespace"), ("invisible", "U+200B")):
++            self.assertEqual(rows[name]["cj_product_id"], "")
++            self.assertIn("no usable id", rows[name]["needs_review"])
++            self.assertIn(reason, rows[name]["needs_review"])                   # explained
++        self.assertEqual(meta["products_without_id"], 3)
++        self.assertEqual(meta["products_with_unusable_id"], 3)
++        self.assertTrue(any("without a usable id" in w for w in meta["warnings"]))
++
+     # ---- M-7: products without an id are never merged -------------------------------------------------
+     def test_products_without_a_usable_id_are_never_merged(self):
+         good = [vrow("N-V1", "US", 5)]
+@@ -2813,16 +3100,16 @@
+ 
+     # ---- M-1 / M-3 ---------------------------------------------------------------------------------------------
+     def test_version_is_the_v6_package_in_every_metadata_file(self):
+-        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda3")
++        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda4")
+         self.run_cli("run", "--dry-run")
+         self.run_cli("enrich", "--ids", "C-KIT-P1")
+         self.run_cli("run")
+         for prefix, name in (("run", "run_meta.json"), ("enrich", "enrich_meta.json")):
+             meta = read_json(os.path.join(self.latest(prefix), name))
+-            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda3",) * 2)
++            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda4",) * 2)
+         dry = [d for d in os.listdir(self.tmp) if d.startswith("run_") and
+                os.path.exists(os.path.join(self.tmp, d, "dry_run_plan.json"))]
+-        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda3")
++        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda4")
+ 
+     def test_max_variants_default_is_three_and_what_is_not_queried_is_reported(self):
+         stock = [vrow(f"M-V{i}", "US", 5) for i in range(5)]
+@@ -3456,10 +3743,10 @@
+             self.write_cfg({"max_pages_per_category": 2, "max_points": 100})          # a low config cannot be raised either
+             with contextlib.redirect_stderr(io.StringIO()):
+                 self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3501"]), 1)
++                self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3500"]), 1)   # ronda 4 (H-1)
+             self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "50"]), 0)   # lowering works
+-            self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3500"]), 0)
+             rec = read_json(os.path.join(self.latest("run"), "dry_run_plan.json"))
+-            self.assertEqual(rec["config_effective"]["values"]["max_points"], 3500)
++            self.assertEqual(rec["config_effective"]["values"]["max_points"], 50)
+ 
+     def test_r3_f_the_client_itself_refuses_a_budget_above_the_ceiling(self):
+         with real_ceilings():

@@ -1,0 +1,59 @@
+{
+  "max_pages_per_category": 2,
+  "max_points": 3500,
+  "country_code": "US",
+  "verified_warehouse": 1,
+  "start_warehouse_inventory": 1,
+  "min_variant_inventory": 1,
+  "require_verified_variant": true,
+  "page_size": 100,
+  "order_by": null,
+  "max_categories": 60,
+  "min_interval_seconds": 1.1,
+  "match_levels": [
+    "second",
+    "third"
+  ],
+  "keep_unparsed_inventory": true,
+  "product_url_template": "",
+  "category_rules": [
+    {
+      "label": "Home & Garden",
+      "patterns": [
+        "home\\s*(&|and)?\\s*garden"
+      ]
+    },
+    {
+      "label": "Kitchen",
+      "patterns": [
+        "kitchen"
+      ]
+    },
+    {
+      "label": "Bathroom",
+      "patterns": [
+        "bath"
+      ]
+    },
+    {
+      "label": "Storage",
+      "patterns": [
+        "storage",
+        "organi[sz]"
+      ]
+    },
+    {
+      "label": "Lighting",
+      "patterns": [
+        "lighting",
+        "lamp"
+      ]
+    },
+    {
+      "label": "Decor",
+      "patterns": [
+        "decor"
+      ]
+    }
+  ]
+}

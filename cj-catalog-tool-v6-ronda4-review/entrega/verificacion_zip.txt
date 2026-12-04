@@ -1,0 +1,63 @@
+== Archivos del ZIP
+cj-catalog-tool-v6-ronda4/.gitignore
+cj-catalog-tool-v6-ronda4/CHANGES_v5_fase1_2.md
+cj-catalog-tool-v6-ronda4/CHANGES_v5_fase3.md
+cj-catalog-tool-v6-ronda4/CHANGES_v5_fase3b.md
+cj-catalog-tool-v6-ronda4/CHANGES_v5_fase3c.md
+cj-catalog-tool-v6-ronda4/CHANGES_v6_paqueteA.md
+cj-catalog-tool-v6-ronda4/CHANGES_v6_ronda2.md
+cj-catalog-tool-v6-ronda4/CHANGES_v6_ronda3.md
+cj-catalog-tool-v6-ronda4/CHANGES_v6_ronda4.md
+cj-catalog-tool-v6-ronda4/INFORME_RONDA3.md
+cj-catalog-tool-v6-ronda4/INFORME_RONDA4.md
+cj-catalog-tool-v6-ronda4/README.md
+cj-catalog-tool-v6-ronda4/SHA256_entrega.txt
+cj-catalog-tool-v6-ronda4/cj_client.py
+cj-catalog-tool-v6-ronda4/cj_extract.py
+cj-catalog-tool-v6-ronda4/cj_xlsx.py
+cj-catalog-tool-v6-ronda4/config.example.json
+cj-catalog-tool-v6-ronda4/config.json
+cj-catalog-tool-v6-ronda4/tests/test_tool.py
+
+== Carpetas output/ o __pycache__ en el ZIP: 0
+== Archivos necesarios presentes:
+  OK  cj_client.py
+  OK  cj_extract.py
+  OK  cj_xlsx.py
+  OK  tests/test_tool.py
+  OK  config.example.json
+  OK  config.json
+  OK  .gitignore
+  OK  README.md
+  OK  SHA256_entrega.txt
+
+== Hashes del manifiesto contra los archivos extraidos del ZIP
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  1 OK
+  archivos en el ZIP sin hash en el manifiesto: 0
+
+== Suite ejecutada DESDE el ZIP extraido (python -W error -m unittest discover -s tests)
+----------------------------------------------------------------------
+Ran 239 tests in 11.112s
+
+OK
+
+== Referencias del README a config.example.json y .gitignore
+  menciones config.example.json: 2
+  menciones .gitignore: 2

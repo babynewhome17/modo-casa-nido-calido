@@ -1,0 +1,12 @@
+/home/claude/cj-catalog-tool UNCHANGED (hashes de todos sus archivos = referencia)
+/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/audit2/x/cj-catalog-tool-v4-backup-2026-12-03 UNCHANGED (hashes de todos sus archivos = referencia)
+/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/audit2/work/cj-catalog-tool-v5 UNCHANGED (hashes de todos sus archivos = referencia)
+v6 anterior (v6build/cj-catalog-tool-v6), archivos de la ultima entrega (winfix5):
+4a5
+  cj_client.py: OK
+  cj_extract.py: OK
+  cj_xlsx.py: OK
+  tests/test_tool.py: OK
+Rama de revision: esta ronda solo AÑADE la carpeta nueva cj-catalog-tool-v6-ronda4-review/; main y site-prototype-v0.1 intactos:
+  main: d1909cc (esperado d1909cc)
+  site-prototype-v0.1: fd01fb5 (esperado fd01fb5)

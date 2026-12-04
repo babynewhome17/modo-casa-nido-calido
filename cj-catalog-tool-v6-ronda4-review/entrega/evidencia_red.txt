@@ -1,0 +1,6 @@
+Evidencia de red (strace -f sobre toda la suite; calls: connect, sendto, sendmsg, bind), Python 3.13.18
+Lineas de traza: 5940
+Destinos AF_INET/AF_INET6 y numero de llamadas: {'127.0.0.1': 1369}
+Destinos que NO son loopback: ninguno
+Rutas AF_UNIX: {'/var/run/nscd/socket': 2}
+Lineas AF_INET sin direccion interpretable: 0
