@@ -1,0 +1,15 @@
+v4 (/home/claude/cj-catalog-tool): archivos con hash distinto o ausentes = 0  (referencia SHA_home_v4_round2_before.txt)
+respaldo v4: archivos con hash distinto o ausentes = 0  (referencia SHA_v4backup_round2_before.txt)
+v5: archivos con hash distinto o ausentes = 0  (referencia SHA_v5_round2_before.txt)
+v6 original (v6build/cj-catalog-tool-v6) y WinFix5 (ultima entrega WinFix):
+  cj_client.py: IGUAL
+  cj_extract.py: IGUAL
+  cj_xlsx.py: IGUAL
+  tests/test_tool.py: IGUAL
+ronda 4: carpeta = contenido del ZIP entregado: IGUAL (ZIP sha256 a82b17cf4b0fefbf...)
+ronda 5: carpeta = contenido del ZIP entregado: IGUAL (ZIP sha256 482f7cd7b714e67e...; publicada: 482f7cd7b714e67e...)
+r6_base_snapshot (base del diff de la ronda 6) = ZIP de la ronda 5: IGUAL
+Rama de revision (refs locales; esta ronda solo AÑADE cj-catalog-tool-v6-ronda6-review/):
+  main: d1909cc (esperado d1909cc)
+  site-prototype-v0.1: fd01fb5 (esperado fd01fb5)
+  carpeta ronda 5 en la rama sin cambios desde su commit: 0 archivos modificados

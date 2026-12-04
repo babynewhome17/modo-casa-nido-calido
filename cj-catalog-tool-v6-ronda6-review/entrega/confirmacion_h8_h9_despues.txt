@@ -1,0 +1,84 @@
+tool_version: v6-paqueteA-ronda6
+
+== H-8: check_points_info(info)
+10**400 total                      -> False
+-10**400 usedToday                 -> False
+10**400 remaining                  -> False
+10**4000 remaining                 -> False
+1e308 remaining                    -> False
+nan                                -> False
++inf                               -> False
+-inf                               -> False
+True                               -> False
+'95'                               -> False
+null                               -> False
+list                               -> False
+object                             -> False
+valid 5/95/100                     -> True
+valid zeros                        -> True
+valid floats                       -> True
+
+== H-8: CJClient._record_points_info (what _call runs on EVERY response, before classifying it)
+10**400 total                      -> valid=0 invalid=1 server_remaining=None
+-10**400 usedToday                 -> valid=0 invalid=1 server_remaining=None
+10**400 remaining                  -> valid=0 invalid=1 server_remaining=None
+10**4000 remaining                 -> valid=0 invalid=1 server_remaining=None
+1e308 remaining                    -> valid=0 invalid=1 server_remaining=None
+nan                                -> valid=0 invalid=1 server_remaining=None
++inf                               -> valid=0 invalid=1 server_remaining=None
+-inf                               -> valid=0 invalid=1 server_remaining=None
+True                               -> valid=0 invalid=1 server_remaining=None
+'95'                               -> valid=0 invalid=1 server_remaining=None
+null                               -> valid=0 invalid=1 server_remaining=None
+list                               -> valid=0 invalid=1 server_remaining=None
+object                             -> valid=0 invalid=1 server_remaining=None
+valid 5/95/100                     -> valid=1 invalid=0 server_remaining=95
+valid zeros                        -> valid=1 invalid=0 server_remaining=0
+valid floats                       -> valid=1 invalid=0 server_remaining=99.5
+
+== H-9: _valid_price(v)
+10**400                            -> False
+-10**400                           -> False
+10**4000                           -> False
+1e308                              -> False
+-1e308                             -> False
+nan                                -> False
++inf                               -> False
+-inf                               -> False
+True                               -> False
+'9.5'                              -> False
+null                               -> False
+list                               -> False
+object                             -> False
+0                                  -> True
+0.0                                -> True
+9.99                               -> True
+5                                  -> True
+-0.01                              -> False
+1000000                            -> True
+1000001                            -> False
+10**9                              -> False
+
+== H-9: classify_freight_response([option with that price])
+10**400                            -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (an integer of 1329 bits)')
+-10**400                           -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (an integer of 1329 bits)')
+10**4000                           -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (an integer of 13288 bits)')
+1e308                              -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (1e+308)')
+-1e308                             -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (-1e+308)')
+nan                                -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (nan)')
++inf                               -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (inf)')
+-inf                               -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (-inf)')
+True                               -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (True)')
+'9.5'                              -> ('unexpected_shape', "option 0: logisticPrice is not a finite, non-negative number up to 1000000 ('9.5')")
+null                               -> ('unexpected_shape', 'option 0: neither logisticPrice nor totalPostageFee is present')
+list                               -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 ([1])')
+object                             -> ('unexpected_shape', "option 0: logisticPrice is not a finite, non-negative number up to 1000000 ({'a': 1})")
+0                                  -> ('quoted', '')
+0.0                                -> ('quoted', '')
+9.99                               -> ('quoted', '')
+5                                  -> ('quoted', '')
+-0.01                              -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (-0.01)')
+1000000                            -> ('quoted', '')
+1000001                            -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (1000001)')
+10**9                              -> ('unexpected_shape', 'option 0: logisticPrice is not a finite, non-negative number up to 1000000 (1000000000)')
+good option + huge option          -> ('unexpected_shape', 'option 1: logisticPrice is not a finite, non-negative number up to 1000000 (an integer of 1329 bits)')

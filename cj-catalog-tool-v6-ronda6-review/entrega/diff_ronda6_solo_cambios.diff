@@ -1,0 +1,502 @@
+diff -ruN -x __pycache__ r6_base_snapshot/CHANGES_v6_ronda5.md r6/cj-catalog-tool-v6-ronda6/CHANGES_v6_ronda5.md
+--- r6_base_snapshot/CHANGES_v6_ronda5.md	2026-12-04 13:03:48.873426897 -0600
++++ r6/cj-catalog-tool-v6-ronda6/CHANGES_v6_ronda5.md	2026-12-04 13:08:35.168332121 -0600
+@@ -25,6 +25,8 @@
+ - 14 pruebas nuevas (239 → 253). El resto no se tocó. El protector de red, `expect_blocked()`, el rastreador de `HTTPError` y `tearDownModule()` no cambian.
+ 
+ ## Hallazgo adicional que NO se corrigió en esta ronda (fuera del alcance pedido)
++> **Actualización:** corregido en la ronda 6 (`CHANGES_v6_ronda6.md`: H-8 y H-9).
++
+ La misma clase de fallo (`math.isfinite` o conversión sobre un entero enorme) existe en otros tres puntos que procesan **datos de la respuesta del servidor**, no de la configuración: `cj_client.py` (validación de `pointsInfo`: un `total` de `10**400` en una respuesta lanzaría `OverflowError`) y `cj_extract.py` (`_valid_price`). `parse_count` y `cj_xlsx.py` no fallan con enteros enormes. No los toqué porque la ronda pedía no cambiar extracción/inventario/flete salvo necesidad estricta para H-6; es una decisión tuya si quieres corregirlos en una ronda aparte.
+ 
+ ## Ambigüedades que NO se resolvieron (no se inventaron reglas de negocio)
+diff -ruN -x __pycache__ r6_base_snapshot/CHANGES_v6_ronda6.md r6/cj-catalog-tool-v6-ronda6/CHANGES_v6_ronda6.md
+--- r6_base_snapshot/CHANGES_v6_ronda6.md	1969-12-31 18:00:00.000000000 -0600
++++ r6/cj-catalog-tool-v6-ronda6/CHANGES_v6_ronda6.md	2026-12-04 13:08:48.099477988 -0600
+@@ -0,0 +1,32 @@
++# v6 — sexta ronda (`TOOL_VERSION = "v6-paqueteA-ronda6"`)
++
++Ronda limitada a los dos `OverflowError` que quedaron pendientes en la revisión independiente de la ronda 5 (H-8 y H-9). Se trabajó en una **copia nueva** (`cj-catalog-tool-v6-ronda6`) a partir de la ronda 5; no se modificaron v4, su respaldo, v5, el v6 original, WinFix ni las rondas anteriores (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. No se tocó Shopify. Esta ronda **no declara la herramienta lista para un piloto ni recomienda llamadas reales a CJ**.
++
++No cambió: H-6 (política de IDs) ni H-7 (`min_interval_seconds`), los seis endpoints permitidos, el máximo de tres errores aislados, los techos absolutos (2 páginas por categoría, 3500 puntos), el registro de puntos consumidos, los contadores de solicitudes, la política de reintentos, la extracción, el inventario, los almacenes, el protector de red de las pruebas ni el rastreador de `HTTPError`.
++
++Antes de cambiar código se reprodujeron ambos fallos contra la ronda 5 (`confirmacion_h8_h9_antes.txt`) y se comprobó que las 10 pruebas nuevas **fallan** contra la ronda 5 sin parche (`pruebas_nuevas_contra_ronda5_sin_parche.txt`).
++
++| ID | Qué cambió | Dónde | Pruebas |
++|---|---|---|---|
++| H-8 | `check_points_info()` llamaba a `math.isfinite()` sobre los números de `pointsInfo` que envía el servidor: con `10**400` (o `-10**400`) lanzaba `OverflowError`, y como se ejecuta en **cada** respuesta (`_record_points_info`, antes de clasificarla), la excepción salía del cliente y cortaba el procesamiento de una respuesta válida. Ahora solo **compara**: cada campo debe ser un entero o decimal (no booleano) de **0 a 10^12** (`POINTS_INFO_MAX_VALUE`, límite de cordura de esta herramienta, **no una regla de CJ**); NaN falla toda comparación, `±inf` queda fuera del rango, los enteros enormes se comparan sin convertirlos a decimal. Un `pointsInfo` inválido sigue siendo **ignorado por completo**: el saldo del servidor queda **desconocido** (no 0, no inventado), se cuenta como inválido, se avisa y la respuesta se clasifica con normalidad. Los mensajes ya no repiten un entero gigante | `cj_client.check_points_info`, `POINTS_INFO_MAX_VALUE`, `_value_text` | `test_r6_h8_*` (6) |
++| H-9 | `_valid_price()` llamaba a `math.isfinite()` sobre el precio de cada opción de flete: con `10**400` lanzaba `OverflowError` y detenía todo el procesamiento de esa respuesta (y del resto). Ahora solo **compara** y exige un número (no booleano) de **0 a 1 000 000** (`MAX_FREIGHT_PRICE`, límite de cordura, **no una regla de CJ**). Un precio inválido hace que la respuesta sea `unexpected_shape` (con el motivo en `quote_problem`), **nunca** una cotización utilizable y **nunca** se convierte en 0. Se mantiene la separación: precio válido (incluido `0`) → `quoted`; precio ausente (`null` en ambos campos) → `unexpected_shape` con "neither logisticPrice nor totalPostageFee is present"; respuesta vacía → `empty_answer`; precio presente pero inválido → `unexpected_shape` con "is not a finite, non-negative number". Un precio inválido de una variante o de un producto no impide procesar las demás | `cj_extract._valid_price`, `MAX_FREIGHT_PRICE`, `_price_text`, `_freight_option_problem` | `test_r6_h9_*` (4) |
++
++## Cambios de comportamiento a tener en cuenta (todos intencionales)
++- Un `pointsInfo` con algún número mayor de 10^12 (antes se aceptaba cualquier número finito, p. ej. `1e308`) ahora se trata como **inválido**: el saldo del servidor queda desconocido en lugar de "conocido y enorme". El límite local `max_points` siempre se aplicó y sigue igual.
++- Un precio de flete mayor de 1 000 000 (antes se aceptaba cualquier número finito) ahora hace que esa respuesta sea `unexpected_shape` (se conserva tal como llegó en `enrich_raw.json`, se marca para revisión).
++- Un entero enorme en esos dos campos ya no produce una excepción no controlada.
++
++## Cambios en pruebas
++- Las cadenas de versión de las pruebas pasan a `v6-paqueteA-ronda6`. 10 pruebas nuevas (253 → 263). Ninguna prueba anterior se modificó. El protector de red, `expect_blocked()`, el rastreador de `HTTPError` y `tearDownModule()` no cambian.
++
++## Hallazgos adicionales (NO corregidos; fuera del alcance; esperan tu autorización)
++- `cj_client._describe_number` y `_value_text` / `cj_extract._price_text` son tres pequeñas funciones casi iguales (mensajes seguros para enteros enormes); podrían unificarse. Es solo limpieza, sin efecto en el comportamiento.
++- `cj_extract._valid_vid` no se usa en ningún sitio (código muerto desde la ronda 4; la validación real de `vid` está en `analyze_variant_inventories`).
++- `cj_extract.id_problem` y `parse_count` convierten con `str()`/comparan enteros; un entero de más de 4300 dígitos como `id` no puede llegar desde JSON (el propio `json` lo rechaza antes), así que no hay un caso alcanzable.
++- Ninguna otra llamada a `math.isfinite()` en `cj_client.py`, `cj_extract.py` o `cj_xlsx.py` recibe enteros: la de `parse_count` (`cj_extract`) y la de `cj_xlsx` se ejecutan solo sobre `float` (comprobado con `10**400`, `-10**400`, `10**4000`, `1e308`, `NaN` e `inf`: sin excepción).
++- `parse_count` (cantidades de inventario) **no tiene cota superior**: un entero enorme (p. ej. `10**400`) o `1e308` en un campo de stock se lee como una cantidad real y se escribe tal cual. No es un `OverflowError` (no se corrigió ni se tocó) pero es el mismo tipo de dato absurdo; si quieres una cota de cordura para los conteos de stock, es una decisión aparte.
++
++## Ambigüedades que NO se resolvieron (dependen de la documentación o de respuestas reales de CJ)
++- Los límites de 10^12 (`pointsInfo`) y de 1 000 000 (precio de flete) **no vienen de CJ**: son cotas de cordura de la herramienta. Si CJ devolviera legítimamente un valor mayor, quedaría tratado como inválido/desconocido (nunca como un valor falso), y habría que ajustar la cota con evidencia real.
++- Tipo y rango reales de `usedToday`/`remaining`/`total`, y moneda y rango reales de `logisticPrice`/`totalPostageFee`: no se han visto respuestas reales.
++- Formato real de `pid`/`vid`; significado de `areaId`/`areaEn`; origen del flete; cómo muestra Microsoft Excel los `.xlsx`; ejecución de **esta** versión en Windows con Python 3.15.2 (la versión de 221 pruebas pasó allí; las rondas 4, 5 y 6 no se han ejecutado). Revisión independiente pendiente.
+diff -ruN -x __pycache__ r6_base_snapshot/INFORME_RONDA5.md r6/cj-catalog-tool-v6-ronda6/INFORME_RONDA5.md
+--- r6_base_snapshot/INFORME_RONDA5.md	2026-12-04 13:03:48.873449732 -0600
++++ r6/cj-catalog-tool-v6-ronda6/INFORME_RONDA5.md	2026-12-04 13:08:35.168530669 -0600
+@@ -1,5 +1,7 @@
+ # Informe de la ronda 5 — v6 (`v6-paqueteA-ronda5`)
+ 
++> **Actualización posterior (el texto original sigue abajo):** el hallazgo adicional de esta ronda (`OverflowError` en `pointsInfo` y en `_valid_price`) se corrigió en la ronda 6 (`INFORME_RONDA6.md`). El recuento de 253 pruebas corresponde solo a la ronda 5; la versión actual tiene 263.
++
+ Copia nueva `cj-catalog-tool-v6-ronda5`, a partir de la ronda 4. v4, su respaldo, v5, el v6 original y la ronda 4: sin cambios (hashes comprobados antes y después). Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas ejecutadas por mí en **Linux, Python 3.13.18**. La versión de 221 pruebas fue ejecutada por el propietario en **Windows, Python 3.15.2** (`OK (skipped=1)`); **ni la ronda 4 ni esta se han ejecutado en Windows** (queda para después de tu revisión independiente). La herramienta **no está validada contra la API real de CJ** y esta ronda **no la declara lista para un piloto**.
+ 
+ ## Estado por hallazgo
+diff -ruN -x __pycache__ r6_base_snapshot/INFORME_RONDA6.md r6/cj-catalog-tool-v6-ronda6/INFORME_RONDA6.md
+--- r6_base_snapshot/INFORME_RONDA6.md	1969-12-31 18:00:00.000000000 -0600
++++ r6/cj-catalog-tool-v6-ronda6/INFORME_RONDA6.md	2026-12-04 13:14:32.537085814 -0600
+@@ -0,0 +1,32 @@
++# Informe de la ronda 6 — v6 (`v6-paqueteA-ronda6`)
++
++Copia nueva `cj-catalog-tool-v6-ronda6`, a partir de la ronda 5 entregada. v4, su respaldo, v5, el v6 original, WinFix y las rondas anteriores: sin cambios (hashes comprobados antes y después). Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas ejecutadas por mí en **Linux, Python 3.13.18**. La versión de 221 pruebas fue ejecutada por el propietario en **Windows, Python 3.15.2** (`OK (skipped=1)`); **las rondas 4, 5 y 6 no se han ejecutado en Windows**. La herramienta **no está validada contra la API real de CJ** y esta ronda **no la declara lista para un piloto**. El alcance se limitó a H-8 y H-9.
++
++## 1. Reproducción antes del parche (ronda 5, sin cambios)
++- `confirmacion_h8_h9_antes.txt`: `check_points_info` con `10**400`, `-10**400` y `10**4000` en `usedToday`/`remaining`/`total` → `OverflowError` sin control, también dentro de `CJClient._record_points_info` (que se ejecuta en **cada** respuesta, antes de clasificarla). `_valid_price` y `classify_freight_response` con `10**400`, `-10**400`, `10**4000` → `OverflowError`; una opción buena junto a una con precio gigante también aborta. Además `1e308` se aceptaba como saldo y como precio.
++- `pruebas_nuevas_contra_ronda5_sin_parche.txt`: las 10 pruebas nuevas ejecutadas contra la ronda 5 sin parche: **fallan las 10** (93 fallos/errores entre subpruebas, 46 `OverflowError`).
++
++## 2. Correcciones implementadas
++| ID | Estado | Resumen |
++|---|---|---|
++| H-8 | **Corregido** | `check_points_info` solo compara (sin `math.isfinite`): número no booleano de 0 a 10^12 (cota de cordura de la herramienta, no de CJ). Inválido → ignorado por completo, saldo **desconocido** (nunca 0 ni inventado), contado como inválido, con aviso; la respuesta se clasifica con normalidad; puntos consumidos, contadores de solicitudes y reintentos idénticos a una ejecución sin `pointsInfo` (probado) |
++| H-9 | **Corregido** | `_valid_price` solo compara: número no booleano de 0 a 1 000 000 (cota de cordura de la herramienta, no de CJ). Precio inválido → `unexpected_shape` con motivo, nunca cotización y nunca 0; se mantiene la separación precio válido (`quoted`, incluido 0) / precio ausente (`unexpected_shape`, "neither … present") / respuesta vacía (`empty_answer`); el resto de variantes y productos se procesa |
++
++Detalle y cambios de comportamiento: `CHANGES_v6_ronda6.md`.
++
++## 3. Pruebas y mutaciones
++- Suite completa: **263 pruebas, OK**, con `-W error`, 0 `ResourceWarning` (`resultado_suite_ronda6.txt`). Eran 253; las 10 nuevas son `test_r6_h8_*` (6) y `test_r6_h9_*` (4). Ninguna prueba anterior se modificó. También se ejecutó **desde el ZIP extraído** (`verificacion_zip.txt`).
++- Mutaciones: 20, **20 detectadas** (`resultado_mutaciones_ronda6.txt`): 8 de H-8 (volver a `math.isfinite`, quitar la cota, subirla a 10^500, aceptar booleanos, leer un `pointsInfo` inválido como saldo 0, hacer que lance excepción, repetir el valor en el mensaje, contarlo como ausente), 8 de H-9 (ídem; coaccionar texto; rechazar el precio 0; aceptar el inválido como cotización) y 4 de rondas anteriores (H-6, H-7, `--max-points`) para comprobar que siguen protegidas.
++- Escáner de `HTTPError`: 0 respuestas abiertas (`resultado_escaner_httperror.txt`).
++- Red: `strace` sobre toda la suite: solo conexiones a `127.0.0.1` (`evidencia_red.txt`).
++- ZIP: sin `output/`, claves, tokens ni temporales; extraído, `sha256sum -c` con 0 fallos (`verificacion_zip.txt`). Manifiestos: `SHA256_entrega.txt` (dentro del ZIP), `SHA256_contenido_del_zip.txt`, `SHA256_entrega_ronda6.txt`.
++- Invariantes: v4, su respaldo, v5, el v6 original y las rondas 4 y 5 sin cambios (`invariantes_v4_v5_v6_ronda4_ronda5.txt`).
++
++## 4. Archivos modificados
++`cj_client.py` y `cj_extract.py` (producción), `tests/test_tool.py`, `README.md`, `CHANGES_v6_ronda5.md` e `INFORME_RONDA5.md` (solo una nota de actualización), `SHA256_entrega.txt`; nuevos: `CHANGES_v6_ronda6.md`, `INFORME_RONDA6.md`. `cj_xlsx.py` y las configuraciones no cambiaron. Los hashes están en `SHA256_entrega_ronda6.txt`, y el diff exacto en `diff_ronda6_solo_cambios.diff`.
++
++## 5. Lo que sigue dependiendo de CJ o de decisiones tuyas
++- Las cotas de 10^12 (`pointsInfo`) y 1 000 000 (precio) las puse yo; CJ no las documenta. Un valor legítimo mayor quedaría como inválido/desconocido (nunca como un valor falso).
++- Tipo y rango reales de `usedToday`/`remaining`/`total` y de `logisticPrice`/`totalPostageFee`: no se han visto respuestas reales.
++- Hallazgos adicionales **sin corregir** (esperan tu autorización; ver `CHANGES_v6_ronda6.md`): `parse_count` no tiene cota superior (un stock de `10**400` se lee como cantidad real); `_valid_vid` es código muerto; tres funciones casi iguales para mensajes seguros de enteros enormes.
++- No se ejecutó esta versión en Windows ni se abrió ningún `.xlsx` en Microsoft Excel. Nada se probó contra la API real.
+diff -ruN -x __pycache__ r6_base_snapshot/README.md r6/cj-catalog-tool-v6-ronda6/README.md
+--- r6_base_snapshot/README.md	2026-12-04 13:03:48.873459546 -0600
++++ r6/cj-catalog-tool-v6-ronda6/README.md	2026-12-04 13:08:35.168036116 -0600
+@@ -81,7 +81,7 @@
+ 
+   "País" y "almacén" son cosas distintas: que CJ diga `US` no basta. `areaId` y `stockId` se guardan en columnas propias; **ninguno se trata como equivalente de `storageId`** (la herramienta no usa `storageId` ni `storageIdList`) y `stockId` nunca entra en una etiqueta de área;
+ - si el formato de inventario no se entiende, el producto aparece con `inventory_parse_ok=False`, `us_inventory_status=unknown_not_interpretable`, la causa en `us_inventory_problem` y la nota "NO conclusion about inventory", nunca como "sin inventario". Los contadores derivados (`us_variant_rows`, `eligible_variants`, `variants_not_queried`) quedan **vacíos** (desconocido); un `0` significa que CJ dijo cero y la herramienta lo leyó bien;
+-- **flete (`enrich_freight.csv`): qué es y qué no es una cotización.** Cada petición de flete deja una fila con `request_body_json` (el cuerpo exacto enviado), `request_start_country` y `request_end_country`, y `quote_status`: `quoted` (lista no vacía en la que **cada** opción es un objeto con `logisticName` de texto no vacío y `logisticPrice`/`totalPostageFee` numérico finito y ≥ 0; el precio texto, vacío, negativo, `NaN`/infinito, booleano o ausente **no** es una cotización; `0` sí se acepta), `empty_answer` (nada: `null`, `[]`, `{}`), `unexpected_shape` (cualquier otra cosa) o `request_failed` (la petición se envió y falló; la fila lo registra y la ejecución se detiene y queda `incomplete`). `quote_problem` dice por qué una respuesta no es una cotización. Solo `quoted` rellena `logisticName`, `logisticAging_raw`, `logisticPrice_usd` y `totalPostageFee`; los demás estados las dejan vacías. La respuesta original completa sigue en `enrich_raw.json`.
++- **flete (`enrich_freight.csv`): qué es y qué no es una cotización.** Cada petición de flete deja una fila con `request_body_json` (el cuerpo exacto enviado), `request_start_country` y `request_end_country`, y `quote_status`: `quoted` (lista no vacía en la que **cada** opción es un objeto con `logisticName` de texto no vacío y `logisticPrice`/`totalPostageFee` numérico finito, ≥ 0 y de **hasta 1 000 000** (límite de cordura de esta herramienta, no una regla de CJ); el precio texto, vacío, negativo, `NaN`/infinito, booleano, enorme (p. ej. `10**400`) o ausente **no** es una cotización y nunca se convierte en 0; `0` sí se acepta), `empty_answer` (nada: `null`, `[]`, `{}`), `unexpected_shape` (cualquier otra cosa) o `request_failed` (la petición se envió y falló; la fila lo registra y la ejecución se detiene y queda `incomplete`). `quote_problem` dice por qué una respuesta no es una cotización. Solo `quoted` rellena `logisticName`, `logisticAging_raw`, `logisticPrice_usd` y `totalPostageFee`; los demás estados las dejan vacías. La respuesta original completa sigue en `enrich_raw.json`.
+   **CJ no identifica desde qué almacén se calculó la cotización**: la petición solo envía el país de origen, la documentación no dice qué almacén usa CJ en ese caso y `storageIdList` no está documentado. Por eso toda fila trae `freight_origin_identified = False` en `enrich_variant_checks.csv` y `origin_warehouse_identified = False`, `usable_for_approval_or_final_margin = False` y una nota, y **la fila de flete no lleva ningún nombre de almacén** (el almacén de `enrich_variant_checks.csv` viene de `queryByVid`, no de esta respuesta). **Una cotización sin origen verificable no sirve para aprobar un producto ni para calcular márgenes definitivos** hasta que CJ confirme el origen por escrito;
+ - si algo falla a mitad (puntos agotados, error de red o de la API), **se conserva todo lo ya obtenido**: `enrich_meta.json` indica `incomplete: true`, el motivo y qué productos no se procesaron. Lo mismo ocurre con `run` (`run_meta.json`). Esto cubre también errores inesperados del propio programa y Ctrl+C. En `run`, si una categoría falla en la página 2 o 3, **se conservan las páginas ya descargadas** y `run_meta.json` marca esa categoría con `complete: false`, `pages_fetched`, `total_pages` y el motivo; si el error es propio de esa categoría, las demás **continúan** (ver "Aislamiento de errores por categoría"). En ambos casos el programa termina con código de salida **3** (0 = completo y verificado, 1 = error antes de obtener datos). **`enrich` también termina con 3 cuando alguna respuesta de inventario o de `queryByVid` es JSON válido pero no se puede interpretar** (`exit_code_reasons: ["uninterpretable_answers"]`, detalle en `uninterpretable_answers`): no se presenta como ejecución limpia. En `run`, el código 3 también significa **paginación sin verificar o respuesta inválida** (ver "Paginación y códigos de salida").
+ 
+@@ -266,7 +266,7 @@
+ Según la documentación de CJ, las respuestas incluyen en el nivel superior (junto a `code`, no dentro de `data`) `pointsInfo` con `usedToday`, `remaining` y `total`, también en la respuesta HTTP 429. Cada respuesta se clasifica así:
+ 
+ - **Ausente:** se continúa con presupuesto **solo local** (`budget_verification: local_only_no_pointsinfo`; el registro final dice `LOCAL ESTIMATE only`). No se inventa nada.
+-- **Inválido** (no es objeto; falta alguno de `usedToday`/`remaining`/`total`; algún valor no es número finito ≥ 0 —booleanos, texto, NaN o infinito se rechazan—; `remaining` > `total`; `usedToday` > `total`): se **ignora por completo**, se registra una advertencia (`invalid pointsInfo`), se guardan hasta 5 muestras tal como llegaron (`points_info_invalid_samples`) y el saldo del servidor queda **desconocido** (`local_only_pointsinfo_invalid` si nunca hubo uno válido).
++- **Inválido** (no es objeto; falta alguno de `usedToday`/`remaining`/`total`; algún valor no es un número de **0 a 10^12** (límite de cordura de esta herramienta, no una regla de CJ) —booleanos, texto, `null`, listas, objetos, NaN, infinito, negativos y enteros enormes como `10**400` se rechazan sin error—; `remaining` > `total`; `usedToday` > `total`): se **ignora por completo**, se registra una advertencia (`invalid pointsInfo`), se guardan hasta 5 muestras tal como llegaron (`points_info_invalid_samples`) y el saldo del servidor queda **desconocido** (`local_only_pointsinfo_invalid` si nunca hubo uno válido).
+ - **Válido:** se conserva tal como llega (primera y última en `points_info_first` / `points_info_last`) y se cuentan las respuestas válidas, ausentes e inválidas.
+ 
+ Reglas de uso:
+@@ -278,7 +278,7 @@
+ 
+ ## Qué NO está verificado (léelo antes de fiarte de los datos)
+ 
+-- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (253 en esta versión; todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Estado de ejecución: Linux / Python 3.13.18 (ejecutado por mí): **253 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 5, 253 pruebas) todavía no se ha ejecutado en Windows.** Nada de esto valida la herramienta contra la API real de CJ.
++- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (263 en esta versión; todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Estado de ejecución: Linux / Python 3.13.18 (ejecutado por mí): **263 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 6, 263 pruebas) todavía no se ha ejecutado en Windows.** Nada de esto valida la herramienta contra la API real de CJ.
+ - **El sobre de las respuestas se exige estricto y no se ha visto uno real:** una respuesta HTTP 2xx solo se acepta si `code` es el **entero** 200 o `result` es el booleano `true`, y ninguno de los dos que estén presentes puede ser `null`, texto, decimal (`200.0`), ni contradecir al otro (`{"code": 200, "result": null}`, `{"code": "200"}`, `{"result": "true"}`, `{"code": null}` no son éxito). La documentación pública de CJ describe `code` como entero y `result` como booleano y no encontré nada que lo contradiga, pero **si la API real los enviara de otra forma, la herramienta se detendría ya en la autenticación (0 puntos)** en lugar de interpretar datos.
+ - **El formato real de `totalPages` no se ha observado.** Si CJ lo envía como texto o lo omite, la herramienta marcará `pagination_unverified` (fallo seguro) y terminará con código 3 en lugar de adivinar.
+ - El campo `variantInventories` de Product List V2 está descrito solo como "cadena JSON". El parser espera la misma forma que documenta el endpoint de inventario por producto; si CJ usa otra, verás `needs_review` y podrás leer el dato original en `products_raw.json`.
+@@ -296,7 +296,7 @@
+ py -W error -m unittest discover -s tests -v
+ ```
+ 
+-Resultado actual: Linux / Python 3.13.18 (ejecutado por mí): **253 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 5, 253 pruebas) todavía no se ha ejecutado en Windows.** Las pruebas no hacen ninguna conexión externa (ver el protector de red más abajo) ni usan credenciales reales. La lectura de los `.xlsx` con openpyxl es opcional (se omite si no está instalado); **no se probó con Microsoft Excel**.
++Resultado actual: Linux / Python 3.13.18 (ejecutado por mí): **263 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 6, 263 pruebas) todavía no se ha ejecutado en Windows.** Las pruebas no hacen ninguna conexión externa (ver el protector de red más abajo) ni usan credenciales reales. La lectura de los `.xlsx` con openpyxl es opcional (se omite si no está instalado); **no se probó con Microsoft Excel**.
+ 
+ Contenido de la entrega: `cj_client.py`, `cj_extract.py`, `cj_xlsx.py`, `tests/test_tool.py`, `config.example.json`, `.gitignore`, `config.json` (los límites 2 páginas / 3500 puntos, sin claves), `README.md`, los `CHANGES_*.md`, `INFORME_RONDA4.md` y `SHA256_entrega.txt` (hashes de cada archivo que contiene el ZIP). No incluye carpetas `output/` ni registros de ejecuciones anteriores.
+ 
+diff -ruN -x __pycache__ r6_base_snapshot/SHA256_entrega.txt r6/cj-catalog-tool-v6-ronda6/SHA256_entrega.txt
+--- r6_base_snapshot/SHA256_entrega.txt	2026-12-04 13:03:48.873484992 -0600
++++ r6/cj-catalog-tool-v6-ronda6/SHA256_entrega.txt	2026-12-04 13:16:33.865090153 -0600
+@@ -7,14 +7,16 @@
+ f91d5fdedf62d1d3569523984b60ac3237bcbc441472b0885d071528b59ab001  CHANGES_v6_ronda2.md
+ dda86132915b101df0fde31df21003e400ccfee20d3f919874be88d20ee8a8df  CHANGES_v6_ronda3.md
+ 114959dae1e55146b550aeb13f65a656688b48142aa58f345bcf826887cb9f3b  CHANGES_v6_ronda4.md
+-bcf5a521faf51004f211de4768a0e138100f900077a981eeeab231dfdfc468dc  CHANGES_v6_ronda5.md
++cd237866fa76ca66d28edf60ff55dea58b7f3b7a1beff5167e2ad34a10ab048c  CHANGES_v6_ronda5.md
++86d1bd22f3d56d70eb52090f12eabccdd316472b4db77ec071c08aca10226eb9  CHANGES_v6_ronda6.md
+ f265c7147e477134f7238ca1e29b0c5d4acbcf6f3837d99a61c333a4ef838bca  INFORME_RONDA3.md
+ ba2f7ebaf3d44b83d4b038ca6db4dc24818c3f0c7694d283a94c4063ab50e72c  INFORME_RONDA4.md
+-4c4cd0c3946cae3aa41a774b846f2571c576071623fb1cb343f47a5ef02d4121  INFORME_RONDA5.md
+-6b1d08f6474355246ae1e5ad5ae97373b442edd7324eaf111a0472ce0fa8d3ec  README.md
+-dc525627e7ffb2117719305cf34e155429ba0fec1394b5ba3473dc824a53e835  cj_client.py
+-61b7dc7b0462b4acd421d924074e1ae95d0186998d733f9d190ce7b86c057ea9  cj_extract.py
++ce0b15478cbae78843218a5fefa97d894e998ccb092a2031b00adc5a2e0c7706  INFORME_RONDA5.md
++b2bcbc34fa9d9cd7c2b7b584a3666f22e0696f159c7a5c9bc28c8f3d7d12daac  INFORME_RONDA6.md
++dff35731ed9f5057c31aecbdf9d9fe08254e353c47ecc5879a9f6619154823f2  README.md
++81e9af466e624edcd414a57cb803ff3244161d5c779347b3f9b60f48a256354a  cj_client.py
++7cbf7b48f48f92733381d8c7ae6f1e691412aeb16c2584c8e97757c91c801bb8  cj_extract.py
+ 412736b4052d4cb04ac43f1eac6ea59b37cc3a90f5367cf9c15b6ff18e04c7cb  cj_xlsx.py
+ 3220261fefd3c22abd99ea2bb85608e3d2eee12a491c894c5af1271495b7c606  config.example.json
+ dcf0d5d1439da278078382b3410711ed3622ba36cfb692f6694ed882e92acb29  config.json
+-9d3f89a4ecfd11a692cbe798fa06f8c12647ffe562ed2010900d714a261b7865  tests/test_tool.py
++8857caf6a086aaee95a630ad72f4e9e19783da5be32e699073a193e8cf9cab39  tests/test_tool.py
+diff -ruN -x __pycache__ r6_base_snapshot/cj_client.py r6/cj-catalog-tool-v6-ronda6/cj_client.py
+--- r6_base_snapshot/cj_client.py	2026-12-04 13:03:48.873492857 -0600
++++ r6/cj-catalog-tool-v6-ronda6/cj_client.py	2026-12-04 13:05:03.331065330 -0600
+@@ -193,17 +193,32 @@
+     return isinstance(v, (int, float)) and not isinstance(v, bool)
+ 
+ 
++POINTS_INFO_MAX_VALUE = 10 ** 12   # sanity bound of this tool for any pointsInfo number, NOT a CJ rule
++
++
++def _value_text(v):
++    """repr() of a value for a message, without ever raising (repr of an integer of thousands of digits can)."""
++    if isinstance(v, int) and not isinstance(v, bool) and v.bit_length() > 64:
++        return f"an integer of {v.bit_length()} bits"
++    return repr(v)
++
++
+ def check_points_info(info):
+     """Strict validation of CJ's documented pointsInfo {usedToday, remaining, total}. Returns (ok, problems).
+-    Anything that does not meet every rule is IGNORED (never partially used)."""
++    Anything that does not meet every rule is IGNORED (never partially used): the server balance then stays
++    UNKNOWN, it is never read as 0 or guessed. Each field must be a (non-boolean) int or float from 0 to
++    POINTS_INFO_MAX_VALUE. The checks only COMPARE, so no value can raise: math.isfinite(10**400) raised
++    OverflowError (Python converts the int to float), NaN fails every comparison and +/-inf is outside the range.
++    The bound is a sanity limit of this tool; the documentation of CJ states none."""
+     if not isinstance(info, dict):
+-        return False, [f"pointsInfo is not an object: {info!r}"]
++        return False, [f"pointsInfo is not an object: {_value_text(info)}"]
+     problems = []
+     for key in ("usedToday", "remaining", "total"):
+         if key not in info:
+             problems.append(f"{key} is missing")
+-        elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+-            problems.append(f"{key} is not a finite non-negative number: {info[key]!r}")
++        elif not (_is_number(info[key]) and 0 <= info[key] <= POINTS_INFO_MAX_VALUE):
++            problems.append(f"{key} is not a finite non-negative number up to {POINTS_INFO_MAX_VALUE}: "
++                            f"{_value_text(info[key])}")
+     if not problems:
+         if info["remaining"] > info["total"]:
+             problems.append("remaining is greater than total")
+diff -ruN -x __pycache__ r6_base_snapshot/cj_extract.py r6/cj-catalog-tool-v6-ronda6/cj_extract.py
+--- r6_base_snapshot/cj_extract.py	2026-12-04 13:03:48.873507704 -0600
++++ r6/cj-catalog-tool-v6-ronda6/cj_extract.py	2026-12-04 13:05:03.332487731 -0600
+@@ -37,7 +37,7 @@
+                  "days are not specified by the docs, and they do not include a documented order-processing "
+                  "time. Require written supplier/CJ confirmation before approving any product.")
+ 
+-TOOL_VERSION = "v6-paqueteA-ronda5"
++TOOL_VERSION = "v6-paqueteA-ronda6"
+ # Error isolation: how many categories may end with an error that belongs to the category itself before the
+ # whole run stops (a systemic change in CJ's answers would otherwise cost one page per category).
+ ISOLATED_FAILURE_LIMIT = 3
+@@ -1510,8 +1510,22 @@
+     return "", problems
+ 
+ 
++MAX_FREIGHT_PRICE = 10 ** 6   # USD; sanity bound of this tool for a shipping price, NOT a CJ rule
++
++
++def _price_text(v):
++    """repr() of a value for a message, without ever raising (repr of an integer of thousands of digits can)."""
++    if isinstance(v, int) and not isinstance(v, bool) and v.bit_length() > 64:
++        return f"an integer of {v.bit_length()} bits"
++    return repr(v)
++
++
+ def _valid_price(v):
+-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
++    """A usable shipping price: a (non-boolean) int or float from 0 to MAX_FREIGHT_PRICE. It only COMPARES, so no
++    value can raise: math.isfinite(10**400) raised OverflowError (Python converts the int to float), NaN fails every
++    comparison and +/-inf is outside the range. Nothing is coerced: a price written as text is not a price, and an
++    invalid price is never turned into 0."""
++    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= MAX_FREIGHT_PRICE
+ 
+ 
+ def _freight_option_problem(o, i):
+@@ -1525,14 +1539,14 @@
+         return f"option {i}: neither logisticPrice nor totalPostageFee is present"
+     for k in present:
+         if not _valid_price(o[k]):
+-            return f"option {i}: {k} is not a finite, non-negative number ({o[k]!r})"
++            return f"option {i}: {k} is not a finite, non-negative number up to {MAX_FREIGHT_PRICE} ({_price_text(o[k])})"
+     return ""
+ 
+ 
+ def classify_freight_response(data):
+     """(status, options, problem). `quoted`: a non-empty list in which EVERY option is an object with a carrier
+-    name (non-empty text) and a price that is a finite, non-negative NUMBER (logisticPrice and/or totalPostageFee;
+-    a price written as text, empty, negative, infinite or NaN is not a price). `empty_answer`: nothing came back
++    name (non-empty text) and a price that is a finite, non-negative NUMBER up to MAX_FREIGHT_PRICE (logisticPrice and/or totalPostageFee;
++    a price written as text, empty, negative, infinite, NaN or absurdly large is not a price). `empty_answer`: nothing came back
+     (null, [], {} or ''). `unexpected_shape`: anything else, with the first problem found. Only `quoted` yields
+     quote rows. A price of exactly 0 is a valid number (CJ also lists free shipping)."""
+     if data is None or data == [] or data == {} or data == "":
+diff -ruN -x __pycache__ r6_base_snapshot/tests/test_tool.py r6/cj-catalog-tool-v6-ronda6/tests/test_tool.py
+--- r6_base_snapshot/tests/test_tool.py	2026-12-04 13:03:48.873643966 -0600
++++ r6/cj-catalog-tool-v6-ronda6/tests/test_tool.py	2026-12-04 13:07:01.413861201 -0600
+@@ -3100,16 +3100,16 @@
+ 
+     # ---- M-1 / M-3 ---------------------------------------------------------------------------------------------
+     def test_version_is_the_v6_package_in_every_metadata_file(self):
+-        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda5")
++        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda6")
+         self.run_cli("run", "--dry-run")
+         self.run_cli("enrich", "--ids", "C-KIT-P1")
+         self.run_cli("run")
+         for prefix, name in (("run", "run_meta.json"), ("enrich", "enrich_meta.json")):
+             meta = read_json(os.path.join(self.latest(prefix), name))
+-            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda5",) * 2)
++            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda6",) * 2)
+         dry = [d for d in os.listdir(self.tmp) if d.startswith("run_") and
+                os.path.exists(os.path.join(self.tmp, d, "dry_run_plan.json"))]
+-        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda5")
++        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda6")
+ 
+     def test_max_variants_default_is_three_and_what_is_not_queried_is_reported(self):
+         stock = [vrow(f"M-V{i}", "US", 5) for i in range(5)]
+@@ -4476,6 +4476,224 @@
+         self.assertEqual(a([vrow("0042", "US", 2)], "US")["rows"][0]["vid"], "0042")
+ 
+ 
++    # ======================================================================================================
++    # RONDA 6. H-8: huge integers in pointsInfo (cj_client). H-9: huge integers in _valid_price (cj_extract).
++    # ======================================================================================================
++    GOOD_POINTS_INFO = {"usedToday": 5, "remaining": 95, "total": 100}
++    BAD_POINTS_VALUES = [10 ** 400, -10 ** 400, 10 ** 4000, -10 ** 4000, 2 ** 64, -2 ** 64, 10 ** 12 + 1, -1, -0.5,
++                         1e308, -1e308, sys.float_info.max, float("nan"), float("inf"), float("-inf"), True, False,
++                         "95", "", "nan", None, [95], [], {"a": 1}, {}, (), (95,), b"95", 1 + 0j, object()]
++
++    def test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number(self):
++        for key in ("usedToday", "remaining", "total"):
++            for value in self.BAD_POINTS_VALUES:
++                with self.subTest(key=key, value=repr(value)[:40]):
++                    info = dict(self.GOOD_POINTS_INFO, **{key: value})
++                    # an OverflowError (or any exception) would fail the test: nothing but a verdict is allowed
++                    ok, problems = cj_client.check_points_info(info)
++                    self.assertFalse(ok)
++                    self.assertTrue(any(key in p for p in problems), problems)
++                    self.assertTrue(all(len(p) < 300 for p in problems), "a huge integer must not be echoed back")
++        for not_an_object in (10 ** 400, 10 ** 4000, "x", None, [], [1], 5, True, 1.5, float("nan")):
++            with self.subTest(info=repr(not_an_object)[:30]):
++                ok, problems = cj_client.check_points_info(not_an_object)
++                self.assertFalse(ok)
++                self.assertTrue(problems)
++        for missing in ("usedToday", "remaining", "total"):
++            self.assertFalse(cj_client.check_points_info({k: v for k, v in self.GOOD_POINTS_INFO.items()
++                                                          if k != missing})[0])
++
++    def test_r6_h8_valid_values_and_the_limits_are_still_accepted(self):
++        top = cj_client.POINTS_INFO_MAX_VALUE
++        self.assertEqual(top, 10 ** 12)
++        for info in ({"usedToday": 0, "remaining": 0, "total": 0}, self.GOOD_POINTS_INFO,
++                     {"usedToday": 0.5, "remaining": 99.5, "total": 100.0},
++                     {"usedToday": 1, "remaining": 2.5, "total": 3.5}, {"usedToday": -0.0, "remaining": 1, "total": 1},
++                     {"usedToday": 0, "remaining": top, "total": top}, {"usedToday": top, "remaining": 0, "total": top},
++                     {"usedToday": 0, "remaining": float(top), "total": top}):
++            with self.subTest(info=info):
++                self.assertEqual(cj_client.check_points_info(info), (True, []))
++        # the relations between the fields are still enforced, and the bound itself is exclusive of top + 1
++        self.assertFalse(cj_client.check_points_info({"usedToday": 1, "remaining": 500, "total": 100})[0])
++        self.assertFalse(cj_client.check_points_info({"usedToday": 500, "remaining": 1, "total": 100})[0])
++        self.assertFalse(cj_client.check_points_info({"usedToday": 0, "remaining": top + 1, "total": top + 1})[0])
++        self.assertFalse(cj_client.check_points_info({"usedToday": 0, "remaining": top + 0.5, "total": top + 1})[0])
++
++    def _drive_client(self, raw):
++        """Three calls (login, getCategory, listV2) against the local server; `raw` replaces the whole pointsInfo
++        value in every answer (None: the server sends none)."""
++        State.emit_points, State.points_info_raw = raw is not None, raw
++        c = self.flaky_client(1000)
++        data = c.get("product/getCategory")
++        listing = c.get("product/listV2", self.LIST_PARAMS)
++        return c, data, listing
++
++    def test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else(self):
++        base, base_data, base_listing = self._drive_client(None)                 # the same calls with no pointsInfo
++        reference = (base.calls, base.points_used, dict(base.outcomes), dict(base.points_by_outcome))
++        for value in (10 ** 400, -10 ** 400, 10 ** 4000, 1e308, float("nan"), float("inf"), float("-inf"), True,
++                      "95", None, [95], {"a": 1}):
++            for where in ("remaining", "usedToday", "total"):
++                with self.subTest(where=where, value=repr(value)[:30]):
++                    State.list_calls = 0
++                    raw = dict(self.GOOD_POINTS_INFO, **{where: value})
++                    with self.assertLogs("cj", level="WARNING") as logs:
++                        c, data, listing = self._drive_client(raw)             # no exception reaches the caller
++                    self.assertTrue(any("invalid pointsInfo" in m for m in logs.output))
++                    self.assertIsNotNone(data)                                  # the valid answer is classified normally
++                    self.assertIsNotNone(listing)
++                    self.assertEqual(data, base_data)
++                    self.assertEqual(listing, base_listing)
++                    self.assertIsNone(c.server_remaining)                       # unknown: not 0, not invented
++                    self.assertEqual(c.points_info_valid, 0)
++                    self.assertGreaterEqual(c.points_info_invalid, 2)
++                    summary = c.points_summary()
++                    self.assertEqual(summary["budget_verification"], "local_only_pointsinfo_invalid")
++                    for key in ("points_info_first", "points_info_last", "server_remaining_last_numeric",
++                                "server_used_today_change_first_to_last", "difference_server_minus_local",
++                                "server_change_exceeds_local_change"):
++                        self.assertIsNone(summary[key], key)
++                    self.assertEqual(summary["points_info_invalid_samples"][0]["raw"][where]
++                                     if not isinstance(value, float) or value == value else 0,
++                                     value if not isinstance(value, float) or value == value else 0)
++                    json.dumps(summary)                                         # the summary can still be written
++                    # points consumed, request counters and outcomes: exactly those of the run without pointsInfo
++                    self.assertEqual((c.calls, c.points_used, dict(c.outcomes), dict(c.points_by_outcome)), reference)
++
++    def test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance(self):
++        c = self.flaky_client(1000)
++        State.emit_points = True
++        c.get("product/getCategory")
++        self.assertEqual(c.server_remaining, 50000)
++        State.points_info_raw = {"usedToday": 0, "remaining": 10 ** 400, "total": 10 ** 400}
++        with self.assertLogs("cj", level="WARNING"):
++            c.get("product/getCategory")
++        self.assertIsNone(c.server_remaining)
++        self.assertEqual((c.points_info_valid, c.points_info_invalid), (1, 1))
++
++    def test_r6_h8_the_largest_accepted_balance_is_recorded_and_does_not_raise_the_local_budget(self):
++        top = cj_client.POINTS_INFO_MAX_VALUE
++        State.emit_points, State.points_info_raw = True, {"usedToday": 0, "remaining": top, "total": top}
++        c = self.flaky_client(60)                                  # local budget: one list page (50) fits, two do not
++        c.get("product/listV2", self.LIST_PARAMS)
++        self.assertEqual(c.server_remaining, top)
++        self.assertEqual(c.points_summary()["budget_verification"], "local_and_cj_reported")
++        with self.assertRaises(BudgetReached):
++            c.get("product/listV2", self.LIST_PARAMS)               # CJ's huge balance never raises max_points
++
++    def test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it(self):
++        self.assertEqual(self.run_cli("run"), 0)                       # reference run: the server sends no pointsInfo
++        ref_out = self.latest("run")
++        ref_meta = read_json(os.path.join(ref_out, "run_meta.json"))
++        ref_rows = read_csv(os.path.join(ref_out, "products.csv"))
++        for d in os.listdir(self.tmp):                                 # (the second run must find its own folder)
++            if d.startswith("run_"):
++                os.rename(os.path.join(self.tmp, d), os.path.join(self.tmp, "ref_" + d))
++        State.list_calls = State.stock_calls = 0
++        State.emit_points, State.points_info_raw = True, {"usedToday": 10 ** 400, "remaining": 10 ** 400,
++                                                          "total": -10 ** 400}
++        self.assertEqual(self.run_cli("run"), 0)
++        out = self.latest("run")
++        meta = read_json(os.path.join(out, "run_meta.json"))
++        self.assertEqual(read_csv(os.path.join(out, "products.csv")), ref_rows)               # same products, same rows
++        self.assertEqual(len(ref_rows), 250 - 27)                                             # (as test_run_paginates...)
++        self.assertEqual(meta["dropped_by_reason"], ref_meta["dropped_by_reason"])
++        pts, ref_pts = meta["points"], ref_meta["points"]
++        self.assertEqual((pts["responses_with_valid_points_info"], pts["budget_verification"]),
++                         (0, "local_only_pointsinfo_invalid"))
++        self.assertGreater(pts["responses_with_invalid_points_info"], 0)
++        self.assertIsNone(pts["server_remaining_last_numeric"])
++        self.assertEqual(pts["points_local_estimate"], ref_pts["points_local_estimate"])      # points consumed: identical
++        self.assertEqual(pts["requests"], ref_pts["requests"])                                # request counters: identical
++
++    # ---- H-9: prices -----------------------------------------------------------------------------------------
++    BAD_PRICES = [10 ** 400, -10 ** 400, 10 ** 4000, -10 ** 4000, 2 ** 64, -2 ** 64, 10 ** 9, 10 ** 6 + 1, 1000000.01,
++                  1e308, -1e308, sys.float_info.max, float("nan"), float("inf"), float("-inf"), -1, -0.01, -5e-324,
++                  True, False, "4.2", "", "N/A", "nan", [4.2], [], {"a": 1}, {}, (4.2,), b"4.2", 1 + 0j, object()]
++    GOOD_PRICES = [0, 0.0, -0.0, 5e-324, 0.01, 4.2, 9.99, 1, 100, 999999.99, 10 ** 6, 1e6, 10 ** 6 * 1.0]
++
++    def test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value(self):
++        self.assertEqual(cj_extract.MAX_FREIGHT_PRICE, 10 ** 6)
++        for value in self.BAD_PRICES:
++            with self.subTest(bad=repr(value)[:40]):
++                self.assertIs(cj_extract._valid_price(value), False)    # False, not an exception, not a truthy value
++        for value in self.GOOD_PRICES:
++            with self.subTest(good=value):
++                self.assertIs(cj_extract._valid_price(value), True)
++
++    def test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why(self):
++        cf = cj_extract.classify_freight_response
++        good = {"logisticName": "USPS", "logisticPrice": 4.2}
++        for field in ("logisticPrice", "totalPostageFee"):
++            for value in self.BAD_PRICES:
++                for data in ([{"logisticName": "X", field: value}],
++                             [dict(good), {"logisticName": "Y", field: value}],            # a good option, then a bad one
++                             [{"logisticName": "Y", field: value}, dict(good)]):           # a bad one, then a good one
++                    with self.subTest(field=field, value=repr(value)[:30], options=len(data)):
++                        status, options, problem = cf(data)
++                        self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
++                        self.assertIn("is not a finite, non-negative number", problem)
++                        self.assertLess(len(problem), 300)                                 # a huge integer is not echoed
++        # `None` is an ABSENT price (not an invalid one): a different problem, or a quote if the other price is valid
++        status, _, problem = cf([{"logisticName": "X"}])
++        self.assertEqual(status, "unexpected_shape")
++        self.assertIn("neither logisticPrice nor totalPostageFee is present", problem)
++        self.assertEqual(cf([{"logisticName": "X", "logisticPrice": None, "totalPostageFee": 3}])[0], "quoted")
++        for empty in (None, [], {}, ""):
++            self.assertEqual(cf(empty)[0], "empty_answer")
++        for value in self.GOOD_PRICES:
++            with self.subTest(good=value):
++                self.assertEqual(cf([{"logisticName": "USPS", "logisticPrice": value}])[0], "quoted")
++                self.assertEqual(cf([{"logisticName": "USPS", "totalPostageFee": value}])[0], "quoted")
++
++    def test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues(self):
++        cases = {"P-BIG": [{"logisticName": "USPS", "logisticPrice": 10 ** 400}],
++                 "P-NEGBIG": [{"logisticName": "USPS", "logisticPrice": -10 ** 400}],
++                 "P-FLOAT": [{"logisticName": "USPS", "totalPostageFee": 1e308}],
++                 "P-OVER": [{"logisticName": "USPS", "logisticPrice": 10 ** 6 + 1}],
++                 "P-ABSENT": [{"logisticName": "USPS"}],
++                 "P-OK": [{"logisticName": "USPS", "logisticPrice": 4.2, "logisticAging": "3-5"}],
++                 "P-FEE": [{"logisticName": "UPS", "totalPostageFee": 3}],
++                 "P-FREE": [{"logisticName": "USPS", "logisticPrice": 0}],
++                 "P-LIMIT": [{"logisticName": "USPS", "logisticPrice": 10 ** 6}]}
++        rc, out, prod, checks = self._enrich_rows("H9", [vrow(v, "US", 5) for v in cases],
++                                                  {v: [dict(self.US_ROW)] for v in cases}, freight=cases)
++        self.assertEqual(rc, 0)
++        by_vid = {r["vid"]: r for r in read_csv(os.path.join(out, "enrich_freight.csv"))}
++        self.assertEqual(set(by_vid), set(cases))                          # every variant has its row: nothing stopped
++        for vid in ("P-BIG", "P-NEGBIG", "P-FLOAT", "P-OVER", "P-ABSENT"):
++            row = by_vid[vid]
++            self.assertEqual((row["quote_status"], row["logisticPrice_usd"], row["totalPostageFee"],
++                              row["logisticName"]), ("unexpected_shape", "", "", ""), vid)
++            self.assertTrue(row["quote_problem"], vid)
++            self.assertEqual(checks[vid]["freight_status"], "no_valid_quote", vid)
++        self.assertIn("neither", by_vid["P-ABSENT"]["quote_problem"])                       # absent != invalid
++        for vid in ("P-BIG", "P-NEGBIG", "P-FLOAT", "P-OVER"):
++            self.assertIn("is not a finite, non-negative number", by_vid[vid]["quote_problem"], vid)
++        for vid, price, fee in (("P-OK", "4.2", ""), ("P-FEE", "", "3"), ("P-FREE", "0", ""), ("P-LIMIT", "1000000", "")):
++            self.assertEqual((by_vid[vid]["quote_status"], by_vid[vid]["logisticPrice_usd"],
++                              by_vid[vid]["totalPostageFee"]), ("quoted", price, fee), vid)
++            self.assertEqual(checks[vid]["freight_status"], "quoted", vid)
++        self.assertEqual((prod["freight_quotes"], prod["freight_responses_without_quote"]), ("4", "5"))
++        raw = read_json(os.path.join(out, "enrich_raw.json"))["H9"]["freight"]
++        self.assertEqual(len(raw), len(cases))                              # every response is kept as received
++
++    def test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product(self):
++        us = [dict(self.US_ROW)]
++        self.hook_for(stock={"H9-A": {"inventories": [], "variantInventories": [vrow("A-V1", "US", 5)]},
++                             "H9-B": {"inventories": [], "variantInventories": [vrow("B-V1", "US", 5)]}},
++                      query={"A-V1": us, "B-V1": us},
++                      freight={"A-V1": [{"logisticName": "USPS", "logisticPrice": 10 ** 400}],
++                               "B-V1": [{"logisticName": "USPS", "logisticPrice": 6.5}]})
++        self.assertEqual(self.run_cli("enrich", "--ids", "H9-A,H9-B", "--zips", "10001"), 0)
++        rows = {r["cj_product_id"]: r for r in read_csv(os.path.join(self.latest("enrich"), "enrich_freight.csv"))}
++        self.assertEqual((rows["H9-A"]["quote_status"], rows["H9-A"]["logisticPrice_usd"]), ("unexpected_shape", ""))
++        self.assertEqual((rows["H9-B"]["quote_status"], rows["H9-B"]["logisticPrice_usd"]), ("quoted", "6.5"))
++        meta = read_json(os.path.join(self.latest("enrich"), "enrich_meta.json"))
++        self.assertEqual(meta["requested_ids"], ["H9-A", "H9-B"])
++        self.assertFalse(meta["incomplete"])
++
++
+ class Trap:
+     """A local TCP listener posing as a proxy. It records every connection made to it and never answers. Its
+     port is NOT registered with allow_local_server(), so the guard must refuse to connect to it."""

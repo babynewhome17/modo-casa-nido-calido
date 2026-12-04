@@ -1,0 +1,124 @@
+H8-a original bug: math.isfinite() on the pointsInfo numbers (OverflowError for huge ints)
+   detected: YES  (Ran 263 tests in 17.575s / FAILED (failures=7, errors=22))
+      ERROR: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+      FAIL: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it
+      FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      (+2 more)
+H8-b no upper bound on pointsInfo numbers (huge ints and +inf accepted as a balance)
+   detected: YES  (Ran 263 tests in 17.169s / FAILED (failures=13))
+      FAIL: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+      FAIL: test_r6_h8_valid_values_and_the_limits_are_still_accepted
+H8-c bound raised to 10**500 (10**400 accepted as a balance)
+   detected: YES  (Ran 263 tests in 17.589s / FAILED (failures=84))
+      FAIL: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+      FAIL: test_r6_h8_valid_values_and_the_limits_are_still_accepted
+H8-d booleans accepted as numbers in pointsInfo
+   detected: YES  (Ran 263 tests in 17.865s / FAILED (failures=6, errors=1))
+      ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      FAIL: test_invalid_points_info_is_ignored_with_a_warning_and_balance_unknown
+      FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+H8-e an invalid pointsInfo is read as a balance of 0 (instead of unknown)
+   detected: YES  (Ran 263 tests in 18.404s / FAILED (failures=14, errors=36))
+      ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      FAIL: test_invalid_points_info_is_ignored_with_a_warning_and_balance_unknown
+      FAIL: test_malformed_points_info_is_kept_raw_and_never_used_to_stop
+      FAIL: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      FAIL: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it
+H8-f an invalid pointsInfo interrupts the classification of the response (raises)
+   detected: YES  (Ran 263 tests in 18.028s / FAILED (failures=2, errors=48))
+      ERROR: test_invalid_points_info_is_ignored_with_a_warning_and_balance_unknown
+      ERROR: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+      FAIL: test_malformed_points_info_is_kept_raw_and_never_used_to_stop
+      FAIL: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it
+H8-g the invalid-pointsInfo message echoes the value with repr() (huge integer in the message)
+   detected: YES  (Ran 263 tests in 18.066s / FAILED (failures=12))
+      FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+H8-h an invalid pointsInfo is counted as missing (counters change)
+   detected: YES  (Ran 263 tests in 17.083s / FAILED (failures=50))
+      FAIL: test_invalid_points_info_is_ignored_with_a_warning_and_balance_unknown
+      FAIL: test_malformed_points_info_is_kept_raw_and_never_used_to_stop
+      FAIL: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+      FAIL: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it
+      FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+H9-a original bug: math.isfinite() on the price (OverflowError for huge ints)
+   detected: YES  (Ran 263 tests in 17.958s / FAILED (failures=44, errors=28))
+      ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      ERROR: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      (+1 more)
+H9-b no upper bound on the price (huge ints, 1e308 and +inf are a quote)
+   detected: YES  (Ran 263 tests in 18.842s / FAILED (failures=67))
+      FAIL: test_r2_h3_an_invalid_price_never_produces_a_quoted_row_end_to_end
+      FAIL: test_r2_h3_freight_prices_and_carriers_are_validated_before_a_quote_is_declared
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      (+1 more)
+H9-c price bound raised to 10**500 (10**400 is a quote)
+   detected: YES  (Ran 263 tests in 17.687s / FAILED (failures=195))
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      FAIL: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+H9-d booleans accepted as a price
+   detected: YES  (Ran 263 tests in 16.902s / FAILED (failures=15))
+      FAIL: test_r2_h3_freight_prices_and_carriers_are_validated_before_a_quote_is_declared
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      FAIL: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+H9-e an invalid price is not rejected (the option is a quote)
+   detected: YES  (Ran 263 tests in 17.510s / FAILED (failures=196))
+      FAIL: test_r2_h3_an_invalid_price_never_produces_a_quoted_row_end_to_end
+      FAIL: test_r2_h3_freight_prices_and_carriers_are_validated_before_a_quote_is_declared
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+H9-f the invalid-price message echoes the value with repr()
+   detected: YES  (Ran 263 tests in 16.920s / FAILED (failures=24))
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+H9-g a price written as text is coerced
+   detected: YES  (Ran 263 tests in 17.654s / FAILED (failures=31, errors=28))
+      ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      ERROR: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+      FAIL: test_r2_h3_freight_prices_and_carriers_are_validated_before_a_quote_is_declared
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+      (+2 more)
+H9-h a price of exactly 0 stops being valid (free shipping)
+   detected: YES  (Ran 263 tests in 17.732s / FAILED (failures=8))
+      FAIL: test_r2_h3_freight_prices_and_carriers_are_validated_before_a_quote_is_declared
+      FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+      FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+      FAIL: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+H7-a min_interval: math.isfinite() on any number
+   detected: YES  (Ran 263 tests in 17.980s / FAILED (errors=12))
+      ERROR: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      ERROR: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      ERROR: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H6-b id_problem trims the value again
+   detected: YES  (Ran 263 tests in 11.310s / FAILED (failures=29))
+      FAIL: test_r3_c_identical_repeats_of_a_vid_are_counted_once
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request
+      FAIL: test_r5_h6_catalog_and_enrich_agree_on_every_character
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+      (+2 more)
+H6-c --ids-file split with str.splitlines()
+   detected: YES  (Ran 263 tests in 18.464s / FAILED (failures=19))
+      FAIL: test_r5_h6_outer_whitespace_is_never_trimmed_in_the_catalog_and_trimmed_explicitly_in_enrich
+      FAIL: test_r5_h6_tabs_controls_invisible_characters_and_line_separators_are_refused_everywhere
+R4-1 --max-points can raise the configured budget
+   detected: YES  (Ran 263 tests in 18.469s / FAILED (failures=3))
+      FAIL: test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request
+
+mutations: 20; not detected: 0

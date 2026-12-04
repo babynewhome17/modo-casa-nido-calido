@@ -1,0 +1,1537 @@
+E2026-12-04 13:14:58,502 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+F2026-12-04 13:14:58,549 INFO Authenticated (token held in memory only).
+EEEEEEEEEFEEEEEEEEEEEEFFFFEE2026-12-04 13:14:58,840 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+F2026-12-04 13:14:58,853 INFO Effective limits: max_points=15000 (source: config_file; config file: 15000; absolute ceiling 50000), max_pages_per_category=10 (source: config_file; absolute ceiling 600).
+FEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFE
+======================================================================
+ERROR: test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance (test_tool.ToolTests.test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4570, in test_r6_h8_a_later_invalid_points_info_does_not_keep_an_earlier_balance
+    c.get("product/getCategory")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 341, in get
+    return self._call("GET", path, params=params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='remaining', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='usedToday', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='total', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='remaining', value='-10000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='usedToday', value='-10000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='total', value='-10000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='remaining', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='usedToday', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='total', value='100000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4541, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    c, data, listing = self._drive_client(raw)             # no exception reaches the caller
+                       ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4526, in _drive_client
+    c = self.flaky_client(1000)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 960, in flaky_client
+    c.authenticate()
+    ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 326, in authenticate
+    data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 498, in _call
+    self._record_points_info(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 357, in _record_points_info
+    ok, problems = check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='usedToday', value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='usedToday', value='-100000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='usedToday', value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='usedToday', value='-100000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='remaining', value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='remaining', value='-100000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='remaining', value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='remaining', value='-100000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='-100000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='1000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='-100000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4493, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    ok, problems = cj_client.check_points_info(info)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_client.py", line 205, in check_points_info
+    elif not (_is_number(info[key]) and math.isfinite(info[key]) and info[key] >= 0):
+                                        ~~~~~~~~~~~~~^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h8_the_largest_accepted_balance_is_recorded_and_does_not_raise_the_local_budget (test_tool.ToolTests.test_r6_h8_the_largest_accepted_balance_is_recorded_and_does_not_raise_the_local_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4575, in test_r6_h8_the_largest_accepted_balance_is_recorded_and_does_not_raise_the_local_budget
+    top = cj_client.POINTS_INFO_MAX_VALUE
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'cj_client' has no attribute 'POINTS_INFO_MAX_VALUE'
+
+======================================================================
+ERROR: test_r6_h8_valid_values_and_the_limits_are_still_accepted (test_tool.ToolTests.test_r6_h8_valid_values_and_the_limits_are_still_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4507, in test_r6_h8_valid_values_and_the_limits_are_still_accepted
+    top = cj_client.POINTS_INFO_MAX_VALUE
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'cj_client' has no attribute 'POINTS_INFO_MAX_VALUE'
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='100000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='-10000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='100000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='-10000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='100000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='-10000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='100000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='100000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='-10000000000000000000000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='-10000000000000000000000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4633, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    status, options, problem = cf(data)
+                               ~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1543, in classify_freight_response
+    problem = _freight_option_problem(o, i)
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1527, in _freight_option_problem
+    if not _valid_price(o[k]):
+           ~~~~~~~~~~~~^^^^^^
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/cj_extract.py", line 1514, in _valid_price
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+                                                                       ~~~~~~~~~~~~~^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+ERROR: test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value (test_tool.ToolTests.test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4616, in test_r6_h9_valid_price_never_raises_and_never_accepts_an_invalid_value
+    self.assertEqual(cj_extract.MAX_FREIGHT_PRICE, 10 ** 6)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'cj_extract' has no attribute 'MAX_FREIGHT_PRICE'
+
+======================================================================
+FAIL: test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it (test_tool.ToolTests.test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4595, in test_r6_h8_a_whole_run_with_a_huge_points_info_behaves_as_without_it
+    self.assertEqual(self.run_cli("run"), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else (test_tool.ToolTests.test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else) (where='total', value='1e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4540, in test_r6_h8_an_invalid_points_info_leaves_the_balance_unknown_and_changes_nothing_else
+    with self.assertLogs("cj", level="WARNING") as logs:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/_log.py", line 84, in __exit__
+    self._raiseFailure(
+    ~~~~~~~~~~~~~~~~~~^
+        "no logs of level {} or higher triggered on {}"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        .format(logging.getLevelName(self.level), self.logger.name))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: no logs of level WARNING or higher triggered on cj
+
+======================================================================
+FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='18446744073709551616')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4494, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    self.assertFalse(ok)
+    ~~~~~~~~~~~~~~~~^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='1000000000001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4494, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    self.assertFalse(ok)
+    ~~~~~~~~~~~~~~~~^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='1e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4494, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    self.assertFalse(ok)
+    ~~~~~~~~~~~~~~~~^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number (test_tool.ToolTests.test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number) (key='total', value='1.7976931348623157e+308')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4494, in test_r6_h8_check_points_info_never_raises_and_never_accepts_an_invalid_number
+    self.assertFalse(ok)
+    ~~~~~~~~~~~~~~~~^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues (test_tool.ToolTests.test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4661, in test_r6_h9_an_invalid_price_end_to_end_is_not_a_quote_and_the_rest_of_the_work_continues
+    self.assertEqual(rc, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^
+AssertionError: 3 != 0
+
+======================================================================
+FAIL: test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product (test_tool.ToolTests.test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4688, in test_r6_h9_an_invalid_price_for_one_product_does_not_stop_the_next_product
+    self.assertEqual(self.run_cli("enrich", "--ids", "H9-A,H9-B", "--zips", "10001"), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 0
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='18446744073709551616', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'logisticPrice': 18446744073709551616}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'logisticPrice': 18446744073709551616}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='18446744073709551616', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[74 chars]16}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'logisticPrice': 18446744073709551616}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='18446744073709551616', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'logistic[74 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'logisticPrice': 18446744073709551616},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'logisticPrice': 1000000000}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'logisticPrice': 1000000000}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[64 chars]00}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'logisticPrice': 1000000000}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'logistic[64 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'logisticPrice': 1000000000},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000001', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'logisticPrice': 1000001}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'logisticPrice': 1000001}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000001', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[61 chars]01}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'logisticPrice': 1000001}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000001', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'logistic[61 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'logisticPrice': 1000001},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000000.01', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'logisticPrice': 1000000.01}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'logisticPrice': 1000000.01}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000000.01', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[64 chars]01}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'logisticPrice': 1000000.01}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1000000.01', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'logistic[64 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'logisticPrice': 1000000.01},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1e+308', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'logisticPrice': 1e+308}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'logisticPrice': 1e+308}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[60 chars]08}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'logisticPrice': 1e+308}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'logistic[60 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'logisticPrice': 1e+308},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1.7976931348623157e+308', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'logisticPrice': 1.7976931348623157e+308}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'logisticPrice': 1.7976931348623157e+308}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1.7976931348623157e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[77 chars]08}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'logisticPrice': 1.7976931348623157e+308}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='logisticPrice', value='1.7976931348623157e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'logistic[77 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'logisticPrice': 1.7976931348623157e+308},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='18446744073709551616', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'totalPostageFee': 18446744073709551616}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'totalPostageFee': 18446744073709551616}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='18446744073709551616', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[76 chars]16}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'totalPostageFee': 18446744073709551616}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='18446744073709551616', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'totalPos[76 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'totalPostageFee': 18446744073709551616},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000000000', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1000000000}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1000000000}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[66 chars]00}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'totalPostageFee': 1000000000}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000000000', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'totalPos[66 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'totalPostageFee': 1000000000},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000001', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1000001}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1000001}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000001', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[63 chars]01}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'totalPostageFee': 1000001}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000001', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'totalPos[63 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'totalPostageFee': 1000001},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000000.01', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1000000.01}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1000000.01}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000000.01', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[66 chars]01}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'totalPostageFee': 1000000.01}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1000000.01', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'totalPos[66 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'totalPostageFee': 1000000.01},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1e+308', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1e+308}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1e+308}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[62 chars]08}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'totalPostageFee': 1e+308}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'totalPos[62 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'totalPostageFee': 1e+308},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1.7976931348623157e+308', options=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1.7976931348623157e+308}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
+- ('quoted', [{'logisticName': 'X', 'totalPostageFee': 1.7976931348623157e+308}])
++ ('unexpected_shape', [])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1.7976931348623157e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'USPS', 'logis[79 chars]08}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'USPS', 'logisticPrice': 4.2},
+-   {'logisticName': 'Y', 'totalPostageFee': 1.7976931348623157e+308}])
+
+======================================================================
+FAIL: test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why (test_tool.ToolTests.test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why) (field='totalPostageFee', value='1.7976931348623157e+308', options=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/r6_tests_on_r5/tests/test_tool.py", line 4634, in test_r6_h9_freight_answers_with_an_invalid_price_are_not_quotes_and_say_why
+    self.assertEqual((status, options), ("unexpected_shape", []))      # never a usable quotation
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('quoted', [{'logisticName': 'Y', 'totalPos[79 chars].2}]) != ('unexpected_shape', [])
+
+First differing element 0:
+'quoted'
+'unexpected_shape'
+
++ ('unexpected_shape', [])
+- ('quoted',
+-  [{'logisticName': 'Y', 'totalPostageFee': 1.7976931348623157e+308},
+-   {'logisticName': 'USPS', 'logisticPrice': 4.2}])
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.874s
+
+FAILED (failures=44, errors=49)
