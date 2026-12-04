@@ -13,10 +13,14 @@ Safety properties (enforced in code, not just documented):
     (CJ free accounts: 1 request/second). The floor cannot be lowered in production.
   * An HTTP 2xx answer whose body is not a JSON object (HTML, empty, not UTF-8, a list...) is raised as
     InvalidResponse and counted as outcome `invalid_body`; it is never recorded as a success.
-  * A JSON object that carries neither `code` nor `result` (e.g. {} or {"message": "maintenance"}) has no
-    structure this tool can interpret: it is raised as InvalidResponse and counted as `unstructured_body`, never
-    as a success. CJ's public docs show `code` and `result` in its answers; if the real service did not send
-    them, the tool stops at authentication (which costs 0 points) instead of misreading data.
+  * The answer envelope must say, unambiguously, that CJ succeeded: `code` must be the INTEGER 200 or `result`
+    must be the boolean True, and neither may contradict the other. {} , {"message": "maintenance"},
+    {"code": null}, {"code": "200"}, {"code": 200.0}, {"result": null}, {"result": "true"} and
+    {"code": 200, "result": null} are raised as InvalidResponse and counted as `unstructured_body`, never as a
+    success. CJ's public docs show `code` (integer) and `result` (boolean) in its answers; if the real service
+    sent them in another form, the tool stops at authentication (which costs 0 points) instead of misreading data.
+  * ABSOLUTE_MAX_POINTS (3500) is a ceiling of this code, not a default: a client cannot be built with a larger
+    local budget, whatever the config file or --max-points say.
   * points_used is a conservative LOCAL ESTIMATE, not CJ's meter. Every attempt that is sent is counted at
     its documented cost and is NEVER refunded (attempts CJ rejected, or that failed, stay counted: CJ's docs do
     not say whether they consume points). Requests attempted and points charged are different things.
@@ -48,6 +52,7 @@ MIN_INTERVAL_PRODUCTION = 1.1
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 # Points per call, from CJ "API Points Resource Rules". Endpoints not listed there cost 0.
+ABSOLUTE_MAX_POINTS = 3500   # ceiling of this code: config and --max-points may only choose LOWER values
 POINT_COST = {
     "product/listV2": 50,
     "product/stock/getInventoryByPid": 10,
@@ -227,10 +232,34 @@ class RedactingFilter(logging.Filter):
         return True
 
 
+def _envelope_problem(payload):
+    """'' when the envelope of an HTTP 2xx JSON object clearly says success, otherwise why it does not.
+    Success = `code` is the integer 200 (not a bool, a float, a string or null) or `result` is the boolean True,
+    and a key that is present must itself be valid: {"code": 200, "result": null} is ambiguous, not a success.
+    (result False and integer codes other than 200 are handled before this check as API errors.)"""
+    has_code, has_result = "code" in payload, "result" in payload
+    if not has_code and not has_result:
+        return "a JSON object with neither `code` nor `result`"
+    code, result = payload.get("code"), payload.get("result")
+    code_ok = type(code) is int and code == 200
+    result_ok = result is True
+    if has_code and not code_ok:
+        return f"`code` is {code!r} ({type(code).__name__}), not the integer 200"
+    if has_result and not result_ok:
+        return f"`result` is {result!r} ({type(result).__name__}), not the boolean true"
+    return ""
+
+
 class CJClient:
     def __init__(self, api_key, base_url=OFFICIAL_BASE_URL, min_interval=MIN_INTERVAL_PRODUCTION,
-                 max_points=15000, timeout=30, max_retries=5, redactor=None, sleep=time.sleep,
+                 max_points=None, timeout=30, max_retries=5, redactor=None, sleep=time.sleep,
                  allow_test_server=False):
+        if max_points is None:
+            max_points = ABSOLUTE_MAX_POINTS
+        if (not isinstance(max_points, int) or isinstance(max_points, bool) or max_points < 0
+                or max_points > ABSOLUTE_MAX_POINTS):
+            raise ValueError(f"max_points must be an integer between 0 and {ABSOLUTE_MAX_POINTS} (the absolute "
+                             f"ceiling of this tool); got {max_points!r}")
         self.base_url = validate_base_url(base_url, allow_test_server)
         self.redact = redactor or Redactor()
         self.redact.add(api_key)
@@ -466,11 +495,12 @@ class CJClient:
                 kind = "not valid JSON (or empty)" if not body_is_json else f"JSON {type(payload).__name__}, not an object"
                 raise InvalidResponse(self.redact(f"HTTP {status} answer with a body that is {kind}: "
                                                   "it was not recorded as a success."))
-            if "code" not in payload and "result" not in payload:
-                # A JSON object with neither `code` nor `result`: nothing in it says whether CJ succeeded.
+            problem = _envelope_problem(payload)
+            if problem:
+                # Nothing in the envelope says, unambiguously, that CJ succeeded.
                 self._note("unstructured_body", cost)
-                raise InvalidResponse(self.redact(f"HTTP {status} answer: a JSON object with neither `code` nor "
-                                                  "`result` (keys: " + ", ".join(sorted(map(str, payload))[:8]) +
+                raise InvalidResponse(self.redact(f"HTTP {status} answer: {problem} (keys: " +
+                                                  ", ".join(sorted(map(str, payload))[:8]) +
                                                   "): it was not recorded as a success."))
             self._note("success", cost)
             return payload.get("data")

@@ -25,6 +25,8 @@ import unicodedata
 from collections import Counter
 from datetime import datetime, timezone
 
+import cj_client
+import cj_xlsx
 from cj_client import (OFFICIAL_BASE_URL, POINT_COST, BudgetReached, CJClient, CJError, CJGlobalError,
                        CJRequestRejected, InvalidResponse, PointsExhausted, Redactor, RedactingFilter,
                        get_api_key)
@@ -35,12 +37,15 @@ FIVE_DAY_NOTE = ("NOT_ASSESSED: CJ fields deliveryCycle / logisticAging are raw,
                  "days are not specified by the docs, and they do not include a documented order-processing "
                  "time. Require written supplier/CJ confirmation before approving any product.")
 
-TOOL_VERSION = "v6-paqueteA-ronda2"
+TOOL_VERSION = "v6-paqueteA-ronda3"
 # Error isolation: how many categories may end with an error that belongs to the category itself before the
 # whole run stops (a systemic change in CJ's answers would otherwise cost one page per category).
 ISOLATED_FAILURE_LIMIT = 3
 CJ_TOTAL_RECORDS_CAP = 6000          # CJ docs: Product List V2 totalRecords maximum
-MAX_POINTS_MIN, MAX_POINTS_MAX = 10, 50000   # 10 = cheapest call; 50,000 = CJ's documented base daily quota
+MAX_POINTS_MIN = 10                  # 10 = cheapest call
+# ABSOLUTE ceilings of this code (not defaults): config and --max-points may choose lower values, never higher.
+# The points ceiling lives in cj_client (ABSOLUTE_MAX_POINTS, 3500) because the client enforces it too.
+ABSOLUTE_MAX_PAGES_PER_CATEGORY = 2
 
 # These two limits have NO default on purpose: they must be written in the config file, so a typo or an
 # omission stops the program instead of silently falling back to a value nobody chose.
@@ -141,7 +146,7 @@ def validate_config(cfg, sources, command):
         problems.append(f"'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin "
                         f"unidades reales contaria como 'con stock real'); valor actual: {mvi!r}")
     cc = cfg.get("country_code")
-    if not (isinstance(cc, str) and COUNTRY_CODE_RE.match(cc)):
+    if not (isinstance(cc, str) and COUNTRY_CODE_RE.fullmatch(cc)):
         problems.append(f"'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta "
                         f"'CN', 'US', 'GB'); valor actual: {cc!r}")
     spends_points = command in ("run", "enrich")
@@ -153,10 +158,16 @@ def validate_config(cfg, sources, command):
             continue
         value = cfg[key]
         if key == "max_pages_per_category":
-            lo, hi = 1, (-(-CJ_TOTAL_RECORDS_CAP // size) if size_ok else 60)
+            absolute = ABSOLUTE_MAX_PAGES_PER_CATEGORY
+            lo, hi = 1, min(absolute, -(-CJ_TOTAL_RECORDS_CAP // size) if size_ok else absolute)
         else:
-            lo, hi = MAX_POINTS_MIN, MAX_POINTS_MAX
-        if not _is_int(value) or not lo <= value <= hi:
+            absolute = cj_client.ABSOLUTE_MAX_POINTS
+            lo, hi = MAX_POINTS_MIN, absolute
+        if _is_int(value) and value > absolute:
+            problems.append(f"'{key}' = {value} supera el MAXIMO ABSOLUTO del codigo ({absolute}) "
+                            f"(origen: {sources.get(key, '?')}). La configuracion y --max-points solo pueden "
+                            f"fijar valores iguales o inferiores; el programa no lo ajusta en silencio")
+        elif not _is_int(value) or not lo <= value <= hi:
             problems.append(f"'{key}' invalido: {value!r} (origen: {sources.get(key, '?')}). Debe ser un "
                             f"numero entero entre {lo} y {hi}")
     if problems:
@@ -225,6 +236,31 @@ def write_csv(path, rows, columns):
     # utf-8-sig: BOM so Excel on Windows reads accents. Every file is scrubbed of known secrets.
     with open(path, "w", newline="", encoding="utf-8-sig") as fh:
         fh.write(_redact(buf.getvalue()))
+
+
+def write_tables(out_dir, workbook, tables):
+    """tables: [(csv_file_name, rows, columns)]. Writes every CSV exactly as write_csv always did (formula-protected,
+    untouched otherwise) and then ONE extra Excel workbook with a sheet per CSV. In the workbook the values are NOT
+    prefixed with apostrophes: text cells (all identifiers, SKUs, ZIPs and every string) are real text cells with the
+    Text format, so a 19-digit id or a leading-zero code is kept exactly and nothing can run as a formula. The workbook
+    is an extra: if it cannot be written the CSVs are already on disk, and the problem is returned, not hidden.
+    Returns the summary of the workbook (for the meta file)."""
+    for name, rows, columns in tables:
+        write_csv(os.path.join(out_dir, name), rows, columns)
+    try:
+        info = cj_xlsx.write_workbook(
+            os.path.join(out_dir, workbook),
+            [{"name": name[:-4], "columns": columns, "rows": rows} for name, rows, columns in tables],
+            transform=_redact)
+        info["file"] = workbook
+        if info["truncated_cells"]:
+            log.warning("%s: %d cell(s) were cut to Excel's 32,767-character limit (the CSV and the raw JSON keep "
+                        "the full text).", workbook, info["truncated_cells"])
+    except Exception as exc:                                  # the CSVs exist already: report, do not stop the run
+        log.warning("The Excel workbook %s could not be written (%s: %s). The CSV files are complete.",
+                    workbook, type(exc).__name__, exc)
+        info = {"file": workbook, "error": f"{type(exc).__name__}: {exc}"}
+    return info
 
 
 def write_json(path, obj):
@@ -298,10 +334,10 @@ def cmd_categories(client, cfg, out_dir):
     if not rows:
         raise UnexpectedResponse("getCategory: the answer contains no third-level category (CJ's real tree has "
                                  "hundreds): not treated as a successful download")
-    write_csv(os.path.join(out_dir, "categories_all.csv"), rows, ["first", "second", "third", "category_id"])
     matched = match_categories(rows, cfg["category_rules"], cfg["match_levels"])
-    write_csv(os.path.join(out_dir, "categories_matched.csv"), matched,
-              ["first", "second", "third", "category_id", "matched_rules"])
+    write_tables(out_dir, "categories_tables.xlsx",
+                 [("categories_all.csv", rows, ["first", "second", "third", "category_id"]),
+                  ("categories_matched.csv", matched, ["first", "second", "third", "category_id", "matched_rules"])])
     log.info("Categories in CJ: %d third-level. Matched by your rules: %d.", len(rows), len(matched))
     for m in matched[:200]:
         log.info("  %s > %s > %s  [%s]  id=%s", m["first"], m["second"], m["third"],
@@ -327,8 +363,12 @@ COUNTRY_CODE_RE = re.compile(r"^[A-Z]{2}$")        # ISO 3166-1 alpha-2 as CJ do
 
 # Why an inventory could NOT be interpreted (UNKNOWN: never to be read as "no stock"):
 UNKNOWN_INVENTORY_PROBLEMS = ("inventory_structure_unreadable", "no_inventory_rows", "inventory_fields_invalid",
-                              "country_format_unexpected")
+                              "country_format_unexpected", "duplicate_vid_conflict", "other_country_only")
 
+
+# Added to UNKNOWN_INVENTORY_PROBLEMS-style reasons by summarize_product (list context only):
+OTHER_COUNTRY_ONLY = "other_country_only"
+DUPLICATE_VID_CONFLICT = "duplicate_vid_conflict"
 
 _COUNT_TEXT = re.compile(r"^[0-9]+(\.0+)?$")     # ASCII digits only: no '1_0', '1e3', '٥', signs, spaces inside
 
@@ -355,6 +395,27 @@ def parse_count(v):
 
 def _valid_vid(vid):
     return (isinstance(vid, str) and bool(vid.strip())) or (isinstance(vid, int) and not isinstance(vid, bool))
+
+
+def _dedupe_rows_by_vid(rows, country):
+    """Rows of the configured country are collapsed by vid BEFORE any quantity is computed: identical repeats count
+    once; repeats with different data are a conflict (returned as text) and nothing is summed or chosen.
+    Rows of other countries are never used for numbers and are left as they came."""
+    kept, first_by_vid, conflicts, reported = [], {}, [], set()
+    for r in rows:
+        if r["country"] != country:
+            kept.append(r)
+            continue
+        key = str(r["vid"]).strip()
+        sig = (r["total"], r["cj_real"], r["factory_virtual"], str(r["verified"]).strip())
+        if key not in first_by_vid:
+            first_by_vid[key] = (r, sig)
+            kept.append(r)
+        elif first_by_vid[key][1] != sig and key not in reported:
+            reported.add(key)
+            conflicts.append(f"vid {key!r}: {first_by_vid[key][1]} vs {sig} (total, cjInventory, factoryInventory, "
+                             "verifiedWarehouse)")
+    return kept, conflicts
 
 
 def analyze_variant_inventories(raw, country):
@@ -407,7 +468,7 @@ def analyze_variant_inventories(raw, country):
                 out["problem"], out["detail"] = "inventory_structure_unreadable", "an inventory row has no countryCode"
                 return out
             cc = inv.get("countryCode")
-            if not (isinstance(cc, str) and COUNTRY_CODE_RE.match(cc)):
+            if not (isinstance(cc, str) and COUNTRY_CODE_RE.fullmatch(cc)):
                 bad_country.append(repr(cc))
                 continue
             seen.add(cc)
@@ -426,6 +487,13 @@ def analyze_variant_inventories(raw, country):
             rows.append({"vid": vid, "country": cc, "total": tot, "cj_real": cj, "factory_virtual": fac,
                          "verified": verified})
     out["countries_seen"] = sorted(seen)
+    rows, conflicts = _dedupe_rows_by_vid(rows, country)
+    if conflicts:
+        out["problem"] = "duplicate_vid_conflict"
+        out["detail"] = (f"the same vid appears more than once for {country} with different data (not summed, "
+                         f"no record chosen): " + "; ".join(conflicts[:5]) +
+                         (f" (+{len(conflicts) - 5} more)" if len(conflicts) > 5 else ""))
+        return out
     if not rows and not bad_country and not bad_fields:
         out["problem"], out["detail"] = "no_inventory_rows", "variantInventories has no inventory rows"
     elif bad_fields:
@@ -459,10 +527,20 @@ def summarize_product(p, cat, cfg):
     country = cfg["country_code"]
     inv = analyze_variant_inventories(p.get("variantInventories"), country)
     ok, inv_rows = inv["ok"], inv["rows"]
+    if ok and not any(r["country"] == country for r in inv_rows):
+        # The listing was requested with countryCode=<country>, so rows for OTHER countries only contradict that
+        # filter: this tool cannot tell whether the answer format differs or the stock is really absent. That is
+        # UNKNOWN, kept for review, never a confirmed absence of stock.
+        ok, inv_rows = False, []
+        inv = dict(inv, ok=False, rows=[], problem=OTHER_COUNTRY_ONLY,
+                   detail=(f"CJ listed inventory only for other countries ({', '.join(inv['countries_seen'])}) and "
+                           f"no row for {country}. The listing was requested with countryCode={country}, so this "
+                           "contradicts that filter; the real format of variantInventories may differ from the one "
+                           "this tool assumes. Unknown, NOT a confirmed absence of stock"))
     us = [r for r in inv_rows if r["country"] == country]
     eligible_rows = [r for r in us if is_eligible_variant_row(r, cfg)]
     eligible = sorted({str(r["vid"]) for r in eligible_rows})      # by text: the id 1 and the text "1" are one variant
-    others = [c for c in inv["countries_seen"] if c != country]
+
     pid = usable_product_id(p.get("id"))
     notes, drop_reason, drop_detail, knowledge = [], "", "", "known"
     if not ok:
@@ -470,14 +548,7 @@ def summarize_product(p, cat, cfg):
         drop_reason, drop_detail = inv["problem"], inv["detail"]
         notes.append(f"variantInventories could not be parsed: check raw JSON ({inv['problem']}: {inv['detail']})")
     elif not eligible:
-        if not us:
-            drop_reason = "other_country_only"
-            drop_detail = (f"CJ listed inventory only for other countries ({', '.join(others)}) and no row for "
-                           f"{country}. The listing was requested with countryCode={country}, so a product with no "
-                           f"{country} row contradicts that filter: if real answers look like this, the actual "
-                           "format of variantInventories may differ from the one this tool assumes")
-            notes.append(f"inventory only in other countries ({', '.join(others)}); no {country} row")
-        elif any(r["cj_real"] >= cfg["min_variant_inventory"] for r in us):
+        if any(r["cj_real"] >= cfg["min_variant_inventory"] for r in us):
             drop_reason = "real_stock_but_not_verified"
             drop_detail = "real US stock exists but the verifiedWarehouse flag is not 1"
             notes.append("real US stock exists but is not flagged verified (verifiedWarehouse != 1)")
@@ -1026,15 +1097,19 @@ def cmd_run(client, cfg, out_dir, dry_run=False, config_record=None):
 
     kept = [s for s in summaries if s["_keep"]]
     dropped = [s for s in summaries if not s["_keep"]]
-    write_csv(os.path.join(out_dir, "products.csv"), kept, PRODUCT_COLUMNS)
     dropped_rows = [{"cj_product_id": s["cj_product_id"], "products_raw_index": s["_raw_index"],
                      "cj_sku_spu": s["cj_sku_spu"], "name": s["name"], "category_path": s["category_path"],
                      "category_id": s["category_id"], "drop_reason": s["_drop_reason"],
                      "inventory_knowledge": s["_inventory_knowledge"], "countries_seen": s["_countries_seen"],
                      "detail": s["_drop_detail"]} for s in dropped] + entry_drops
     dropped_rows.sort(key=lambda r: r["products_raw_index"])
-    write_csv(os.path.join(out_dir, "dropped_products.csv"), dropped_rows, DROPPED_COLUMNS)
-    write_csv(os.path.join(out_dir, "variants_us.csv"), [v for s in kept for v in s["_variant_rows"]], VARIANT_COLUMNS)
+    meta["xlsx_workbook"] = write_tables(
+        out_dir, "run_tables.xlsx",
+        [("products.csv", kept, PRODUCT_COLUMNS), ("dropped_products.csv", dropped_rows, DROPPED_COLUMNS),
+         ("variants_us.csv", [v for s in kept for v in s["_variant_rows"]], VARIANT_COLUMNS)])
+    if "error" in meta["xlsx_workbook"]:
+        meta["warnings"].append("run_tables.xlsx could not be written (" + meta["xlsx_workbook"]["error"] +
+                                "); the CSV files are complete")
     write_json(os.path.join(out_dir, "products_raw.json"), raw_all)
     points = report_points(client, meta, "run")
     meta.update({"finished": now_iso(), "products_seen": len(summaries), "products_kept": len(kept),
@@ -1446,7 +1521,7 @@ def cmd_enrich(client, cfg, out_dir, ids, zips, max_variants=3, config_record=No
                             else:
                                 unidentified += 1
                                 label_problems.extend(problems)
-                    elif not (isinstance(cc, str) and COUNTRY_CODE_RE.match(cc)):
+                    elif not (isinstance(cc, str) and COUNTRY_CODE_RE.fullmatch(cc)):
                         bad_country += 1
                 check["us_area_labels"] = " | ".join(us_labels)
                 check["us_rows_without_usable_area_label"] = unidentified
@@ -1559,11 +1634,15 @@ def cmd_enrich(client, cfg, out_dir, ids, zips, max_variants=3, config_record=No
                                 "code 3). Unknown is not zero: nothing was concluded from them.")
         log.warning("%d answer(s) from CJ could not be interpreted: exit code 3 (see enrich_meta.json).",
                     len(meta["uninterpretable_answers"]))
-    write_csv(os.path.join(out_dir, "enrich_products.csv"), prod_rows, PRODUCT_ENRICH_COLUMNS)
-    write_csv(os.path.join(out_dir, "enrich_variant_checks.csv"), check_rows, VARIANT_CHECK_COLUMNS)
-    write_csv(os.path.join(out_dir, "enrich_variant_warehouses.csv"), wh_rows, WAREHOUSE_COLUMNS)
-    write_csv(os.path.join(out_dir, "enrich_variants_us.csv"), var_rows, VARIANT_COLUMNS)
-    write_csv(os.path.join(out_dir, "enrich_freight.csv"), freight_rows, FREIGHT_COLUMNS)
+    meta["xlsx_workbook"] = write_tables(
+        out_dir, "enrich_tables.xlsx",
+        [("enrich_products.csv", prod_rows, PRODUCT_ENRICH_COLUMNS),
+         ("enrich_variant_checks.csv", check_rows, VARIANT_CHECK_COLUMNS),
+         ("enrich_variant_warehouses.csv", wh_rows, WAREHOUSE_COLUMNS),
+         ("enrich_variants_us.csv", var_rows, VARIANT_COLUMNS), ("enrich_freight.csv", freight_rows, FREIGHT_COLUMNS)])
+    if "error" in meta["xlsx_workbook"]:
+        meta["warnings"].append("enrich_tables.xlsx could not be written (" + meta["xlsx_workbook"]["error"] +
+                                "); the CSV files are complete")
     write_json(os.path.join(out_dir, "enrich_raw.json"), raw)
     points = report_points(client, meta, "enrich")
     meta.update({"finished": now_iso(), "points_used_local_estimate": client.points_used,
@@ -1577,7 +1656,8 @@ def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", help="JSON config (see config.example.json)")
     ap.add_argument("--out", default="output", help="base output folder (default: output)")
-    ap.add_argument("--max-points", type=int, help="override max_points from config")
+    ap.add_argument("--max-points", type=int, help="override max_points from config (it can only LOWER it: "
+                    "the absolute maximum of the code is 3500)")
     sub = ap.add_subparsers(dest="command", required=True)
     sub.add_parser("categories", help="download category tree and show matches")
     r = sub.add_parser("run", help="extract products")

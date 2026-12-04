@@ -1,6 +1,6 @@
 diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v5_fase3b.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v5_fase3b.md
 --- audit2/work/cj-catalog-tool-v5/CHANGES_v5_fase3b.md	2026-12-03 21:48:11.169340848 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v5_fase3b.md	2026-12-03 22:30:00.089294940 -0600
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v5_fase3b.md	2026-12-03 22:30:00.089294910 -0600
 @@ -11,7 +11,7 @@
  ### Cambios
  - `cj_client.py`: dos tipos nuevos.
@@ -12,7 +12,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
    - `is_isolatable()`: **lista cerrada**: solo `CJRequestRejected` y `UnexpectedResponse` pueden terminar una categoría sin detener la ejecución. Todo lo demás (globales, presupuesto, puntos, Ctrl+C y cualquier error inesperado del propio programa) la detiene.
 diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_paqueteA.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_paqueteA.md
 --- audit2/work/cj-catalog-tool-v5/CHANGES_v6_paqueteA.md	1969-12-31 18:00:00.000000000 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_paqueteA.md	2026-12-03 22:31:23.326236416 -0600
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_paqueteA.md	2026-12-03 22:31:23.326236248 -0600
 @@ -0,0 +1,57 @@
 +# v6 — Paquete A de la auditoría final
 +
@@ -112,9 +112,41 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +## Qué sigue dependiendo de CJ (no se puede resolver sin respuestas reales)
 +
 +Formato real de `pid`/`vid`; si `areaId`/`areaEn` identifican un almacén físico; forma real de `variantInventories`, `queryByVid` y `freightCalculate`; si el sobre real siempre trae `code`/`result`; desde qué almacén se calcula el flete; unidades de los plazos; comportamiento en Windows / Python 3.15.2.
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda3.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md
+--- audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda3.md	1969-12-31 18:00:00.000000000 -0600
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md	2026-12-03 23:56:22.214473600 -0600
+@@ -0,0 +1,28 @@
++# v6 — tercera ronda (`TOOL_VERSION = "v6-paqueteA-ronda3"`)
++
++Ronda corta pedida tras la revisión independiente de la ronda 2. Solo se modificó v6; v4, su respaldo y v5 no se tocaron (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. Pruebas en Linux (Python 3.13); **no se ejecutaron en Windows ni con Python 3.15.2**. La herramienta **no está validada contra CJ** y **esta ronda no autoriza un piloto**.
++
++No cambió: los seis endpoints permitidos, el máximo de tres errores aislados, la estrategia de selección de productos y variantes, `config.json` / `config.example.json` (2 páginas, 3500 puntos) ni los CSV (salvo lo que B y C cambian en su contenido).
++
++| ID | Qué cambió | Dónde | Pruebas (`tests/test_tool.py`) |
++|---|---|---|---|
++| A | Libros `.xlsx` **adicionales**: `run_tables.xlsx`, `categories_tables.xlsx`, `enrich_tables.xlsx`. Todo texto (IDs, SKU, ZIP, `vid`, `area_id`, `stock_ids`…) es celda de texto con formato `@` y `quotePrefix`; 19 dígitos y ceros iniciales exactos; sin apóstrofos; los CSV no cambian. Paquete OOXML generado con la biblioteca estándar y validado por las pruebas | nuevo `cj_xlsx.py`; `write_tables` en `cj_extract.py` | `test_r3_a_*` (10) |
++| B | `other_country_only` pasa de "conocido, descartado" a **desconocido**: se conserva en `products.csv` (`us_inventory_parse_ok = False`, totales vacíos, `needs_review`); con `keep_unparsed_inventory: false` va a `dropped_products.csv` como `unknown` | `summarize_product` | `test_r3_b_*` (3) |
++| C | Los repetidos de `vid` se deduplican **antes** de calcular cantidades; idénticos cuentan una vez; con datos distintos el producto queda desconocido (`duplicate_vid_conflict`) y no se suma ni se elige. También aplica a `enrich` | `analyze_variant_inventories` | `test_r3_c_*` (3) |
++| D | `country_code` se valida con `fullmatch` (`"US\n"` ya no pasa) en la configuración, en el inventario de la lista y en `queryByVid` | `COUNTRY_CODE_RE.fullmatch` (3 sitios) | `test_r3_d_*` (3) |
++| E | Sobre estricto: éxito solo si `code` es el entero 200 **o** `result` es `true`, y lo presente no puede ser `null`/texto/decimal ni contradecirse. Aplica también a la autenticación (0 puntos) | `_envelope_problem` en `cj_client.py` | `test_r3_e_*` (4) |
++| F | **Máximos absolutos del código**: 2 páginas por categoría y 3500 puntos; configuración y `--max-points` solo pueden bajarlos; rechazo explícito antes de crear carpetas o contactar a CJ; el cliente también rechaza un presupuesto mayor | `ABSOLUTE_MAX_PAGES_PER_CATEGORY`, `cj_client.ABSOLUTE_MAX_POINTS`, `validate_config` | `test_r3_f_*` (6) |
++
++## Sobre E: ¿contradice algún formato documentado?
++No encontré nada en la documentación pública consultada que lo contradiga: describe `code` como entero (200 = éxito) y `result` como booleano. **Es una suposición no comprobada con una respuesta real.** Si CJ enviara `code` como texto, la herramienta se detendría en la autenticación sin gastar puntos. Los códigos de error siguen clasificándose como antes (`result: false`, o `code` distinto de 200, es un error de API, no una respuesta inválida).
++
++## Cambios de prueba por decisión de esta ronda (no por azar)
++- Las pruebas de rondas anteriores usan presupuestos y páginas por encima de los nuevos máximos para ejercitar la paginación; `ToolTests.setUp` eleva las dos constantes **solo dentro del proceso de pruebas** (`ceilings()`), y las pruebas `test_r3_f_*` usan los valores reales (`real_ceilings()`). No hay ninguna vía por línea de comandos, configuración o entorno para hacerlo.
++- Las pruebas que usaban productos "solo de otro país" como ejemplo de producto descartado cambiaron a "EE. UU. con stock 0" (siguen descartados) o a la nueva expectativa (B). La prueba `test_r2_h14_other_country_only…` de la ronda 2, que fijaba el comportamiento anterior, se sustituyó por `test_r3_b_*`.
++
++## Observaciones que NO se corrigieron (fuera del alcance pedido)
++- Otras expresiones con `$` y `.match()` (`_CSV_PLAIN_NUMBER`, `_COUNT_TEXT`, `_GUID36`) también aceptan un salto de línea final. Efecto comprobado: `csv_protect("-5\n")` deja la celda sin apóstrofo (es un número con salto de línea, inofensivo); `parse_count` ya recorta espacios a propósito; `_GUID36` solo es informativo. No se tocaron sin tu aprobación.
++- `enrich` conserva el comportamiento anterior para una respuesta de `getInventoryByPid` sin fila del país (el cambio B es solo para la lista de `run`).
++
++## Qué sigue dependiendo de CJ / de otros entornos
++Formato real de `pid`/`vid`; significado real de `areaId`/`areaEn`; formas reales de las respuestas; si el sobre real cumple la regla estricta de E; origen del flete; **cómo muestra Microsoft Excel los `.xlsx`** (leídos con openpyxl y LibreOffice, no con Excel); comportamiento en Windows / Python 3.15.2.
 diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/README.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/README.md
 --- audit2/work/cj-catalog-tool-v5/README.md	2026-12-03 21:58:16.276522636 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/README.md	2026-12-03 23:14:03.008204341 -0600
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/README.md	2026-12-03 23:56:22.210393480 -0600
 @@ -54,7 +54,7 @@
  py cj_extract.py --config config.json run
  ```
@@ -124,7 +156,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  **4. Enriquecer una lista corta** (lo que ChatGPT preseleccione). Pon un ID de producto CJ por línea en `shortlist.txt`:
  
-@@ -63,25 +63,84 @@
+@@ -63,25 +63,96 @@
  ```
  
  `--zips` son códigos postales de destino de EE. UU. para cotizar (opcional; los plazos de CJ pueden variar según el destino, así que conviene probar varias regiones). Por cada producto, `enrich`:
@@ -179,6 +211,17 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +- Abre los CSV con *Datos → Obtener datos → Desde texto/CSV* y marca las columnas de ID como **Texto**, o mira los IDs en un editor de texto o en los JSON (`products_raw.json`, `enrich_raw.json`).
 +- Señal de corrupción: un ID con `E+` o que termina en varios ceros que antes no tenía.
 +- La herramienta escribe el CSV correctamente (el ID viaja como texto); el riesgo aparece al abrirlo y guardarlo en Excel. No añade comillas ni prefijos especiales para forzar texto, porque eso cambiaría el valor del ID.
++- **Para trabajar en Excel usa los `.xlsx` que la herramienta escribe además de los CSV** (siguiente sección): ahí los IDs y los SKU ya son celdas de texto.
++
++### Libros de Excel (`.xlsx`) además de los CSV
++
++`run` escribe `run_tables.xlsx` (hojas `products`, `dropped_products`, `variants_us`), `categories` y `run` escriben `categories_tables.xlsx` (`categories_all`, `categories_matched`) y `enrich` escribe `enrich_tables.xlsx` (`enrich_products`, `enrich_variant_checks`, `enrich_variant_warehouses`, `enrich_variants_us`, `enrich_freight`). Cada hoja tiene la misma cabecera y las mismas filas que su CSV; **los CSV no cambian** (siguen con su protección de fórmulas). El archivo se genera con la biblioteca estándar de Python (`cj_xlsx.py`, sin instalar nada).
++
++- **Todo texto es una celda de texto real** (`inlineStr`) con formato Texto (`@`) y `quotePrefix`. Los IDs (`cj_product_id`, `category_id`, `vid`, `area_id`, `stock_ids`…), los SKU y los códigos postales **nunca** son números: un ID de 19 dígitos conserva sus 19 dígitos y `007` o `07001` conservan sus ceros. **No se usan apóstrofos**: el texto de la celda es el original, y como es texto no se evalúa como fórmula (`=1+1` se queda como texto).
++- Solo son número los valores calculados por la herramienta (conteos, totales de stock) que son enteros/decimales finitos, con menos de 10^15 y fuera de columnas de ID. Un valor desconocido (vacío) no genera celda; `True`/`False` se guardan como texto, igual que en el CSV.
++- Los secretos conocidos se eliminan también de los `.xlsx`. Un texto de más de 32,767 caracteres (límite de Excel) se recorta y se cuenta en `xlsx_workbook.truncated_cells` del meta; el CSV y el JSON conservan el texto completo. Los caracteres que XML no admite se guardan con el escape `_xHHHH_` de Excel.
++- `run_meta.json` / `enrich_meta.json` llevan `xlsx_workbook` (archivo, hojas, filas, columnas). Si el `.xlsx` no se puede escribir, los CSV ya están completos y el motivo queda en `xlsx_workbook.error` y en `warnings`; no cambia el código de salida.
++- **Qué se comprobó y qué no:** las pruebas validan el paquete OOXML con la biblioteca estándar (XML bien formado, tipos de contenido, relaciones, índices de estilo, referencias y tipos de celda) y, donde están instalados, con **openpyxl y LibreOffice** (experimento e7). **No se abrió en Microsoft Excel**: no se afirma cómo lo muestra Excel.
 +
 +### Protección contra fórmulas en los CSV
 +
@@ -196,7 +239,6 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +
 +| `drop_reason` | `inventory_knowledge` | Qué significa |
 +|---|---|---|
-+| `other_country_only` | known | CJ listó inventario solo de otros países y ninguna fila de EE. UU. (`countries_seen` dice cuáles) |
 +| `factory_only_us` | known | filas de EE. UU. bien leídas, solo con inventario de fábrica (`cjInventory` = 0); **no se convierte en real** |
 +| `us_zero_stock_confirmed` | known | filas de EE. UU. bien leídas con 0 real y 0 de fábrica |
 +| `real_stock_but_not_verified` | known | hay stock real en EE. UU., pero `verifiedWarehouse` no es 1 |
@@ -205,8 +247,10 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +| `inventory_fields_invalid` | **unknown** | una fila de EE. UU. sin `cjInventory`, `factoryInventory`, `totalInventory` o `vid` legibles (o sin `verifiedWarehouse` legible teniendo stock) |
 +| `country_format_unexpected` | **unknown** | un `countryCode` que no son dos letras mayúsculas (`us`, `USA`, vacío…): podría ser el país buscado, no se adivina |
 +| `inventory_structure_unreadable` | **unknown** | no es JSON o no tiene la forma esperada |
++| `other_country_only` | **unknown** | CJ listó inventario solo de otros países y **ninguna fila del país configurado**. La consulta se hizo con `countryCode=US`, así que esto contradice el filtro: no se sabe si el formato real es otro o el stock no existe. **No es una ausencia confirmada** (`countries_seen` dice qué países vio) |
++| `duplicate_vid_conflict` | **unknown** | el mismo `vid` aparece más de una vez para el país configurado **con datos distintos** (stock real, de fábrica, total o verificación). No se suma ni se elige ninguno: el producto queda desconocido y para revisión. Las repeticiones **idénticas** se cuentan una sola vez |
 +
-+  Los motivos **unknown** significan "no se pudo leer", **nunca** "no hay inventario confirmado". Por eso, con `keep_unparsed_inventory: true` (el valor por defecto) esos productos **no se descartan**: van a `products.csv` con `us_inventory_parse_ok = False` y `needs_review`. Solo aparecen en `dropped_products.csv` si pones `keep_unparsed_inventory: false`.
++  Los repetidos de un `vid` se eliminan **antes** de calcular cantidades (variantes elegibles y todos los totales). Los registros de otros países nunca se usan para cifras. Los motivos **unknown** significan "no se pudo leer", **nunca** "no hay inventario confirmado". Por eso, con `keep_unparsed_inventory: true` (el valor por defecto) esos productos **no se descartan**: van a `products.csv` con `us_inventory_parse_ok = False` y `needs_review`. Solo aparecen en `dropped_products.csv` si pones `keep_unparsed_inventory: false`.
 +- **Un valor ilegible nunca se convierte en 0.** Si el inventario de un producto no se pudo interpretar, `us_variants_eligible`, los cinco totales de stock (abajo) y `us_verified_flag_of_stock` quedan **vacíos** en `products.csv`. Un `0` significa que CJ dijo cero. `run_meta.json` cuenta los productos con inventario desconocido (`products_inventory_unknown`).
 +- Un producto **sin `id` usable** (ausente, nulo, vacío, booleano, lista…) **nunca se fusiona** con otro: cada uno conserva su fila, lleva una nota en `needs_review`/`detail` y se cuenta en `products_without_id`. Solo se fusionan los que comparten un `id` real (en varias categorías), sumando sus rutas de categoría. Un producto sin `id` no se puede consultar con `enrich`: encuéntralo en `products_raw.json` por su `products_raw_index`.
  
@@ -217,7 +261,19 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  **Enlaces:** no pude verificar el formato de las URL de producto de CJ, así que no lo invento. Cada fila trae `cj_product_id` y SKU para buscarlo en CJ (`cj_lookup_hint`). Si conoces el formato, ponlo en `product_url_template` (usa `{id}` y `{sku}`).
  
-@@ -140,6 +199,7 @@
+@@ -91,8 +162,9 @@
+ 
+ `run` y `enrich` consumen puntos, así que **`max_pages_per_category` y `max_points` deben estar escritos en `config.json`. No tienen valor por defecto a propósito**: si faltan, no son enteros, o están fuera de rango, el programa se detiene con un mensaje claro antes de crear carpetas o llamar a CJ (código de salida 1).
+ 
+-- `max_pages_per_category`: entero de 1 a ⌈6000 / `page_size`⌉ (60 con `page_size` 100, el máximo de CJ).
+-- `max_points`: entero de 10 a 50,000 (50,000 es la cuota base diaria documentada por CJ). `--max-points N` puede sustituirlo por línea de comandos (se valida igual y queda registrado como `cli`).
++- **Máximos absolutos del código (no son valores por defecto):** **2 páginas por categoría** (`ABSOLUTE_MAX_PAGES_PER_CATEGORY`) y **3,500 puntos** (`ABSOLUTE_MAX_POINTS`, en `cj_client.py`). El archivo de configuración y `--max-points` solo pueden fijar valores **iguales o inferiores**; un valor mayor se rechaza con un mensaje que lo dice ("supera el MAXIMO ABSOLUTO") antes de crear carpetas o contactar a CJ. El propio cliente rechaza un presupuesto local mayor. Subir el tope exige editar el código y revisarlo; no hay opción de línea de comandos, de configuración ni variable de entorno para hacerlo (solo las pruebas automáticas elevan esas dos constantes dentro de su propio proceso para ejercitar paginación con más páginas).
++- `max_pages_per_category`: entero de 1 a 2 (y nunca más de ⌈6000 / `page_size`⌉).
++- `max_points`: entero de 10 a 3,500. `--max-points N` puede **bajarlo** por línea de comandos (se valida igual y queda registrado como `cli`), nunca subirlo.
+ - `page_size`: entero de 1 a 100.
+ - Una clave desconocida en el config (por ejemplo, un error de ortografía como `max_page_per_category`) también detiene el programa.
+ - `categories` no gasta puntos, por eso no exige estos límites; si están presentes, se validan.
+@@ -140,6 +212,7 @@
  | Documentados como de sesión/cuenta/cuota/disponibilidad/formato de nuestras solicitudes | `1600000`, `1600001`–`1600014`, `1600030`, `1600031`, `1600100`, `1600101`, `1600200`, `1600201`, `1600301`, **`1601000` User not found**, `16900202`–`16900205`, `16900403`, `16900500` | `CJGlobalError` (detiene todo) |
  | **Todo lo demás**: códigos que no están en la tabla o que son de endpoints que la herramienta no usa, código ausente o mal formado (`None`, texto, decimal, booleano…) | — | `CJGlobalError` ("code not classified"): **nunca se aísla por defecto** |
  
@@ -225,12 +281,13 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  - El mismo criterio vale para un HTTP 4xx: solo se aísla si el cuerpo trae uno de los códigos de la primera fila; un 400 o 404 sin código documentado detiene la ejecución.
  - Una prueba exige que el conjunto de códigos específicos de solicitud sea exactamente el de la tabla de arriba y recorre unos 24,000 códigos para comprobar que ninguno se aísla salvo esos cinco.
  - Esta política **no** ha sido contrastada con respuestas reales de CJ: si CJ usara otro código para "categoría inexistente", la herramienta se detendría (falla de forma segura). El límite de **tres** errores aislados se mantiene.
-@@ -195,12 +255,14 @@
+@@ -195,12 +268,15 @@
  
  ## Qué NO está verificado (léelo antes de fiarte de los datos)
  
 -- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (129, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
-+- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (179, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
++- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (207, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
++- **El sobre de las respuestas se exige estricto y no se ha visto uno real:** una respuesta HTTP 2xx solo se acepta si `code` es el **entero** 200 o `result` es el booleano `true`, y ninguno de los dos que estén presentes puede ser `null`, texto, decimal (`200.0`), ni contradecir al otro (`{"code": 200, "result": null}`, `{"code": "200"}`, `{"result": "true"}`, `{"code": null}` no son éxito). La documentación pública de CJ describe `code` como entero y `result` como booleano y no encontré nada que lo contradiga, pero **si la API real los enviara de otra forma, la herramienta se detendría ya en la autenticación (0 puntos)** en lugar de interpretar datos.
  - **El formato real de `totalPages` no se ha observado.** Si CJ lo envía como texto o lo omite, la herramienta marcará `pagination_unverified` (fallo seguro) y terminará con código 3 en lugar de adivinar.
  - El campo `variantInventories` de Product List V2 está descrito solo como "cadena JSON". El parser espera la misma forma que documenta el endpoint de inventario por producto; si CJ usa otra, verás `needs_review` y podrás leer el dato original en `products_raw.json`.
  - La documentación no dice cómo se envía una lista (`lv3categoryList`), así que la herramienta consulta una categoría a la vez con `categoryId`.
@@ -243,21 +300,33 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
 diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_client.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_client.py
 --- audit2/work/cj-catalog-tool-v5/cj_client.py	2026-12-03 21:57:02.488972187 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_client.py	2026-12-03 23:02:36.852298728 -0600
-@@ -11,6 +11,12 @@
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_client.py	2026-12-03 23:47:24.278117673 -0600
+@@ -11,6 +11,16 @@
      every message this module raises or logs.
    * Local points budget (CJ charges "points" per call) and a hard floor of 1.1 s between calls
      (CJ free accounts: 1 request/second). The floor cannot be lowered in production.
 +  * An HTTP 2xx answer whose body is not a JSON object (HTML, empty, not UTF-8, a list...) is raised as
 +    InvalidResponse and counted as outcome `invalid_body`; it is never recorded as a success.
-+  * A JSON object that carries neither `code` nor `result` (e.g. {} or {"message": "maintenance"}) has no
-+    structure this tool can interpret: it is raised as InvalidResponse and counted as `unstructured_body`, never
-+    as a success. CJ's public docs show `code` and `result` in its answers; if the real service did not send
-+    them, the tool stops at authentication (which costs 0 points) instead of misreading data.
++  * The answer envelope must say, unambiguously, that CJ succeeded: `code` must be the INTEGER 200 or `result`
++    must be the boolean True, and neither may contradict the other. {} , {"message": "maintenance"},
++    {"code": null}, {"code": "200"}, {"code": 200.0}, {"result": null}, {"result": "true"} and
++    {"code": 200, "result": null} are raised as InvalidResponse and counted as `unstructured_body`, never as a
++    success. CJ's public docs show `code` (integer) and `result` (boolean) in its answers; if the real service
++    sent them in another form, the tool stops at authentication (which costs 0 points) instead of misreading data.
++  * ABSOLUTE_MAX_POINTS (3500) is a ceiling of this code, not a default: a client cannot be built with a larger
++    local budget, whatever the config file or --max-points say.
    * points_used is a conservative LOCAL ESTIMATE, not CJ's meter. Every attempt that is sent is counted at
      its documented cost and is NEVER refunded (attempts CJ rejected, or that failed, stay counted: CJ's docs do
      not say whether they consume points). Requests attempted and points charged are different things.
-@@ -129,6 +135,15 @@
+@@ -42,6 +52,7 @@
+ LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+ 
+ # Points per call, from CJ "API Points Resource Rules". Endpoints not listed there cost 0.
++ABSOLUTE_MAX_POINTS = 3500   # ceiling of this code: config and --max-points may only choose LOWER values
+ POINT_COST = {
+     "product/listV2": 50,
+     "product/stock/getInventoryByPid": 10,
+@@ -129,6 +140,15 @@
          self.status, self.code = status, code
  
  
@@ -273,7 +342,43 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  class PointsExhausted(CJError):
      """CJ answered HTTP 429 'Insufficient API points'. Stop; do not hammer the API."""
  
-@@ -252,12 +267,17 @@
+@@ -212,10 +232,34 @@
+         return True
+ 
+ 
++def _envelope_problem(payload):
++    """'' when the envelope of an HTTP 2xx JSON object clearly says success, otherwise why it does not.
++    Success = `code` is the integer 200 (not a bool, a float, a string or null) or `result` is the boolean True,
++    and a key that is present must itself be valid: {"code": 200, "result": null} is ambiguous, not a success.
++    (result False and integer codes other than 200 are handled before this check as API errors.)"""
++    has_code, has_result = "code" in payload, "result" in payload
++    if not has_code and not has_result:
++        return "a JSON object with neither `code` nor `result`"
++    code, result = payload.get("code"), payload.get("result")
++    code_ok = type(code) is int and code == 200
++    result_ok = result is True
++    if has_code and not code_ok:
++        return f"`code` is {code!r} ({type(code).__name__}), not the integer 200"
++    if has_result and not result_ok:
++        return f"`result` is {result!r} ({type(result).__name__}), not the boolean true"
++    return ""
++
++
+ class CJClient:
+     def __init__(self, api_key, base_url=OFFICIAL_BASE_URL, min_interval=MIN_INTERVAL_PRODUCTION,
+-                 max_points=15000, timeout=30, max_retries=5, redactor=None, sleep=time.sleep,
++                 max_points=None, timeout=30, max_retries=5, redactor=None, sleep=time.sleep,
+                  allow_test_server=False):
++        if max_points is None:
++            max_points = ABSOLUTE_MAX_POINTS
++        if (not isinstance(max_points, int) or isinstance(max_points, bool) or max_points < 0
++                or max_points > ABSOLUTE_MAX_POINTS):
++            raise ValueError(f"max_points must be an integer between 0 and {ABSOLUTE_MAX_POINTS} (the absolute "
++                             f"ceiling of this tool); got {max_points!r}")
+         self.base_url = validate_base_url(base_url, allow_test_server)
+         self.redact = redactor or Redactor()
+         self.redact.add(api_key)
+@@ -252,12 +296,17 @@
      # -- public API ---------------------------------------------------------
      def authenticate(self):
          data = self._call("POST", "authentication/getAccessToken", body={"apiKey": self._api_key}, auth=False)
@@ -294,7 +399,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          log.info("Authenticated (token held in memory only).")
  
      def get(self, path, params=None):
-@@ -405,10 +425,11 @@
+@@ -405,10 +454,11 @@
                  self._note("redirect_blocked", cost)
                  raise CJGlobalError(f"Blocked an HTTP {status} redirect from the API (credentials are never "
                                "forwarded to another address).")
@@ -309,7 +414,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
              self._record_points_info(payload)
              message = str(payload.get("message", "")) if isinstance(payload, dict) else ""
              code = payload.get("code") if isinstance(payload, dict) else None
-@@ -439,8 +460,20 @@
+@@ -439,8 +489,21 @@
                  self._note("api_error_http200", cost)
                  raise _api_error(self.redact(f"API error code {code}: {message}"), status, code)
  
@@ -319,11 +424,12 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +                kind = "not valid JSON (or empty)" if not body_is_json else f"JSON {type(payload).__name__}, not an object"
 +                raise InvalidResponse(self.redact(f"HTTP {status} answer with a body that is {kind}: "
 +                                                  "it was not recorded as a success."))
-+            if "code" not in payload and "result" not in payload:
-+                # A JSON object with neither `code` nor `result`: nothing in it says whether CJ succeeded.
++            problem = _envelope_problem(payload)
++            if problem:
++                # Nothing in the envelope says, unambiguously, that CJ succeeded.
 +                self._note("unstructured_body", cost)
-+                raise InvalidResponse(self.redact(f"HTTP {status} answer: a JSON object with neither `code` nor "
-+                                                  "`result` (keys: " + ", ".join(sorted(map(str, payload))[:8]) +
++                raise InvalidResponse(self.redact(f"HTTP {status} answer: {problem} (keys: " +
++                                                  ", ".join(sorted(map(str, payload))[:8]) +
 +                                                  "): it was not recorded as a success."))
              self._note("success", cost)
 -            return payload.get("data") if isinstance(payload, dict) else None
@@ -333,8 +439,8 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          delay = min(2 ** attempt, 60)
 diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_extract.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_extract.py
 --- audit2/work/cj-catalog-tool-v5/cj_extract.py	2026-12-03 21:42:59.423065185 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_extract.py	2026-12-03 23:06:58.866178696 -0600
-@@ -17,14 +17,17 @@
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_extract.py	2026-12-03 23:52:48.520235001 -0600
+@@ -17,14 +17,19 @@
  import io
  import json
  import logging
@@ -346,6 +452,8 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  from collections import Counter
  from datetime import datetime, timezone
  
++import cj_client
++import cj_xlsx
  from cj_client import (OFFICIAL_BASE_URL, POINT_COST, BudgetReached, CJClient, CJError, CJGlobalError,
 -                       CJRequestRejected, PointsExhausted, Redactor, RedactingFilter, get_api_key)
 +                       CJRequestRejected, InvalidResponse, PointsExhausted, Redactor, RedactingFilter,
@@ -353,16 +461,25 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  log = logging.getLogger("cj")
  
-@@ -32,7 +35,7 @@
+@@ -32,12 +37,15 @@
                   "days are not specified by the docs, and they do not include a documented order-processing "
                   "time. Require written supplier/CJ confirmation before approving any product.")
  
 -TOOL_VERSION = "v5-fase3b"
-+TOOL_VERSION = "v6-paqueteA-ronda2"
++TOOL_VERSION = "v6-paqueteA-ronda3"
  # Error isolation: how many categories may end with an error that belongs to the category itself before the
  # whole run stops (a systemic change in CJ's answers would otherwise cost one page per category).
  ISOLATED_FAILURE_LIMIT = 3
-@@ -133,6 +136,14 @@
+ CJ_TOTAL_RECORDS_CAP = 6000          # CJ docs: Product List V2 totalRecords maximum
+-MAX_POINTS_MIN, MAX_POINTS_MAX = 10, 50000   # 10 = cheapest call; 50,000 = CJ's documented base daily quota
++MAX_POINTS_MIN = 10                  # 10 = cheapest call
++# ABSOLUTE ceilings of this code (not defaults): config and --max-points may choose lower values, never higher.
++# The points ceiling lives in cj_client (ABSOLUTE_MAX_POINTS, 3500) because the client enforces it too.
++ABSOLUTE_MAX_PAGES_PER_CATEGORY = 2
+ 
+ # These two limits have NO default on purpose: they must be written in the config file, so a typo or an
+ # omission stops the program instead of silently falling back to a value nobody chose.
+@@ -133,6 +141,14 @@
      if not size_ok:
          problems.append(f"'page_size' debe ser un entero entre 1 y 100 (maximo de CJ en Product List V2); "
                          f"valor actual: {size!r}")
@@ -371,13 +488,33 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +        problems.append(f"'min_variant_inventory' debe ser un numero entero >= 1 (con 0 o menos una variante sin "
 +                        f"unidades reales contaria como 'con stock real'); valor actual: {mvi!r}")
 +    cc = cfg.get("country_code")
-+    if not (isinstance(cc, str) and COUNTRY_CODE_RE.match(cc)):
++    if not (isinstance(cc, str) and COUNTRY_CODE_RE.fullmatch(cc)):
 +        problems.append(f"'country_code' debe ser un codigo de pais de dos letras MAYUSCULAS (CJ documenta "
 +                        f"'CN', 'US', 'GB'); valor actual: {cc!r}")
      spends_points = command in ("run", "enrich")
      for key in REQUIRED_LIMIT_KEYS:
          if key not in cfg:
-@@ -182,12 +193,35 @@
+@@ -142,10 +158,16 @@
+             continue
+         value = cfg[key]
+         if key == "max_pages_per_category":
+-            lo, hi = 1, (-(-CJ_TOTAL_RECORDS_CAP // size) if size_ok else 60)
++            absolute = ABSOLUTE_MAX_PAGES_PER_CATEGORY
++            lo, hi = 1, min(absolute, -(-CJ_TOTAL_RECORDS_CAP // size) if size_ok else absolute)
+         else:
+-            lo, hi = MAX_POINTS_MIN, MAX_POINTS_MAX
+-        if not _is_int(value) or not lo <= value <= hi:
++            absolute = cj_client.ABSOLUTE_MAX_POINTS
++            lo, hi = MAX_POINTS_MIN, absolute
++        if _is_int(value) and value > absolute:
++            problems.append(f"'{key}' = {value} supera el MAXIMO ABSOLUTO del codigo ({absolute}) "
++                            f"(origen: {sources.get(key, '?')}). La configuracion y --max-points solo pueden "
++                            f"fijar valores iguales o inferiores; el programa no lo ajusta en silencio")
++        elif not _is_int(value) or not lo <= value <= hi:
+             problems.append(f"'{key}' invalido: {value!r} (origen: {sources.get(key, '?')}). Debe ser un "
+                             f"numero entero entre {lo} y {hi}")
+     if problems:
+@@ -182,17 +204,65 @@
          root.addHandler(handler)
  
  
@@ -414,7 +551,37 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      # utf-8-sig: BOM so Excel on Windows reads accents. Every file is scrubbed of known secrets.
      with open(path, "w", newline="", encoding="utf-8-sig") as fh:
          fh.write(_redact(buf.getvalue()))
-@@ -205,15 +239,44 @@
+ 
+ 
++def write_tables(out_dir, workbook, tables):
++    """tables: [(csv_file_name, rows, columns)]. Writes every CSV exactly as write_csv always did (formula-protected,
++    untouched otherwise) and then ONE extra Excel workbook with a sheet per CSV. In the workbook the values are NOT
++    prefixed with apostrophes: text cells (all identifiers, SKUs, ZIPs and every string) are real text cells with the
++    Text format, so a 19-digit id or a leading-zero code is kept exactly and nothing can run as a formula. The workbook
++    is an extra: if it cannot be written the CSVs are already on disk, and the problem is returned, not hidden.
++    Returns the summary of the workbook (for the meta file)."""
++    for name, rows, columns in tables:
++        write_csv(os.path.join(out_dir, name), rows, columns)
++    try:
++        info = cj_xlsx.write_workbook(
++            os.path.join(out_dir, workbook),
++            [{"name": name[:-4], "columns": columns, "rows": rows} for name, rows, columns in tables],
++            transform=_redact)
++        info["file"] = workbook
++        if info["truncated_cells"]:
++            log.warning("%s: %d cell(s) were cut to Excel's 32,767-character limit (the CSV and the raw JSON keep "
++                        "the full text).", workbook, info["truncated_cells"])
++    except Exception as exc:                                  # the CSVs exist already: report, do not stop the run
++        log.warning("The Excel workbook %s could not be written (%s: %s). The CSV files are complete.",
++                    workbook, type(exc).__name__, exc)
++        info = {"file": workbook, "error": f"{type(exc).__name__}: {exc}"}
++    return info
++
++
+ def write_json(path, obj):
+     with open(path, "w", encoding="utf-8") as fh:
+         fh.write(_redact(json.dumps(obj, ensure_ascii=False, indent=2)))
+@@ -205,15 +275,44 @@
  
  
  # --------------------------------------------------------------- categories
@@ -463,17 +630,24 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      return rows
  
  
-@@ -232,6 +295,9 @@
+@@ -232,10 +331,13 @@
  
  def cmd_categories(client, cfg, out_dir):
      rows = flatten_categories(client.get("product/getCategory"))
+-    write_csv(os.path.join(out_dir, "categories_all.csv"), rows, ["first", "second", "third", "category_id"])
 +    if not rows:
 +        raise UnexpectedResponse("getCategory: the answer contains no third-level category (CJ's real tree has "
 +                                 "hundreds): not treated as a successful download")
-     write_csv(os.path.join(out_dir, "categories_all.csv"), rows, ["first", "second", "third", "category_id"])
      matched = match_categories(rows, cfg["category_rules"], cfg["match_levels"])
-     write_csv(os.path.join(out_dir, "categories_matched.csv"), matched,
-@@ -257,27 +323,76 @@
+-    write_csv(os.path.join(out_dir, "categories_matched.csv"), matched,
+-              ["first", "second", "third", "category_id", "matched_rules"])
++    write_tables(out_dir, "categories_tables.xlsx",
++                 [("categories_all.csv", rows, ["first", "second", "third", "category_id"]),
++                  ("categories_matched.csv", matched, ["first", "second", "third", "category_id", "matched_rules"])])
+     log.info("Categories in CJ: %d third-level. Matched by your rules: %d.", len(rows), len(matched))
+     for m in matched[:200]:
+         log.info("  %s > %s > %s  [%s]  id=%s", m["first"], m["second"], m["third"],
+@@ -257,27 +359,101 @@
      return value
  
  
@@ -486,12 +660,19 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +
 +# Why an inventory could NOT be interpreted (UNKNOWN: never to be read as "no stock"):
 +UNKNOWN_INVENTORY_PROBLEMS = ("inventory_structure_unreadable", "no_inventory_rows", "inventory_fields_invalid",
-+                              "country_format_unexpected")
-+
-+
-+_COUNT_TEXT = re.compile(r"^[0-9]+(\.0+)?$")     # ASCII digits only: no '1_0', '1e3', '٥', signs, spaces inside
++                              "country_format_unexpected", "duplicate_vid_conflict", "other_country_only")
 +
  
++# Added to UNKNOWN_INVENTORY_PROBLEMS-style reasons by summarize_product (list context only):
++OTHER_COUNTRY_ONLY = "other_country_only"
++DUPLICATE_VID_CONFLICT = "duplicate_vid_conflict"
+ 
+-def parse_variant_inventories(raw):
+-    """Returns (ok, rows). rows: {vid, country, total, cj_real, factory_virtual, verified}.
++_COUNT_TEXT = re.compile(r"^[0-9]+(\.0+)?$")     # ASCII digits only: no '1_0', '1e3', '٥', signs, spaces inside
+ 
+-    Expected shape (documented for the inventory-by-product endpoint):
++
 +def parse_count(v):
 +    """A non-negative WHOLE number from an int, a float or a text of ASCII digits (optionally '.0'); None when the
 +    value is absent or cannot be read. It never returns 0 for 'unknown': 0 means CJ said zero. Text that Python's
@@ -514,11 +695,29 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +
 +def _valid_vid(vid):
 +    return (isinstance(vid, str) and bool(vid.strip())) or (isinstance(vid, int) and not isinstance(vid, bool))
- 
--def parse_variant_inventories(raw):
--    """Returns (ok, rows). rows: {vid, country, total, cj_real, factory_virtual, verified}.
- 
--    Expected shape (documented for the inventory-by-product endpoint):
++
++
++def _dedupe_rows_by_vid(rows, country):
++    """Rows of the configured country are collapsed by vid BEFORE any quantity is computed: identical repeats count
++    once; repeats with different data are a conflict (returned as text) and nothing is summed or chosen.
++    Rows of other countries are never used for numbers and are left as they came."""
++    kept, first_by_vid, conflicts, reported = [], {}, [], set()
++    for r in rows:
++        if r["country"] != country:
++            kept.append(r)
++            continue
++        key = str(r["vid"]).strip()
++        sig = (r["total"], r["cj_real"], r["factory_virtual"], str(r["verified"]).strip())
++        if key not in first_by_vid:
++            first_by_vid[key] = (r, sig)
++            kept.append(r)
++        elif first_by_vid[key][1] != sig and key not in reported:
++            reported.add(key)
++            conflicts.append(f"vid {key!r}: {first_by_vid[key][1]} vs {sig} (total, cjInventory, factoryInventory, "
++                             "verifiedWarehouse)")
++    return kept, conflicts
++
++
 +def analyze_variant_inventories(raw, country):
 +    """Strict reading of a `variantInventories` value (the product-list field, or the one from
 +    getInventoryByPid). Returns {ok, rows, problem, detail, countries_seen}.
@@ -565,7 +764,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          vid = item.get("vid")
          inv_list = item.get("inventory")
          if isinstance(inv_list, dict):
-@@ -285,47 +400,110 @@
+@@ -285,47 +461,120 @@
          if inv_list is None and "countryCode" in item:
              inv_list = [item]
          if not isinstance(inv_list, list):
@@ -584,7 +783,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +                out["problem"], out["detail"] = "inventory_structure_unreadable", "an inventory row has no countryCode"
 +                return out
 +            cc = inv.get("countryCode")
-+            if not (isinstance(cc, str) and COUNTRY_CODE_RE.match(cc)):
++            if not (isinstance(cc, str) and COUNTRY_CODE_RE.fullmatch(cc)):
 +                bad_country.append(repr(cc))
 +                continue
 +            seen.add(cc)
@@ -603,6 +802,13 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +            rows.append({"vid": vid, "country": cc, "total": tot, "cj_real": cj, "factory_virtual": fac,
 +                         "verified": verified})
 +    out["countries_seen"] = sorted(seen)
++    rows, conflicts = _dedupe_rows_by_vid(rows, country)
++    if conflicts:
++        out["problem"] = "duplicate_vid_conflict"
++        out["detail"] = (f"the same vid appears more than once for {country} with different data (not summed, "
++                         f"no record chosen): " + "; ".join(conflicts[:5]) +
++                         (f" (+{len(conflicts) - 5} more)" if len(conflicts) > 5 else ""))
++        return out
 +    if not rows and not bad_country and not bad_fields:
 +        out["problem"], out["detail"] = "no_inventory_rows", "variantInventories has no inventory rows"
 +    elif bad_fields:
@@ -639,6 +845,16 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 -    ok, inv_rows = parse_variant_inventories(p.get("variantInventories"))
 +    inv = analyze_variant_inventories(p.get("variantInventories"), country)
 +    ok, inv_rows = inv["ok"], inv["rows"]
++    if ok and not any(r["country"] == country for r in inv_rows):
++        # The listing was requested with countryCode=<country>, so rows for OTHER countries only contradict that
++        # filter: this tool cannot tell whether the answer format differs or the stock is really absent. That is
++        # UNKNOWN, kept for review, never a confirmed absence of stock.
++        ok, inv_rows = False, []
++        inv = dict(inv, ok=False, rows=[], problem=OTHER_COUNTRY_ONLY,
++                   detail=(f"CJ listed inventory only for other countries ({', '.join(inv['countries_seen'])}) and "
++                           f"no row for {country}. The listing was requested with countryCode={country}, so this "
++                           "contradicts that filter; the real format of variantInventories may differ from the one "
++                           "this tool assumes. Unknown, NOT a confirmed absence of stock"))
      us = [r for r in inv_rows if r["country"] == country]
 -    eligible = sorted({r["vid"] for r in us if is_eligible_variant_row(r, cfg)}, key=str)
 -    flags = {str(r["verified"]) for r in us if r["cj_real"] or r["factory_virtual"]}
@@ -646,7 +862,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 -    notes, drop_reason = [], ""
 +    eligible_rows = [r for r in us if is_eligible_variant_row(r, cfg)]
 +    eligible = sorted({str(r["vid"]) for r in eligible_rows})      # by text: the id 1 and the text "1" are one variant
-+    others = [c for c in inv["countries_seen"] if c != country]
++
 +    pid = usable_product_id(p.get("id"))
 +    notes, drop_reason, drop_detail, knowledge = [], "", "", "known"
      if not ok:
@@ -660,14 +876,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 -        drop_reason = "real_stock_but_not_verified" if has_real else "no_real_us_stock"
 -        notes.append("real US stock exists but is not flagged verified (verifiedWarehouse != 1)" if has_real
 -                     else "no variant with real (non-virtual) US stock")
-+        if not us:
-+            drop_reason = "other_country_only"
-+            drop_detail = (f"CJ listed inventory only for other countries ({', '.join(others)}) and no row for "
-+                           f"{country}. The listing was requested with countryCode={country}, so a product with no "
-+                           f"{country} row contradicts that filter: if real answers look like this, the actual "
-+                           "format of variantInventories may differ from the one this tool assumes")
-+            notes.append(f"inventory only in other countries ({', '.join(others)}); no {country} row")
-+        elif any(r["cj_real"] >= cfg["min_variant_inventory"] for r in us):
++        if any(r["cj_real"] >= cfg["min_variant_inventory"] for r in us):
 +            drop_reason = "real_stock_but_not_verified"
 +            drop_detail = "real US stock exists but the verifiedWarehouse flag is not 1"
 +            notes.append("real US stock exists but is not flagged verified (verifiedWarehouse != 1)")
@@ -698,7 +907,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          "cj_sku_spu": sku,
          "name": p.get("nameEn"),
          "category_path": " > ".join(x for x in (cat["first"], cat["second"], cat["third"]) if x),
-@@ -342,9 +520,20 @@
+@@ -342,9 +591,20 @@
          "list_total_unverified_inventory": p.get("totalUnVerifiedInventory"),
          "list_verified_warehouse_flag": p.get("verifiedWarehouse"),
          "us_inventory_parse_ok": ok,
@@ -722,7 +931,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          "us_verified_flag_of_stock": verified_label,
          "specific_us_warehouse": "NOT_IN_LIST_DATA: run enrich (per-variant warehouse)",
          "delivery_cycle_raw": p.get("deliveryCycle"),
-@@ -354,28 +543,65 @@
+@@ -354,28 +614,65 @@
          "customization": p.get("customization"),
          "listed_num": p.get("listedNum"),
          "sale_status": p.get("saleStatus"),
@@ -794,7 +1003,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  UNQUANTIFIED_RISKS = [
      "Retries (up to max_retries per request) are not included: every attempt is counted by the local counter, "
      "but how many will happen is not quantified.",
-@@ -444,8 +670,9 @@
+@@ -444,8 +741,9 @@
          log.warning("WARNING: CJ reports only %s points remaining (pointsInfo), below the worst case.", server_remaining)
  
  
@@ -806,7 +1015,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  
  class TooManyIsolatedFailures(CJGlobalError):
-@@ -454,10 +681,10 @@
+@@ -454,10 +752,10 @@
  
  def is_isolatable(exc):
      """ONLY these errors may stop a single category while the run continues: CJ refused this one request
@@ -820,7 +1029,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  
  def new_category_state(cat):
-@@ -603,11 +830,9 @@
+@@ -603,11 +901,9 @@
                  if sent:
                      st["pages_requested"] = page
                  if not (isinstance(exc, Exception) and is_isolatable(exc)):
@@ -833,7 +1042,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
                  st["pagination_reason"] = f"{type(exc).__name__}: {exc}"
                  log.error("Category %s ended with an error isolated to it (%s: %s). What it had received is "
                            "kept; the other categories continue.", st["cat"]["category_id"], type(exc).__name__, exc)
-@@ -699,13 +924,14 @@
+@@ -699,13 +995,14 @@
      meta = {"tool_version": TOOL_VERSION, "started": now_iso(), "config_effective": config_record, "plan": plan,
              "points_counter_notes": POINTS_COUNTER_NOTES, "categories_selected": selected,
              "categories_processed": [], "categories_not_attempted": [], "warnings": [], "incomplete": False,
@@ -850,7 +1059,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      states = [new_category_state(cat) for cat in matched]
  
      def ingest(cat, products):
-@@ -713,14 +939,32 @@
+@@ -713,14 +1010,32 @@
              raw_all.append(p)
              if not isinstance(p, dict):
                  meta["malformed_products"] += 1
@@ -887,20 +1096,26 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
      def progress(st, page):
          log.info("%s: page %s of %s, %d products so far (local estimate %d points)", st["cat"]["third"], page,
-@@ -781,14 +1025,28 @@
+@@ -781,14 +1096,32 @@
                      len(meta["categories_not_attempted"]), len(records))
  
      kept = [s for s in summaries if s["_keep"]]
+-    write_csv(os.path.join(out_dir, "products.csv"), kept, PRODUCT_COLUMNS)
+-    write_csv(os.path.join(out_dir, "variants_us.csv"), [v for s in kept for v in s["_variant_rows"]], VARIANT_COLUMNS)
 +    dropped = [s for s in summaries if not s["_keep"]]
-     write_csv(os.path.join(out_dir, "products.csv"), kept, PRODUCT_COLUMNS)
 +    dropped_rows = [{"cj_product_id": s["cj_product_id"], "products_raw_index": s["_raw_index"],
 +                     "cj_sku_spu": s["cj_sku_spu"], "name": s["name"], "category_path": s["category_path"],
 +                     "category_id": s["category_id"], "drop_reason": s["_drop_reason"],
 +                     "inventory_knowledge": s["_inventory_knowledge"], "countries_seen": s["_countries_seen"],
 +                     "detail": s["_drop_detail"]} for s in dropped] + entry_drops
 +    dropped_rows.sort(key=lambda r: r["products_raw_index"])
-+    write_csv(os.path.join(out_dir, "dropped_products.csv"), dropped_rows, DROPPED_COLUMNS)
-     write_csv(os.path.join(out_dir, "variants_us.csv"), [v for s in kept for v in s["_variant_rows"]], VARIANT_COLUMNS)
++    meta["xlsx_workbook"] = write_tables(
++        out_dir, "run_tables.xlsx",
++        [("products.csv", kept, PRODUCT_COLUMNS), ("dropped_products.csv", dropped_rows, DROPPED_COLUMNS),
++         ("variants_us.csv", [v for s in kept for v in s["_variant_rows"]], VARIANT_COLUMNS)])
++    if "error" in meta["xlsx_workbook"]:
++        meta["warnings"].append("run_tables.xlsx could not be written (" + meta["xlsx_workbook"]["error"] +
++                                "); the CSV files are complete")
      write_json(os.path.join(out_dir, "products_raw.json"), raw_all)
      points = report_points(client, meta, "run")
      meta.update({"finished": now_iso(), "products_seen": len(summaries), "products_kept": len(kept),
@@ -917,7 +1132,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      write_json(os.path.join(out_dir, "run_meta.json"), meta)
      needs_attention = bool(meta["exit_code_reasons"])
      log.info("Done%s: %d seen, %d kept. Output: %s",
-@@ -798,20 +1056,150 @@
+@@ -798,20 +1131,150 @@
  
  
  # ------------------------------------------------------------------- enrich
@@ -1075,7 +1290,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  
  def parse_warehouse_rows(resp):
-@@ -823,18 +1211,120 @@
+@@ -823,18 +1286,120 @@
      return True, resp
  
  
@@ -1202,7 +1417,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      if max_variants is None:
          max_variants = 3
      if max_variants < 1:
-@@ -849,46 +1339,87 @@
+@@ -849,46 +1414,87 @@
          raise CJError(f"Enrich worst-case estimate is {estimated_points} points, but only {remaining_points} local budget points remain.")
      log.info("Enrich worst-case estimate: %d points for %d products, up to %d variants and %d ZIP(s).", estimated_points, len(ids), max_variants, zip_count)
  
@@ -1309,7 +1524,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
                  for w in whs:
                      stock_details = w.get("stock")
                      if isinstance(stock_details, list):
-@@ -903,67 +1434,143 @@
+@@ -903,84 +1509,169 @@
                                      "total": w.get("totalInventoryNum"), "cj_real": w.get("cjInventoryNum"),
                                      "factory_virtual": w.get("factoryInventoryNum"),
                                      "stock_ids": stock_ids, "stock_details_raw": stock_details_raw})
@@ -1329,7 +1544,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +                            else:
 +                                unidentified += 1
 +                                label_problems.extend(problems)
-+                    elif not (isinstance(cc, str) and COUNTRY_CODE_RE.match(cc)):
++                    elif not (isinstance(cc, str) and COUNTRY_CODE_RE.fullmatch(cc)):
 +                        bad_country += 1
 +                check["us_area_labels"] = " | ".join(us_labels)
 +                check["us_rows_without_usable_area_label"] = unidentified
@@ -1456,6 +1671,13 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
              meta["not_processed"] = ids[index + 1:]
              log.error("Stopped early, saving partial results: %s: %s", type(exc).__name__, exc)
              break
+-    write_csv(os.path.join(out_dir, "enrich_products.csv"), prod_rows, PRODUCT_ENRICH_COLUMNS)
+-    write_csv(os.path.join(out_dir, "enrich_variant_checks.csv"), check_rows, VARIANT_CHECK_COLUMNS)
+-    write_csv(os.path.join(out_dir, "enrich_variant_warehouses.csv"), wh_rows, WAREHOUSE_COLUMNS)
+-    write_csv(os.path.join(out_dir, "enrich_variants_us.csv"), var_rows, VARIANT_COLUMNS)
+-    write_csv(os.path.join(out_dir, "enrich_freight.csv"), freight_rows,
+-              ["cj_product_id", "vid", "zip", "logisticName", "logisticAging_raw", "logisticPrice_usd",
+-               "totalPostageFee", "five_day_assessment"])
 +    if meta["incomplete"]:
 +        meta["exit_code_reasons"].append("incomplete")
 +    if meta["uninterpretable_answers"]:
@@ -1465,14 +1687,15 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +                                "code 3). Unknown is not zero: nothing was concluded from them.")
 +        log.warning("%d answer(s) from CJ could not be interpreted: exit code 3 (see enrich_meta.json).",
 +                    len(meta["uninterpretable_answers"]))
-     write_csv(os.path.join(out_dir, "enrich_products.csv"), prod_rows, PRODUCT_ENRICH_COLUMNS)
-     write_csv(os.path.join(out_dir, "enrich_variant_checks.csv"), check_rows, VARIANT_CHECK_COLUMNS)
-     write_csv(os.path.join(out_dir, "enrich_variant_warehouses.csv"), wh_rows, WAREHOUSE_COLUMNS)
-     write_csv(os.path.join(out_dir, "enrich_variants_us.csv"), var_rows, VARIANT_COLUMNS)
--    write_csv(os.path.join(out_dir, "enrich_freight.csv"), freight_rows,
--              ["cj_product_id", "vid", "zip", "logisticName", "logisticAging_raw", "logisticPrice_usd",
--               "totalPostageFee", "five_day_assessment"])
-+    write_csv(os.path.join(out_dir, "enrich_freight.csv"), freight_rows, FREIGHT_COLUMNS)
++    meta["xlsx_workbook"] = write_tables(
++        out_dir, "enrich_tables.xlsx",
++        [("enrich_products.csv", prod_rows, PRODUCT_ENRICH_COLUMNS),
++         ("enrich_variant_checks.csv", check_rows, VARIANT_CHECK_COLUMNS),
++         ("enrich_variant_warehouses.csv", wh_rows, WAREHOUSE_COLUMNS),
++         ("enrich_variants_us.csv", var_rows, VARIANT_COLUMNS), ("enrich_freight.csv", freight_rows, FREIGHT_COLUMNS)])
++    if "error" in meta["xlsx_workbook"]:
++        meta["warnings"].append("enrich_tables.xlsx could not be written (" + meta["xlsx_workbook"]["error"] +
++                                "); the CSV files are complete")
      write_json(os.path.join(out_dir, "enrich_raw.json"), raw)
      points = report_points(client, meta, "enrich")
      meta.update({"finished": now_iso(), "points_used_local_estimate": client.points_used,
@@ -1485,7 +1708,14 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  # ---------------------------------------------------------------------- CLI
  def build_parser():
-@@ -976,11 +1583,15 @@
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--config", help="JSON config (see config.example.json)")
+     ap.add_argument("--out", default="output", help="base output folder (default: output)")
+-    ap.add_argument("--max-points", type=int, help="override max_points from config")
++    ap.add_argument("--max-points", type=int, help="override max_points from config (it can only LOWER it: "
++                    "the absolute maximum of the code is 3500)")
+     sub = ap.add_subparsers(dest="command", required=True)
+     sub.add_parser("categories", help="download category tree and show matches")
      r = sub.add_parser("run", help="extract products")
      r.add_argument("--dry-run", action="store_true", help="resolve categories and print the plan only")
      e = sub.add_parser("enrich", help="stock by warehouse/variant + freight for a shortlist")
@@ -1504,7 +1734,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      return ap
  
  
-@@ -998,6 +1609,13 @@
+@@ -998,6 +1689,13 @@
              cfg["max_points"] = args.max_points
              sources["max_points"] = "cli"
          validate_config(cfg, sources, args.command)
@@ -1518,7 +1748,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      except ConfigError as exc:
          print(f"ERROR DE CONFIGURACION (no se hizo ninguna llamada a CJ): {exc}", file=sys.stderr)
          return 1
-@@ -1016,10 +1634,6 @@
+@@ -1016,10 +1714,6 @@
          elif args.command == "run":
              return 3 if cmd_run(client, cfg, out_dir, dry_run=args.dry_run, config_record=config_record) else 0
          else:
@@ -1529,6 +1759,188 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
              return 3 if cmd_enrich(client, cfg, out_dir, ids, zips, args.max_variants,
                                     config_record=config_record) else 0
      except CJError as exc:
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_xlsx.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_xlsx.py
+--- audit2/work/cj-catalog-tool-v5/cj_xlsx.py	1969-12-31 18:00:00.000000000 -0600
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_xlsx.py	2026-12-03 23:51:58.892446027 -0600
+@@ -0,0 +1,178 @@
++"""Minimal XLSX (Office Open XML) writer using ONLY the Python standard library.
++
++Why it exists: CSV files cannot protect long identifiers. Excel keeps 15 significant digits, so a 19-digit id such as
++1234567890123456789 shown from a CSV is rounded to 1234567890123450000 and a leading-zero code such as 007 loses its
++zeros the moment the file is saved. In this writer every id / SKU / ZIP column, and every text value, is written as
++a TEXT cell (t="inlineStr") whose style has the Text number format (@) and quotePrefix, so Excel does not turn it
++into a number, a date or a formula. Nothing is prefixed with an apostrophe in the data and no CSV is touched.
++
++Cell types written (and nothing else): inlineStr (text) and plain numbers (no `t`). A value becomes a number ONLY
++if it is a Python int/float (never a str), it is finite, its column is not an id-like column and, for integers,
++abs(value) < 10**15 (Excel's precision). Everything else is text, exactly as received.
++
++What this module does NOT claim: the files were checked structurally by the test-suite (well-formed XML parts,
++content types, relationships, style indexes, cell references, cell types) and, where available, read back with other
++tools; they were NOT opened in Microsoft Excel.
++"""
++from __future__ import annotations
++
++import math
++import re
++import zipfile
++
++MAX_CELL_CHARS = 32767          # Excel's limit of characters per cell
++MAX_ROWS = 1048576
++MAX_COLS = 16384
++MAX_SHEET_NAME = 31
++NUMBER_PRECISION_LIMIT = 10 ** 15
++
++# Columns whose values are identifiers / codes: text even when the value arrives as an int.
++ID_COLUMN_NAMES = {"vid", "sku", "spu", "cj_sku_spu", "zip", "id", "area_id"}
++
++
++def is_text_column(name):
++    n = str(name).lower()
++    return n in ID_COLUMN_NAMES or n.endswith("_id") or n.endswith("_ids")
++
++
++_ESCAPE_LOOKALIKE = re.compile(r"_(x[0-9A-Fa-f]{4}_)")
++# Characters that cannot appear in XML 1.0 text (control characters, lone surrogates, U+FFFE, U+FFFF).
++_XML_INVALID = re.compile("[^\t\n\r\x20-퟿-�\U00010000-\U0010ffff]")
++
++
++def xml_text(value):
++    """Text of a cell as it is written inside <t>. Characters XML cannot carry are written with Excel's own
++    escape _xHHHH_ (and a literal '_xHHHH_' is protected as '_x005F_xHHHH_'), so Excel reads back the original.
++    A carriage return is written as the character reference &#13; because XML parsers turn a raw CR into LF."""
++    s = _ESCAPE_LOOKALIKE.sub(lambda m: "_x005F_" + m.group(1), value)
++    s = _XML_INVALID.sub(lambda m: "_x%04X_" % ord(m.group(0)), s)
++    s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
++    return s.replace("\r", "&#13;")
++
++
++def col_letters(n):
++    """1 -> A, 26 -> Z, 27 -> AA ..."""
++    out = ""
++    while n:
++        n, r = divmod(n - 1, 26)
++        out = chr(65 + r) + out
++    return out
++
++
++def _check_sheet_name(name, seen):
++    if (not isinstance(name, str) or not name or len(name) > MAX_SHEET_NAME or re.search(r"[\[\]:*?/\\]", name)
++            or name.startswith("'") or name.endswith("'")):
++        raise ValueError(f"invalid sheet name {name!r}")
++    if name.lower() in seen:
++        raise ValueError(f"duplicate sheet name {name!r}")
++    seen.add(name.lower())
++
++
++def _cell(ref, value, force_text, style_text=1, transform=None, counters=None):
++    """XML of one cell, or '' for an empty one (None / empty text are not written)."""
++    if value is None:
++        return ""
++    if (not force_text and isinstance(value, (int, float)) and not isinstance(value, bool)
++            and (isinstance(value, int) and abs(value) < NUMBER_PRECISION_LIMIT
++                 or isinstance(value, float) and math.isfinite(value))):
++        return f'<c r="{ref}"><v>{value!r}</v></c>'
++    text = value if isinstance(value, str) else str(value)
++    if transform is not None:
++        text = transform(text)
++    if text == "":
++        return ""
++    if len(text) > MAX_CELL_CHARS:
++        text = text[:MAX_CELL_CHARS]
++        if counters is not None:
++            counters["truncated_cells"] += 1
++    return f'<c r="{ref}" s="{style_text}" t="inlineStr"><is><t xml:space="preserve">{xml_text(text)}</t></is></c>'
++
++
++_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
++_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
++_PKG_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
++_CT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
++_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++
++STYLES_XML = _XML + (
++    f'<styleSheet xmlns="{_NS}">'
++    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>'
++    '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
++    '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
++    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
++    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
++    '<cellXfs count="3">'
++    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'                                       # 0: numbers
++    '<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" quotePrefix="1"/>'  # 1: text
++    '<xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'    # 2: header
++    '</cellXfs>'
++    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
++    '</styleSheet>')
++
++
++def _sheet_xml(columns, rows, text_cols, transform, counters):
++    ncols = len(columns)
++    last_row = len(rows) + 1
++    parts = [_XML, f'<worksheet xmlns="{_NS}">',
++             f'<dimension ref="A1:{col_letters(ncols)}{last_row}"/>',
++             '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" '
++             'state="frozen"/></sheetView></sheetViews>',
++             '<sheetFormatPr defaultRowHeight="15"/>',
++             f'<cols><col min="1" max="{ncols}" width="22" customWidth="1"/></cols>', "<sheetData>"]
++    head = "".join(_cell(f"{col_letters(i)}1", str(name), True, 2, None, None) for i, name in enumerate(columns, 1))
++    parts.append(f'<row r="1">{head}</row>')
++    for n, row in enumerate(rows, 2):
++        cells = []
++        for i, name in enumerate(columns, 1):
++            c = _cell(f"{col_letters(i)}{n}", row.get(name), text_cols[i - 1], 1, transform, counters)
++            if c:
++                cells.append(c)
++        parts.append(f'<row r="{n}">{"".join(cells)}</row>')
++    parts.append("</sheetData></worksheet>")
++    return "".join(parts)
++
++
++def write_workbook(path, sheets, transform=None):
++    """sheets: [{"name": str, "columns": [str], "rows": [dict]}]. Writes the .xlsx and returns a summary dict:
++    {"file", "sheets": [{"name", "rows", "columns"}], "truncated_cells"}."""
++    if not sheets:
++        raise ValueError("a workbook needs at least one sheet")
++    seen, counters, summary = set(), {"truncated_cells": 0}, []
++    sheet_xml = []
++    for sh in sheets:
++        _check_sheet_name(sh["name"], seen)
++        columns, rows = list(sh["columns"]), list(sh["rows"])
++        if not columns or len(columns) > MAX_COLS or len(rows) + 1 > MAX_ROWS:
++            raise ValueError(f"sheet {sh['name']!r}: {len(columns)} columns / {len(rows)} rows are outside Excel's limits")
++        text_cols = [is_text_column(c) for c in columns]
++        sheet_xml.append(_sheet_xml(columns, rows, text_cols, transform, counters))
++        summary.append({"name": sh["name"], "rows": len(rows), "columns": len(columns)})
++    n = len(sheets)
++    content_types = _XML + (
++        f'<Types xmlns="{_CT_NS}">'
++        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
++        '<Default Extension="xml" ContentType="application/xml"/>'
++        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
++        + "".join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
++                  for i in range(1, n + 1)) +
++        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
++        '</Types>')
++    root_rels = _XML + (f'<Relationships xmlns="{_PKG_REL_NS}"><Relationship Id="rId1" '
++                        f'Type="{_REL_NS}/officeDocument" Target="xl/workbook.xml"/></Relationships>')
++    workbook = _XML + (f'<workbook xmlns="{_NS}" xmlns:r="{_REL_NS}"><bookViews><workbookView/></bookViews><sheets>' +
++                       "".join(f'<sheet name="{xml_text(sh["name"])}" sheetId="{i}" r:id="rId{i}"/>'
++                               for i, sh in enumerate(sheets, 1)) + "</sheets></workbook>")
++    wb_rels = _XML + (f'<Relationships xmlns="{_PKG_REL_NS}">' +
++                      "".join(f'<Relationship Id="rId{i}" Type="{_REL_NS}/worksheet" Target="worksheets/sheet{i}.xml"/>'
++                              for i in range(1, n + 1)) +
++                      f'<Relationship Id="rId{n + 1}" Type="{_REL_NS}/styles" Target="styles.xml"/></Relationships>')
++    parts = [("[Content_Types].xml", content_types), ("_rels/.rels", root_rels), ("xl/workbook.xml", workbook),
++             ("xl/_rels/workbook.xml.rels", wb_rels), ("xl/styles.xml", STYLES_XML)]
++    parts += [(f"xl/worksheets/sheet{i}.xml", x) for i, x in enumerate(sheet_xml, 1)]
++    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
++        for name, text in parts:
++            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))      # fixed date: reproducible files
++            info.compress_type = zipfile.ZIP_DEFLATED
++            info.external_attr = 0o644 << 16
++            zf.writestr(info, text.encode("utf-8"))
++    return {"file": path, "sheets": summary, "truncated_cells": counters["truncated_cells"]}
 diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/patch_enrich.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/patch_enrich.py
 --- audit2/work/cj-catalog-tool-v5/patch_enrich.py	2026-12-03 20:54:39.349899530 -0600
 +++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/patch_enrich.py	1969-12-31 18:00:00.000000000 -0600
@@ -1609,17 +2021,194 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 -print("OK: flete condicionado a almacén US confirmado; prueba ampliada.")
 diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/tests/test_tool.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/tests/test_tool.py
 --- audit2/work/cj-catalog-tool-v5/tests/test_tool.py	2026-12-03 21:56:39.794384131 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/tests/test_tool.py	2026-12-03 23:11:21.766259609 -0600
-@@ -27,7 +27,7 @@
++++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/tests/test_tool.py	2026-12-03 23:54:10.926313751 -0600
+@@ -14,6 +14,7 @@
+ import ipaddress
+ import json
+ import os
++import re
+ import socket
+ import sys
+ import tempfile
+@@ -21,13 +22,35 @@
+ import time
+ import unittest
+ import urllib.request
++import zipfile
+ from http.server import BaseHTTPRequestHandler, HTTPServer
+ from unittest import mock
+ 
  sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++import cj_client  # noqa: E402
  import cj_extract  # noqa: E402
++import cj_xlsx  # noqa: E402
  from cj_client import (ALLOWED, MIN_INTERVAL_PRODUCTION, BudgetReached, CJClient, CJError, CJGlobalError,  # noqa: E402
 -                       CJRequestRejected, PointsExhausted, Redactor, ServerPointsLow)
 +                       CJRequestRejected, InvalidResponse, PointsExhausted, Redactor, ServerPointsLow)
++
++# The code has ABSOLUTE ceilings (2 pages per category, 3500 points). Many older tests exercise pagination and budget
++# scenarios with larger numbers, so ToolTests.setUp raises the two module-level ceilings for those scenarios ONLY
++# inside the test process (there is no command-line, config or environment route to do this). The tests of the real
++# ceilings (test_r3_f_*) put the REAL values back with real_ceilings().
++REAL_CEILINGS = {"pages": cj_extract.ABSOLUTE_MAX_PAGES_PER_CATEGORY, "points": cj_client.ABSOLUTE_MAX_POINTS}
++TEST_CEILINGS = {"pages": 600, "points": 50000}
++
++
++@contextlib.contextmanager
++def ceilings(values):
++    with mock.patch.object(cj_extract, "ABSOLUTE_MAX_PAGES_PER_CATEGORY", values["pages"]), \
++            mock.patch.object(cj_client, "ABSOLUTE_MAX_POINTS", values["points"]):
++        yield
++
++
++def real_ceilings():
++    return ceilings(REAL_CEILINGS)
++
  
  # ---- NETWORK GUARD ----------------------------------------------------------------------------------
  # Nothing in this suite may reach anything except the LOCAL MOCK SERVERS it starts itself. Independent layers:
-@@ -257,6 +257,47 @@
+@@ -180,6 +203,140 @@
+         return json.load(fh)
+ 
+ 
++# ---- strict structural reader of the .xlsx files this tool writes (standard library only) ------------------------
++_NS_MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
++_NS_REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
++_NS_PKG = "{http://schemas.openxmlformats.org/package/2006/relationships}"
++_NS_CT = "{http://schemas.openxmlformats.org/package/2006/content-types}"
++
++
++def excel_unescape(text):
++    """Decode Excel's _xHHHH_ escapes the way Excel does ('_x005F_' stands for a literal underscore)."""
++    import re
++    return re.sub(r"_x([0-9A-Fa-f]{4})_", lambda m: chr(int(m.group(1), 16)), text)
++
++
++def read_xlsx_strict(path):
++    """Validates the OOXML package and returns {sheet name: [[(kind, text_or_number, style), ...] per row]} where kind
++    is 'text' or 'number'. Any structural defect raises AssertionError. Standard library only: it checks the package
++    against the rules this tool relies on; it is NOT Excel."""
++    import re
++    import xml.etree.ElementTree as ET
++    import zipfile as zf_mod
++    with zf_mod.ZipFile(path) as zf:
++        assert zf.testzip() is None, "corrupt zip"
++        names = [i.filename for i in zf.infolist()]
++        assert len(names) == len(set(names)), "duplicate zip entries"
++        assert names[0] == "[Content_Types].xml", "[Content_Types].xml must be the first entry"
++        assert all(not n.startswith("/") and ".." not in n and "\\" not in n for n in names), names
++        xml = {n: ET.fromstring(zf.read(n)) for n in names}              # every part is well-formed XML
++        for n in names:
++            assert zf.read(n).startswith(b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'), n
++    # content types
++    ct = xml["[Content_Types].xml"]
++    assert ct.tag == _NS_CT + "Types"
++    defaults = {d.get("Extension"): d.get("ContentType") for d in ct.findall(_NS_CT + "Default")}
++    overrides = {o.get("PartName"): o.get("ContentType") for o in ct.findall(_NS_CT + "Override")}
++    for part in overrides:
++        assert part.lstrip("/") in names, f"override for a missing part {part}"
++    for n in names:
++        if n != "[Content_Types].xml":
++            assert ("/" + n) in overrides or n.rsplit(".", 1)[-1] in defaults, f"no content type for {n}"
++    assert overrides["/xl/workbook.xml"].endswith("spreadsheetml.sheet.main+xml")
++    assert overrides["/xl/styles.xml"].endswith("spreadsheetml.styles+xml")
++    # root relationships -> workbook
++    root_rels = xml["_rels/.rels"].findall(_NS_PKG + "Relationship")
++    assert [(r.get("Type").rsplit("/", 1)[-1], r.get("Target")) for r in root_rels] == [("officeDocument", "xl/workbook.xml")]
++    # workbook, its relationships and sheets
++    wb = xml["xl/workbook.xml"]
++    rels = {r.get("Id"): (r.get("Type").rsplit("/", 1)[-1], r.get("Target"))
++            for r in xml["xl/_rels/workbook.xml.rels"].findall(_NS_PKG + "Relationship")}
++    assert len(rels) == len(xml["xl/_rels/workbook.xml.rels"].findall(_NS_PKG + "Relationship")), "duplicate rel ids"
++    for rid, (_, target) in rels.items():
++        assert "xl/" + target in names, f"relationship {rid} -> missing {target}"
++    assert ("styles", "styles.xml") in rels.values()
++    sheets = wb.find(_NS_MAIN + "sheets").findall(_NS_MAIN + "sheet")
++    assert sheets, "no sheets"
++    sheet_ids = [s.get("sheetId") for s in sheets]
++    assert len(set(sheet_ids)) == len(sheet_ids) and all(i.isdigit() and int(i) >= 1 for i in sheet_ids)
++    sheet_names = [s.get("name") for s in sheets]
++    assert len({n.lower() for n in sheet_names}) == len(sheet_names), "duplicate sheet names"
++    for n in sheet_names:
++        assert 1 <= len(n) <= 31 and not re.search(r"[\[\]:*?/\\]", n) and not n.startswith("'") and not n.endswith("'"), n
++    # styles
++    st = xml["xl/styles.xml"]
++    xfs = st.find(_NS_MAIN + "cellXfs").findall(_NS_MAIN + "xf")
++    assert int(st.find(_NS_MAIN + "cellXfs").get("count")) == len(xfs) == 3
++    assert int(st.find(_NS_MAIN + "fonts").get("count")) == len(st.find(_NS_MAIN + "fonts"))
++    assert int(st.find(_NS_MAIN + "fills").get("count")) == len(st.find(_NS_MAIN + "fills")) >= 2
++    assert xfs[0].get("numFmtId") == "0"
++    assert xfs[1].get("numFmtId") == "49" and xfs[1].get("quotePrefix") == "1" and xfs[1].get("applyNumberFormat") == "1"
++    assert xfs[2].get("numFmtId") == "49"
++    fonts = len(st.find(_NS_MAIN + "fonts"))
++    assert all(int(x.get("fontId")) < fonts and int(x.get("fillId")) < 2 and x.get("borderId") == "0" for x in xfs)
++    out = {}
++    for s in sheets:
++        rel = rels[s.get(_NS_REL + "id")]
++        assert rel[0] == "worksheet"
++        part = "xl/" + rel[1]
++        assert overrides["/" + part].endswith("spreadsheetml.worksheet+xml")
++        ws = xml[part]
++        assert ws.tag == _NS_MAIN + "worksheet"
++        order = [c.tag.replace(_NS_MAIN, "") for c in ws]
++        assert order == ["dimension", "sheetViews", "sheetFormatPr", "cols", "sheetData"], order
++        assert not list(ws.iter(_NS_MAIN + "f")), "a formula element exists"
++        rows, max_col, last_r = [], 0, 0
++        for row in ws.find(_NS_MAIN + "sheetData").findall(_NS_MAIN + "row"):
++            r = int(row.get("r"))
++            assert r == last_r + 1, "rows must be consecutive"
++            last_r, last_c, cells = r, 0, []
++            for c in row.findall(_NS_MAIN + "c"):
++                m = re.fullmatch(r"([A-Z]{1,3})([0-9]+)", c.get("r"))
++                assert m and int(m.group(2)) == r, c.get("r")
++                col = 0
++                for ch in m.group(1):
++                    col = col * 26 + ord(ch) - 64
++                assert col > last_c and col <= 16384, "cells out of order"
++                last_c, max_col = col, max(max_col, col)
++                kind, style = c.get("t"), c.get("s")
++                assert kind in (None, "inlineStr"), f"unexpected cell type {kind!r}"
++                assert not [a for a in c.attrib if a not in ("r", "s", "t")]
++                if kind == "inlineStr":
++                    assert [x.tag for x in c] == [_NS_MAIN + "is"] and style in ("1", "2"), (c.get("r"), style)
++                    t = c.find(_NS_MAIN + "is").findall(_NS_MAIN + "t")
++                    assert len(t) == 1 and len(c.find(_NS_MAIN + "is")) == 1
++                    assert t[0].get("{http://www.w3.org/XML/1998/namespace}space") == "preserve"
++                    assert len(t[0].text or "") <= 32767 * 6                      # (escapes can lengthen it)
++                    cells.append((col, ("text", t[0].text or "", style)))
++                else:
++                    assert style in (None, "0") and [x.tag for x in c] == [_NS_MAIN + "v"], c.get("r")
++                    cells.append((col, ("number", float(c.find(_NS_MAIN + "v").text), style)))
++            rows.append(cells)
++        dim = ws.find(_NS_MAIN + "dimension").get("ref")
++        n_cols = max_col
++        header_cols = max(c for c, _ in rows[0])
++        assert dim == f"A1:{_col_letters(header_cols)}{last_r}", (dim, header_cols, last_r)
++        col_el = ws.find(_NS_MAIN + "cols").find(_NS_MAIN + "col")
++        assert (col_el.get("min"), col_el.get("max")) == ("1", str(header_cols))
++        out[s.get("name")] = [{c: v for c, v in cells} for cells in rows]
++    return out
++
++
++def _col_letters(n):
++    out = ""
++    while n:
++        n, r = divmod(n - 1, 26)
++        out = chr(65 + r) + out
++    return out
++
++
++def sheet_table(xl, name):
++    """(header list, [row dicts column name -> (kind, value, style)]) of one sheet read by read_xlsx_strict."""
++    rows = xl[name]
++    header = [rows[0][c][1] for c in sorted(rows[0])]
++    return header, [{header[c - 1]: cell for c, cell in r.items()} for r in rows[1:]]
++
++
+ def inv(vid, country, real, factory=0, verified=1):
+     return {"vid": vid, "inventory": [{"countryCode": country, "totalInventory": real + factory,
+                                        "cjInventory": real, "factoryInventory": factory,
+@@ -257,6 +414,47 @@
      return data
  
  
@@ -1667,7 +2256,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  class State:
      rate_limit_once = False
      exhaust_after = None
-@@ -285,6 +326,8 @@
+@@ -285,6 +483,8 @@
      fail_code = 1600300          # API code returned (HTTP 200, result=false) for fail_cat; 1600300 = 'Param error' in CJ's table
      reject_cat = None            # (category id, HTTP status[, body code]): every list call for that category gets it
      quirk_from_page = 1          # page_quirk only applies from this page on
@@ -1676,7 +2265,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
  
  COSTS = {"product/listV2": 50, "product/stock/getInventoryByPid": 10, "product/stock/queryByVid": 10,
-@@ -317,6 +360,22 @@
+@@ -317,6 +517,22 @@
      def _ok(self, data):
          self._send(200, {"code": 200, "result": True, "message": "Success", "data": data})
  
@@ -1699,7 +2288,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
      def do_POST(self):
          body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
          path = self.path.split("?")[0].replace("/api2.0/v1/", "")
-@@ -327,6 +386,8 @@
+@@ -327,6 +543,8 @@
                  return self._send(401, {"code": 1600001, "result": False, "message": "bad key"})
              return self._ok({"accessToken": TOKEN, "refreshToken": "REFRESH-SECRET-XYZ789"})
          State.seen_tokens.append(self.headers.get("CJ-Access-Token"))
@@ -1708,7 +2297,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          if path == "logistic/freightCalculate":
              State.freight_bodies.append(body)
              return self._ok([{"logisticName": "USPS Ground", "logisticAging": "3-5", "logisticPrice": 4.2,
-@@ -343,6 +404,8 @@
+@@ -343,6 +561,8 @@
          if path == "product/listV2" and State.extra_use_after_first_list and State.list_calls == 1:
              State.server_used += State.extra_use_after_first_list
          State.seen_tokens.append(self.headers.get("CJ-Access-Token"))
@@ -1717,15 +2306,19 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          if path == "product/getCategory":
              return self._ok(CATS)
          if path == "product/listV2":
-@@ -466,6 +529,7 @@
+@@ -466,7 +686,11 @@
          State.server_error_once = False
          State.no_charge_on_429 = False
          State.freight_bodies = []
 +        State.hook = None
          os.environ["CJ_API_KEY"] = API_KEY
++        cm = ceilings(TEST_CEILINGS)
++        cm.__enter__()
++        self.addCleanup(cm.__exit__, None, None, None)
          self.tmp = tempfile.mkdtemp()
          self.cfg = os.path.join(self.tmp, "cfg.json")
-@@ -507,14 +571,14 @@
+         self.write_cfg({})
+@@ -507,14 +731,14 @@
          self.assertEqual(len(raw), 250)                       # 230 + 20, multi-page, no duplicates
          # dropped: 25 virtual-only (i%10==0) + 2 real-but-unverified (i==5); unparseable (i==3) kept for review
          self.assertEqual(len(rows), 250 - 27)
@@ -1742,7 +2335,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          text = self.all_text_in(out)
          for secret in (API_KEY, TOKEN, "REFRESH-SECRET-XYZ789"):
              self.assertNotIn(secret, text)
-@@ -525,7 +589,7 @@
+@@ -525,7 +749,7 @@
          self.write_cfg({"require_verified_variant": False})
          self.run_cli("run")
          meta = read_json(os.path.join(self.latest("run"), "run_meta.json"))
@@ -1751,7 +2344,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
      def test_only_whitelisted_read_endpoints_are_called(self):
          self.run_cli("run")
-@@ -573,7 +637,7 @@
+@@ -573,7 +797,7 @@
          out = self.latest("enrich")
          prod = read_csv(os.path.join(out, "enrich_products.csv"))[0]
          self.assertEqual((prod["eligible_variants"], prod["variants_queried"],
@@ -1760,7 +2353,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
                           ("2", "2", "2", "0"))                      # V1 and V3 eligible; V2 is virtual-only
          whs = read_csv(os.path.join(out, "enrich_variant_warehouses.csv"))
          self.assertEqual({(w["vid"], w["area"]) for w in whs},
-@@ -614,17 +678,17 @@
+@@ -614,17 +838,17 @@
          self.assertEqual(set(checks), {"WH-OK", "WH-E", "WH-CNONLY", "WH-FMT"})
          for c in checks.values():
              self.assertEqual(c["variant_query_attempted"], "True")
@@ -1784,7 +2377,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          for vid in ("WH-E", "WH-CNONLY", "WH-FMT"):
              self.assertIn("freight not quoted", checks[vid]["needs_review"], vid)
          freight_calls = [path for method, path in State.seen_paths if path == "logistic/freightCalculate"]
-@@ -648,7 +712,7 @@
+@@ -648,7 +872,7 @@
          self.assertTrue(meta["incomplete"])
          self.assertEqual(meta["not_processed"], ["C-KIT-P2"])
          prods = {r["cj_product_id"]: r for r in read_csv(os.path.join(out, "enrich_products.csv"))}
@@ -1793,7 +2386,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
          self.assertIn("INCOMPLETE", prods["C-KIT-ERR"]["needs_review"])
          checks = {c["vid"] for c in read_csv(os.path.join(out, "enrich_variant_checks.csv"))}
          self.assertIn("ERR-V1", checks)                        # variant done before the error is kept
-@@ -753,14 +817,25 @@
+@@ -753,14 +977,25 @@
          self.assertEqual([c["id"] for c in meta["categories_not_attempted"]], ["C-DEC"])
  
      def test_enrich_unexpected_exception_keeps_partial_results(self):
@@ -1823,7 +2416,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
      # ---- credentials: destination, redirects, pacing -----------------------
      def test_production_server_is_fixed(self):
-@@ -1906,6 +1981,1043 @@
+@@ -1906,6 +2141,1580 @@
          self.assertEqual(client.points_used, 0)                                  # authentication costs 0 anyway
  
  
@@ -1957,7 +2550,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +        self.assertEqual(meta["dropped_products_file"], "dropped_products.csv")
 +        # only CONFIRMED readings may be called 'known'; unreadable data is 'unknown' and never a confirmed absence
 +        unknown = {"inventory_fields_invalid", "country_format_unexpected", "no_inventory_rows",
-+                   "inventory_structure_unreadable"}
++                   "inventory_structure_unreadable", "other_country_only"}        # round 3 (B): no US row = unknown
 +        for r in dropped.values():
 +            self.assertEqual(r["inventory_knowledge"], "unknown" if r["drop_reason"] in unknown else "known", r)
 +        self.assertEqual(dropped["D-CN"]["countries_seen"], "CN, GB")
@@ -1971,8 +2564,8 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +        rc, out = self.run_products(self.drop_catalog(), {"min_variant_inventory": 5})      # keep_unparsed default: True
 +        dropped = {r["cj_product_id"]: r["drop_reason"] for r in read_csv(os.path.join(out, "dropped_products.csv"))}
 +        kept = [r["cj_product_id"] for r in read_csv(os.path.join(out, "products.csv"))]
-+        self.assertEqual(set(dropped), {"D-ZERO", "D-FACTORY", "D-CN", "D-UNVERIFIED", "D-BELOW"})
-+        self.assertEqual(set(kept), {"D-OK", "D-NOFIELD", "D-ABC", "D-LOWER", "D-ABSENT", "D-EMPTY", "D-BADJSON"})
++        self.assertEqual(set(dropped), {"D-ZERO", "D-FACTORY", "D-UNVERIFIED", "D-BELOW"})
++        self.assertEqual(set(kept), {"D-OK", "D-CN", "D-NOFIELD", "D-ABC", "D-LOWER", "D-ABSENT", "D-EMPTY", "D-BADJSON"})
 +        self.assertNotIn("no_real_us_stock", set(dropped.values()))                         # the old catch-all is gone
 +
 +    def test_enrich_unknown_inventory_counts_are_empty_and_known_zero_is_zero(self):
@@ -2122,8 +2715,8 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +
 +    def test_a_dropped_product_without_id_can_be_found_by_its_raw_index(self):
 +        rc, out = self.run_products([pv("OK-1", [vrow("OK-V1", "US", 5)]),
-+                                     pv(OMIT, [vrow("X-V1", "CN", 5)], nameEn="no id, other country"),
-+                                     pv(OMIT, [vrow("Y-V1", "CN", 5)], nameEn="another no id, other country")])
++                                     pv(OMIT, [vrow("X-V1", "US", 0, 0)], nameEn="no id, other country"),
++                                     pv(OMIT, [vrow("Y-V1", "US", 0, 0)], nameEn="another no id, other country")])
 +        self.assertEqual(rc, 0)
 +        meta = read_json(os.path.join(out, "run_meta.json"))
 +        dropped = read_csv(os.path.join(out, "dropped_products.csv"))
@@ -2268,16 +2861,16 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +
 +    # ---- M-1 / M-3 ---------------------------------------------------------------------------------------------
 +    def test_version_is_the_v6_package_in_every_metadata_file(self):
-+        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda2")
++        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda3")
 +        self.run_cli("run", "--dry-run")
 +        self.run_cli("enrich", "--ids", "C-KIT-P1")
 +        self.run_cli("run")
 +        for prefix, name in (("run", "run_meta.json"), ("enrich", "enrich_meta.json")):
 +            meta = read_json(os.path.join(self.latest(prefix), name))
-+            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda2",) * 2)
++            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda3",) * 2)
 +        dry = [d for d in os.listdir(self.tmp) if d.startswith("run_") and
 +               os.path.exists(os.path.join(self.tmp, d, "dry_run_plan.json"))]
-+        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda2")
++        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda3")
 +
 +    def test_max_variants_default_is_three_and_what_is_not_queried_is_reported(self):
 +        stock = [vrow(f"M-V{i}", "US", 5) for i in range(5)]
@@ -2645,7 +3238,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +                "\n=1", "'=1"]
 +        products = [pv(f"E-{i}", [vrow(f"E-V{i}", "US", 5)], nameEn=evil[i], supplierName=evil[(i + 1) % 8],
 +                       sku=evil[(i + 2) % 8]) for i in range(8)]
-+        products += [pv(f"D-{i}", [vrow(f"D-V{i}", "CN", 5)], nameEn=evil[i], sku=evil[(i + 3) % 8]) for i in range(8)]
++        products += [pv(f"D-{i}", [vrow(f"D-V{i}", "US", 0, 0)], nameEn=evil[i], sku=evil[(i + 3) % 8]) for i in range(8)]
 +        products.append(pv("-5", [vrow("-9", "US", 5)], nameEn="numeric-looking id"))            # a plain number: untouched
 +        tree = [{"categoryFirstName": "=Home", "categoryFirstList": [{"categorySecondName": "+Kitchen", "categorySecondList": [
 +            {"categoryId": "C-KIT", "categoryName": "@Kitchen Storage"}]}]}]
@@ -2856,12 +3449,549 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +                                                query={"1": [dict(self.US_ROW)]})
 +        self.assertEqual((prod["eligible_variants"], prod["variants_queried"]), ("1", "1"))
 +
-+    def test_r2_h14_other_country_only_says_it_contradicts_the_country_filter(self):
-+        rc, out = self.run_products([pv("OC", [vrow("o", "CN", 5)])])
-+        row = read_csv(os.path.join(out, "dropped_products.csv"))[0]
-+        self.assertEqual((row["drop_reason"], row["inventory_knowledge"]), ("other_country_only", "known"))
-+        self.assertIn("contradicts that filter", row["detail"])
-+        self.assertIn("format of variantInventories may differ", row["detail"])
++    # (the round-2 version of this test asserted the OLD behaviour, other_country_only = "known" + dropped; round 3 (B)
++    #  replaced it by test_r3_b_* because that was not conservative enough)
++
++
++    # =====================  v6 round 3: F, D, E, B, C (second independent review)  =====================
++    # ---- F: absolute ceilings ---------------------------------------------------------------------------
++    def test_r3_f_the_ceilings_are_2_pages_and_3500_points_in_the_code(self):
++        self.assertEqual(REAL_CEILINGS, {"pages": 2, "points": 3500})        # captured at import, before any patching
++        with real_ceilings():
++            self.assertEqual((cj_extract.ABSOLUTE_MAX_PAGES_PER_CATEGORY, cj_client.ABSOLUTE_MAX_POINTS), (2, 3500))
++        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++        for name in ("config.json", "config.example.json"):
++            with open(os.path.join(root, name), encoding="utf-8-sig") as fh:
++                cfg = json.load(fh)
++            self.assertEqual((cfg["max_pages_per_category"], cfg["max_points"]), (2, 3500), name)
++
++    def test_r3_f_values_above_the_ceilings_are_rejected_before_anything_runs(self):
++        with real_ceilings():
++            for key, value in (("max_pages_per_category", 3), ("max_pages_per_category", 10),
++                               ("max_pages_per_category", 60), ("max_points", 3501), ("max_points", 15000),
++                               ("max_points", 50000)):
++                for command in (("run", "--dry-run"), ("run",), ("enrich", "--ids", "X"), ("categories",)):
++                    with self.subTest(key=key, value=value, command=command):
++                        State.seen_paths = []
++                        self.write_cfg({"max_pages_per_category": 2, "max_points": 3500, key: value})
++                        before = set(os.listdir(self.tmp))
++                        err = io.StringIO()
++                        with contextlib.redirect_stderr(err):
++                            self.assertEqual(self.run_cli(*command), 1)
++                        self.assertEqual(State.seen_paths, [])                       # no authentication, no request
++                        self.assertEqual(set(os.listdir(self.tmp)), before)          # no output folder
++                        self.assertIn("MAXIMO ABSOLUTO", err.getvalue())
++                        self.assertIn(key, err.getvalue())
++
++    def test_r3_f_values_equal_to_or_below_the_ceilings_are_accepted(self):
++        with real_ceilings():
++            for pages, points in ((2, 3500), (1, 3500), (2, 10), (1, 10), (2, 100)):
++                with self.subTest(pages=pages, points=points):
++                    self.write_cfg({"max_pages_per_category": pages, "max_points": points})
++                    self.assertEqual(self.run_cli("categories"), 0)
++
++    def test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise(self):
++        with real_ceilings():
++            self.write_cfg({"max_pages_per_category": 2, "max_points": 3500})
++            err = io.StringIO()
++            for cli in ("3501", "4000", "50000", "99999999"):
++                with self.subTest(cli=cli), contextlib.redirect_stderr(err):
++                    State.seen_paths = []
++                    self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", cli]), 1)
++                    self.assertEqual(State.seen_paths, [])
++            self.assertIn("MAXIMO ABSOLUTO", err.getvalue())
++            self.assertIn("cli", err.getvalue())                                      # it names the origin
++            self.write_cfg({"max_pages_per_category": 2, "max_points": 100})          # a low config cannot be raised either
++            with contextlib.redirect_stderr(io.StringIO()):
++                self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3501"]), 1)
++            self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "50"]), 0)   # lowering works
++            self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3500"]), 0)
++            rec = read_json(os.path.join(self.latest("run"), "dry_run_plan.json"))
++            self.assertEqual(rec["config_effective"]["values"]["max_points"], 3500)
++
++    def test_r3_f_the_client_itself_refuses_a_budget_above_the_ceiling(self):
++        with real_ceilings():
++            self.assertEqual(CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True).max_points, 3500)
++            for ok_value in (0, 10, 3500):
++                self.assertEqual(CJClient(API_KEY, base_url=self.url, min_interval=0, max_points=ok_value,
++                                          allow_test_server=True).max_points, ok_value)
++            for bad in (3501, 15000, 10 ** 6, -1, True, "100", 100.0, [100]):
++                with self.subTest(bad=bad), self.assertRaises(ValueError):
++                    CJClient(API_KEY, base_url=self.url, min_interval=0, max_points=bad, allow_test_server=True)
++
++    def test_r3_f_page_size_still_bounds_the_pages_limit_below_the_ceiling(self):
++        with real_ceilings():
++            self.write_cfg({"page_size": 100, "max_pages_per_category": 2, "max_points": 3500})
++            self.assertEqual(self.run_cli("run", "--dry-run"), 0)
++            self.write_cfg({"page_size": 100, "max_pages_per_category": 0, "max_points": 3500})
++            with contextlib.redirect_stderr(io.StringIO()):
++                self.assertEqual(self.run_cli("run", "--dry-run"), 1)
++
++    # ---- D: country_code is validated with fullmatch ----------------------------------------------------
++    def test_r3_d_country_code_regex_must_match_the_whole_text(self):
++        for bad in ("US\n", "US\r\n", "US\r", "US ", " US", "\nUS", "U\nS", "US\x00", "US\t", "us", "Us", "USA", "U", "",
++                    "U1", "ÜS", "ＵＳ"):
++            self.assertIsNone(cj_extract.COUNTRY_CODE_RE.fullmatch(bad), repr(bad))
++        for good in ("US", "GB", "CN"):
++            self.assertIsNotNone(cj_extract.COUNTRY_CODE_RE.fullmatch(good))
++
++    def test_r3_d_a_country_code_with_a_line_break_is_rejected_in_the_config_before_anything_runs(self):
++        for bad in ("US\n", "US\r\n", "\nUS", "U\nS", "US ", "US\x00"):
++            with self.subTest(bad=bad):
++                State.seen_paths = []
++                self.write_cfg({"country_code": bad})
++                before = set(os.listdir(self.tmp))
++                err = io.StringIO()
++                with contextlib.redirect_stderr(err):
++                    self.assertEqual(self.run_cli("run", "--dry-run"), 1)
++                self.assertEqual(State.seen_paths, [])
++                self.assertEqual(set(os.listdir(self.tmp)), before)
++                self.assertIn("country_code", err.getvalue())
++
++    def test_r3_d_a_row_country_with_a_line_break_is_not_read_as_the_configured_country(self):
++        a = cj_extract.analyze_variant_inventories
++        res = a(json.dumps([vrow("V1", "US\n", 5)]), "US")
++        self.assertEqual((res["ok"], res["problem"], res["rows"]), (False, "country_format_unexpected", []))
++        rc, out = self.run_products([pv("NL", [vrow("v", "US\n", 5)])])
++        row = read_csv(os.path.join(out, "products.csv"))[0]
++        self.assertEqual((row["us_inventory_status"], row["us_inventory_problem"], row["us_real_stock_reported_total"]),
++                         ("unknown_not_interpretable", "country_format_unexpected", ""))
++        rc, out, prod, checks = self.enrich_one("NLQ", [vrow("NLQ-V1", "US", 5)],
++                                                query={"NLQ-V1": [dict(self.US_ROW, countryCode="US\n")]})
++        self.assertEqual((checks["NLQ-V1"]["us_area_status"], checks["NLQ-V1"]["us_area_reported_with_real_stock"]),
++                         ("country_format_unexpected", "False"))
++        self.assertEqual(State.freight_bodies, [])
++
++    # ---- E: strict answer envelope ------------------------------------------------------------------------
++    def test_r3_e_envelopes_that_do_not_say_success_unambiguously_are_not_successes(self):
++        ambiguous = {"code null": {"code": None, "data": [1]}, "code text": {"code": "200", "data": [1]},
++                     "code float": {"code": 200.0, "data": [1]}, "code true": {"code": True, "data": [1]},
++                     "code list": {"code": [200], "data": [1]}, "result null": {"result": None, "data": [1]},
++                     "result text": {"result": "true", "data": [1]}, "result Text": {"result": "True", "data": [1]},
++                     "result one": {"result": 1, "data": [1]}, "result list": {"result": [True], "data": [1]},
++                     "code 200 result null": {"code": 200, "result": None, "data": [1]},
++                     "code null result true": {"code": None, "result": True, "data": [1]},
++                     "code text result true": {"code": "200", "result": True, "data": [1]},
++                     "code 200 result text": {"code": 200, "result": "true", "data": [1]},
++                     "code 200 result one": {"code": 200, "result": 1, "data": [1]},
++                     "neither": {"data": [1]}, "empty": {}, "message": {"message": "maintenance", "data": [1]}}
++        for label, body in ambiguous.items():
++            with self.subTest(label):
++                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
++                c = CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True)
++                c.authenticate()
++                with self.assertRaises(CJError):                          # InvalidResponse or a stopping API error
++                    c.get("product/getCategory")
++                self.assertEqual(c.outcomes["success"], 1)                # only the login was recorded as a success
++                self.assertEqual(c.outcomes["unstructured_body"] + c.outcomes["api_error_http200"], 1)
++        for label, body in {"code only": {"code": 200, "data": [1]}, "result only": {"result": True, "data": [1]},
++                            "both": {"code": 200, "result": True, "data": [1]}}.items():
++            with self.subTest(label):
++                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
++                c = CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True)
++                c.authenticate()
++                self.assertEqual(c.get("product/getCategory"), [1])
++                self.assertEqual(c.outcomes["success"], 2)
++
++    def test_r3_e_explicit_failures_in_the_envelope_are_still_api_errors_not_invalid_responses(self):
++        for label, body in {"result false": {"code": 200, "result": False, "message": "no", "data": [1]},
++                            "result false, code null": {"code": None, "result": False, "message": "no", "data": [1]},
++                            "code 500": {"code": 500, "result": False, "message": "no", "data": [1]},
++                            "code text 1600300": {"code": "1600300", "message": "no", "data": [1]}}.items():
++            with self.subTest(label):
++                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
++                c = CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True)
++                c.authenticate()
++                with self.assertRaises(CJError) as cm:
++                    c.get("product/getCategory")
++                self.assertNotIsInstance(cm.exception, InvalidResponse)
++                self.assertEqual(c.outcomes["success"], 1)
++
++    def test_r3_e_the_login_answer_is_held_to_the_same_envelope(self):
++        answers = []
++
++        class Login(BaseHTTPRequestHandler):
++            def log_message(self, *a):
++                pass
++
++            def do_POST(self):
++                self.rfile.read(int(self.headers.get("Content-Length", 0)))
++                raw = json.dumps(answers[0]).encode()
++                self.send_response(200)
++                self.send_header("Content-Length", str(len(raw)))
++                self.end_headers()
++                self.wfile.write(raw)
++
++        srv = HTTPServer(("127.0.0.1", 0), Login)
++        allow_local_server(srv)
++        self.addCleanup(ALLOWED_LOCAL_PORTS.discard, srv.server_port)
++        threading.Thread(target=srv.serve_forever, daemon=True).start()
++        try:
++            url = f"http://127.0.0.1:{srv.server_port}/api2.0/v1"
++            data = {"accessToken": "T-1"}
++            for label, body in {"code null": {"code": None, "result": True, "data": data},
++                                "code float": {"code": 200.0, "result": True, "data": data},
++                                "result null": {"code": 200, "result": None, "data": data},
++                                "result text": {"code": 200, "result": "true", "data": data},
++                                "no envelope": {"data": data}}.items():
++                with self.subTest(label):
++                    answers[:] = [body]
++                    c = CJClient(API_KEY, base_url=url, min_interval=0, allow_test_server=True)
++                    with self.assertRaises(CJError):
++                        c.authenticate()
++                    self.assertIsNone(c._token)
++                    self.assertEqual((c.points_used, c.outcomes["success"]), (0, 0))   # the login costs no points
++            answers[:] = [{"code": 200, "result": True, "data": data}]                 # the strict envelope still logs in
++            c = CJClient(API_KEY, base_url=url, min_interval=0, allow_test_server=True)
++            c.authenticate()
++            self.assertEqual(c._token, "T-1")
++        finally:
++            srv.shutdown()
++            srv.server_close()
++
++    def test_r3_e_a_run_with_an_ambiguous_category_envelope_stops_before_any_product_request(self):
++        for body in ({"code": None, "data": []}, {"code": "200", "data": []}, {"result": None, "data": []}):
++            with self.subTest(body=body):
++                State.list_calls = 0
++                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
++                rc = self.run_cli("run")
++                self.assertNotEqual(rc, 0)
++                self.assertEqual(State.list_calls, 0)
++
++    # ---- B: a product with no row of the configured country is UNKNOWN ---------------------------------------
++    def test_r3_b_other_country_only_is_unknown_kept_in_products_csv_and_marked_for_review(self):
++        rc, out = self.run_products([pv("B-CN", [vrow("c1", "CN", 99)]), pv("B-MIX", [vrow("m1", "CN", 5), vrow("m2", "GB", 4)]),
++                                     pv("B-OK", [vrow("o1", "US", 5)])])
++        self.assertEqual(rc, 0)
++        rows = {r["cj_product_id"]: r for r in read_csv(os.path.join(out, "products.csv"))}
++        self.assertEqual(set(rows), {"B-CN", "B-MIX", "B-OK"})                       # kept, not dropped
++        for pid in ("B-CN", "B-MIX"):
++            r = rows[pid]
++            self.assertEqual((r["us_inventory_parse_ok"], r["us_inventory_status"], r["us_inventory_problem"]),
++                             ("False", "unknown_not_interpretable", "other_country_only"), pid)
++            for col in ("us_variants_eligible", "us_real_stock_reported_total", "us_real_stock_verified_total",
++                        "us_real_stock_meeting_minimum_total", "us_real_stock_eligible_total",
++                        "us_factory_stock_reported_total", "us_verified_flag_of_stock"):
++                self.assertEqual(r[col], "", (pid, col))                              # unknown, never 0
++            self.assertTrue(r["needs_review"], pid)
++            self.assertIn("other_country_only", r["needs_review"], pid)
++            self.assertIn("NOT a confirmed absence of stock", r["needs_review"], pid)
++        self.assertIn("CN, GB", rows["B-MIX"]["needs_review"])
++        self.assertEqual(rows["B-OK"]["us_inventory_status"], "us_real_verified_stock_country_level")
++        self.assertEqual(read_csv(os.path.join(out, "dropped_products.csv")), [])
++        meta = read_json(os.path.join(out, "run_meta.json"))
++        self.assertEqual((meta["products_inventory_unknown"], meta["dropped_by_reason"]), (2, {}))
++        self.assertEqual({v["cj_product_id"] for v in read_csv(os.path.join(out, "variants_us.csv"))}, {"B-OK"})
++
++    def test_r3_b_with_keep_unparsed_inventory_false_it_is_dropped_but_still_as_unknown(self):
++        rc, out = self.run_products([pv("B-CN", [vrow("c1", "CN", 99)]), pv("B-OK", [vrow("o1", "US", 5)])],
++                                    {"keep_unparsed_inventory": False})
++        dropped = read_csv(os.path.join(out, "dropped_products.csv"))
++        self.assertEqual([(r["cj_product_id"], r["drop_reason"], r["inventory_knowledge"], r["countries_seen"])
++                          for r in dropped], [("B-CN", "other_country_only", "unknown", "CN")])
++        self.assertIn("NOT a confirmed absence", dropped[0]["detail"])
++        self.assertIn("contradicts that filter", dropped[0]["detail"])
++
++    def test_r3_b_a_product_that_does_have_a_row_of_the_country_is_still_classified_as_before(self):
++        rc, out = self.run_products([pv("B-Z", [vrow("z1", "US", 0, 0), vrow("z2", "CN", 9)]),
++                                     pv("B-F", [vrow("f1", "US", 0, 30), vrow("f2", "CN", 9)])])
++        dropped = {r["cj_product_id"]: (r["drop_reason"], r["inventory_knowledge"])
++                   for r in read_csv(os.path.join(out, "dropped_products.csv"))}
++        self.assertEqual(dropped, {"B-Z": ("us_zero_stock_confirmed", "known"), "B-F": ("factory_only_us", "known")})
++
++    # ---- C: duplicates by vid ---------------------------------------------------------------------------------
++    def test_r3_c_identical_repeats_of_a_vid_are_counted_once(self):
++        a = cj_extract.analyze_variant_inventories
++        res = a(json.dumps([vrow("1", "US", 2, 0, verified=1), vrow(1, "US", 2, 0, verified=1),
++                            vrow(" 1 ", "US", 2, 0, verified=1)]), "US")
++        self.assertTrue(res["ok"])
++        self.assertEqual([(str(r["vid"]).strip(), r["cj_real"]) for r in res["rows"]], [("1", 2)])
++        rc, out = self.run_products([pv("C-DUP", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 2, 0, verified=1)])])
++        row = read_csv(os.path.join(out, "products.csv"))[0]
++        self.assertEqual((row["us_variants_eligible"], row["us_real_stock_reported_total"],
++                          row["us_real_stock_verified_total"], row["us_real_stock_eligible_total"],
++                          row["us_real_stock_meeting_minimum_total"]), ("1", "2", "2", "2", "2"))   # NOT 4
++        self.assertEqual(len(read_csv(os.path.join(out, "variants_us.csv"))), 1)
++
++    def test_r3_c_a_vid_with_contradictory_data_is_unknown_and_nothing_is_summed_or_chosen(self):
++        a = cj_extract.analyze_variant_inventories
++        conflicts = {"different real stock": [vrow("1", "US", 2), vrow("1", "US", 9)],
++                     "verified vs unverified": [vrow("1", "US", 2, verified=1), vrow("1", "US", 2, verified=2)],
++                     "factory differs": [vrow("1", "US", 2, 0), vrow("1", "US", 2, 7)],
++                     "int vs text vid": [vrow(1, "US", 2), vrow("1", "US", 3)],
++                     "third copy differs": [vrow("1", "US", 2), vrow("1", "US", 2), vrow("1", "US", 3)],
++                     "other variant fine": [vrow("1", "US", 2), vrow("2", "US", 5), vrow("1", "US", 4)]}
++        for label, inv in conflicts.items():
++            res = a(json.dumps(inv), "US")
++            self.assertEqual((res["ok"], res["rows"], res["problem"]), (False, [], "duplicate_vid_conflict"), label)
++            self.assertIn("not summed", res["detail"], label)
++        # other countries' repeats are never used for numbers: they do not make the answer unknown
++        res = a(json.dumps([vrow("1", "US", 2), vrow("1", "CN", 5), vrow("1", "CN", 9)]), "US")
++        self.assertTrue(res["ok"])
++        rc, out = self.run_products([pv("C-BAD", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 9, 0, verified=2)]),
++                                     pv("C-OK", [vrow("o", "US", 5)])])
++        rows = {r["cj_product_id"]: r for r in read_csv(os.path.join(out, "products.csv"))}
++        r = rows["C-BAD"]
++        self.assertEqual((r["us_inventory_parse_ok"], r["us_inventory_status"], r["us_inventory_problem"]),
++                         ("False", "unknown_not_interpretable", "duplicate_vid_conflict"))
++        for col in ("us_variants_eligible", "us_real_stock_reported_total", "us_real_stock_verified_total",
++                    "us_real_stock_eligible_total", "us_verified_flag_of_stock"):
++            self.assertEqual(r[col], "", col)                                       # not 11, not 2, not 9
++        self.assertIn("duplicate_vid_conflict", r["needs_review"])
++        self.assertEqual({v["cj_product_id"] for v in read_csv(os.path.join(out, "variants_us.csv"))}, {"C-OK"})
++        rc, out = self.run_products([pv("C-BAD", [vrow("1", "US", 2), vrow("1", "US", 9)])], {"keep_unparsed_inventory": False})
++        d = read_csv(os.path.join(out, "dropped_products.csv"))[0]
++        self.assertEqual((d["drop_reason"], d["inventory_knowledge"]), ("duplicate_vid_conflict", "unknown"))
++
++    def test_r3_c_enrich_dedupes_identical_repeats_and_flags_contradictions(self):
++        rc, out, prod, checks = self.enrich_one("C-ENR", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 2, 0, verified=1)],
++                                                query={"1": [dict(self.US_ROW)]})
++        self.assertEqual((rc, prod["inventory_parse_ok"], prod["us_variant_rows"], prod["eligible_variants"]),
++                         (0, "True", "1", "1"))
++        self.assertEqual(list(checks), ["1"])
++        rc, out, prod, checks = self.enrich_one("C-ENR2", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 9, 0, verified=1)])
++        meta = read_json(os.path.join(out, "enrich_meta.json"))
++        self.assertEqual(rc, 3)
++        self.assertEqual((prod["inventory_parse_ok"], prod["us_inventory_status"], prod["us_variant_rows"],
++                          prod["eligible_variants"]), ("False", "unknown_not_interpretable", "", ""))
++        self.assertEqual(checks, {})                                                # no variant was queried
++        self.assertEqual(meta["exit_code_reasons"], ["uninterpretable_answers"])
++        self.assertIn("duplicate_vid_conflict", json.dumps(meta["uninterpretable_answers"]))
++
++
++    # ---- A: additional .xlsx workbooks (ids and SKUs as real text) ---------------------------------------------------
++    BIG, BIG2, LEAD = "1234567890123456789", "9007199254740993", "007"
++
++    def xlsx_world(self, extra_products=(), freight_name="USPS"):
++        """One run + one categories + one enrich on synthetic data full of hostile and identifier-like values."""
++        evil = ['=HYPERLINK("http://evil.example","x")', "+cmd|' /C calc'!A0", "-1+1", "@SUM(1+1)"]
++        products = [pv(int(self.BIG), [vrow(self.BIG2, "US", 5)], nameEn=evil[0], sku=self.LEAD, supplierName=evil[1]),
++                    pv(self.BIG2, [vrow(self.BIG, "US", 6)], nameEn=evil[2], sku="00123", supplierName=evil[3]),
++                    pv("007", [vrow("0042", "US", 7)], nameEn="leading zeros"),
++                    pv("U-1", "not json", nameEn="unknown inventory")] + list(extra_products)
++        tree = [{"categoryFirstName": "H", "categoryFirstList": [{"categorySecondName": "Kitchen", "categorySecondList": [
++            {"categoryId": int(self.BIG), "categoryName": "Kitchen Storage"}]}]}]
++        row = dict(self.US_ROW, areaEn="=EVIL()", areaId="007", stock=[{"stockId": "0099", "inventory": 5}])
++
++        def hook(method, path, q, body):
++            if path == "product/getCategory":
++                return (200, envelope(tree), None)
++            if path == "product/listV2":
++                return (200, envelope(list_page(products)), None)
++            if path == "product/stock/getInventoryByPid":
++                return (200, envelope({"variantInventories": [vrow(self.BIG2, "US", 5), vrow("0042", "US", 3)]}), None)
++            if path == "product/stock/queryByVid":
++                return (200, envelope([row]), None)
++            if path == "logistic/freightCalculate":
++                return (200, envelope([{"logisticName": freight_name, "logisticPrice": 4.2, "logisticAging": "3-5"}]), None)
++        State.hook = hook
++        self.write_cfg(self.KIT_ONLY | {"category_rules": [{"label": "K", "patterns": ["kitchen"]}]})
++        self.assertEqual(self.run_cli("run"), 0)
++        self.assertEqual(self.run_cli("categories"), 0)
++        path = self.write_ids(b"\xef\xbb\xbf" + self.BIG.encode() + b"\r\n007\r\n" + self.BIG2.encode() + b"\r\n")
++        self.assertEqual(self.run_cli("enrich", "--ids-file", path, "--zips", "07001,10001"), 0)
++        return {"run": os.path.join(self.latest("run"), "run_tables.xlsx"),
++                "categories": os.path.join(self.latest("categories"), "categories_tables.xlsx"),
++                "enrich": os.path.join(self.latest("enrich"), "enrich_tables.xlsx")}
++
++    def test_r3_a_run_categories_and_enrich_each_write_a_valid_ooxml_workbook(self):
++        books = self.xlsx_world()
++        expected = {"run": ["products", "dropped_products", "variants_us"],
++                    "categories": ["categories_all", "categories_matched"],
++                    "enrich": ["enrich_products", "enrich_variant_checks", "enrich_variant_warehouses",
++                               "enrich_variants_us", "enrich_freight"]}
++        for kind, path in books.items():
++            xl = read_xlsx_strict(path)                          # raises on any structural defect
++            self.assertEqual(list(xl), expected[kind], kind)
++            for sheet in xl:                                     # same header, same number of rows as its CSV
++                folder = os.path.dirname(path)
++                with open(os.path.join(folder, sheet + ".csv"), encoding="utf-8-sig", newline="") as fh:
++                    recs = list(csv.reader(fh))
++                header, rows = sheet_table(xl, sheet)
++                self.assertEqual(header, recs[0], sheet)
++                self.assertEqual(len(rows), len(recs) - 1, sheet)
++        # the CSVs are still there and still the ones of round 2 (no id altered by an apostrophe)
++        self.assertEqual(sorted(f for f in os.listdir(os.path.dirname(books["enrich"])) if f.endswith(".csv")),
++                         ["enrich_freight.csv", "enrich_products.csv", "enrich_variant_checks.csv",
++                          "enrich_variant_warehouses.csv", "enrich_variants_us.csv"])
++        meta = read_json(os.path.join(os.path.dirname(books["run"]), "run_meta.json"))
++        self.assertEqual((meta["xlsx_workbook"]["file"], meta["xlsx_workbook"]["truncated_cells"]), ("run_tables.xlsx", 0))
++        self.assertEqual([s["name"] for s in meta["xlsx_workbook"]["sheets"]], expected["run"])
++        meta = read_json(os.path.join(os.path.dirname(books["enrich"]), "enrich_meta.json"))
++        self.assertEqual(meta["xlsx_workbook"]["file"], "enrich_tables.xlsx")
++
++    def test_r3_a_19_digit_ids_and_leading_zeros_are_exact_text_cells(self):
++        books = self.xlsx_world()
++        header, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
++        by_id = {r["cj_product_id"][1]: r for r in rows}
++        self.assertEqual(set(by_id), {self.BIG, self.BIG2, "007", "U-1"})
++        for pid, r in by_id.items():
++            for col in ("cj_product_id", "category_id"):
++                kind, value, style = r[col]
++                self.assertEqual((kind, style), ("text", "1"), (pid, col))
++        self.assertEqual(by_id[self.BIG]["category_id"][1], self.BIG)                 # 19 digits, category_id from an int
++        self.assertEqual(by_id[self.BIG]["cj_sku_spu"][1], "007")                     # SKU keeps its zeros
++        self.assertEqual(by_id[self.BIG2]["cj_sku_spu"][1], "00123")
++        self.assertEqual(by_id["007"]["cj_product_id"][1], "007")
++        _, rows = sheet_table(read_xlsx_strict(books["run"]), "variants_us")
++        self.assertEqual({r["vid"][1] for r in rows}, {self.BIG2, self.BIG, "0042"})
++        self.assertTrue(all(r["vid"][0] == "text" for r in rows))
++        _, rows = sheet_table(read_xlsx_strict(books["categories"]), "categories_all")
++        self.assertEqual(rows[0]["category_id"][:1] + (rows[0]["category_id"][1],), ("text", self.BIG))
++        xl = read_xlsx_strict(books["enrich"])
++        for sheet, cols in (("enrich_products", ("cj_product_id",)), ("enrich_variant_checks", ("cj_product_id", "vid")),
++                            ("enrich_variant_warehouses", ("cj_product_id", "vid", "area_id", "stock_ids")),
++                            ("enrich_variants_us", ("cj_product_id", "vid")),
++                            ("enrich_freight", ("cj_product_id", "vid", "zip"))):
++            _, rows = sheet_table(xl, sheet)
++            self.assertTrue(rows, sheet)
++            for r in rows:
++                for col in cols:
++                    self.assertEqual(r[col][0], "text", (sheet, col))
++        _, rows = sheet_table(xl, "enrich_freight")
++        self.assertEqual(sorted({r["zip"][1] for r in rows}), ["07001", "10001"])      # a ZIP keeps its leading zero
++        _, rows = sheet_table(xl, "enrich_variant_warehouses")
++        self.assertEqual((rows[0]["area_id"][1], rows[0]["stock_ids"][1]), ("007", "0099"))
++        _, rows = sheet_table(xl, "enrich_products")
++        self.assertEqual([r["cj_product_id"][1] for r in rows], [self.BIG, "007", self.BIG2])
++
++    def test_r3_a_formulas_are_text_cells_with_the_original_text_and_the_csvs_are_untouched(self):
++        books = self.xlsx_world()
++        with zipfile.ZipFile(books["run"]) as zf:
++            for name in zf.namelist():
++                self.assertNotIn(b"<f>", zf.read(name))
++                self.assertNotIn(b"<f ", zf.read(name))
++        _, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
++        names = {r["name"][1]: r for r in rows}
++        for original in ('=HYPERLINK("http://evil.example","x")', "-1+1"):
++            kind, value, style = names[original]["name"]
++            self.assertEqual((kind, style), ("text", "1"))              # text cell with the Text format + quotePrefix
++        suppliers = {r["supplier_name"][1] for r in rows if "supplier_name" in r}
++        self.assertEqual(suppliers, {"+cmd|' /C calc'!A0", "@SUM(1+1)"})                 # no apostrophe added
++        # ... while the CSV keeps its round-2 protection (one apostrophe) and the two agree after csv_unprotect
++        csv_rows = read_csv(os.path.join(os.path.dirname(books["run"]), "products.csv"))
++        self.assertEqual({cj_extract.csv_unprotect(r["name"]) for r in csv_rows if r["name"][:1] in "'"},
++                         {'=HYPERLINK("http://evil.example","x")', "-1+1"})
++        self.assertEqual({r["cj_product_id"] for r in csv_rows}, {self.BIG, self.BIG2, "007", "U-1"})   # ids: no apostrophe
++        _, rows = sheet_table(read_xlsx_strict(books["enrich"]), "enrich_variant_warehouses")
++        self.assertEqual(rows[0]["area"][1], "=EVIL()")
++        _, rows = sheet_table(read_xlsx_strict(books["enrich"]), "enrich_freight")
++        self.assertEqual(rows[0]["logisticName"][:1], ("text",))
++
++    def test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers(self):
++        books = self.xlsx_world()
++        header, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
++        by_id = {r["cj_product_id"][1]: r for r in rows}
++        ok = by_id["007"]
++        self.assertEqual(ok["us_real_stock_reported_total"][:2], ("number", 7.0))
++        self.assertEqual(ok["us_variants_eligible"][:2], ("number", 1.0))
++        self.assertEqual(ok["us_inventory_parse_ok"][:2], ("text", "True"))              # booleans stay text, as in the CSV
++        unknown = by_id["U-1"]
++        for col in ("us_real_stock_reported_total", "us_variants_eligible", "us_verified_flag_of_stock"):
++            self.assertNotIn(col, unknown)                                              # empty = no cell at all
++        for r in rows:
++            for col, (kind, value, style) in r.items():
++                if kind == "number":
++                    self.assertTrue(abs(value) < 10 ** 15, (col, value))
++                    self.assertNotIn("id", col.split("_")[-1:], col)
++        # direct: an int above Excel's 15 digits, an id-like column and a non-finite float are all text
++        tmp = os.path.join(self.tmp, "t.xlsx")
++        cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": ["n", "big", "neg", "vid", "cj_product_id", "inf", "nan", "f", "b"],
++                                      "rows": [{"n": 5, "big": 10 ** 15, "neg": -(10 ** 15), "vid": 7, "cj_product_id": 12,
++                                                "inf": float("inf"), "nan": float("nan"), "f": 1.5, "b": True}]}])
++        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")
++        self.assertEqual({k: v[:2] for k, v in r.items()},
++                         {"n": ("number", 5.0), "big": ("text", "1000000000000000"), "neg": ("text", "-1000000000000000"),
++                          "vid": ("text", "7"), "cj_product_id": ("text", "12"), "inf": ("text", "inf"),
++                          "nan": ("text", "nan"), "f": ("number", 1.5), "b": ("text", "True")})
++
++    def test_r3_a_hostile_text_is_stored_without_corrupting_the_package(self):
++        tmp = os.path.join(self.tmp, "h.xlsx")
++        nasty = {"amp": "a & b < c > d \"q\" 'r'", "crlf": "line1\r\nline2\rline3\nline4\ttab", "ctrl": "x\x00y\x01z\x1f",
++                 "lookalike": "_x0041_ and _X0041_ and _x00zz_", "emoji": "café \U0001f600 中文",
++                 "surrogate": "lone\ud800half", "ffff": "a￾b￿c", "spaces": "  lead and trail  ",
++                 "formula": "=1+1", "apostrophe": "'=1+1", "xml": "<?xml version='1.0'?><f>1</f>"}
++        cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": list(nasty), "rows": [nasty]}])
++        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")                    # still a valid package
++        for key, original in nasty.items():
++            kind, stored, style = r[key]
++            self.assertEqual((kind, style), ("text", "1"), key)
++            self.assertEqual(excel_unescape(stored), original, key)        # what Excel reads back is the original
++        self.assertEqual(r["amp"][1], nasty["amp"])                          # plain characters are not escaped at all
++        self.assertEqual(r["emoji"][1], nasty["emoji"])
++        self.assertIn("_x0000_", r["ctrl"][1])
++        self.assertIn("_x005F_x0041_", r["lookalike"][1])
++        with zipfile.ZipFile(tmp) as zf:                                     # no raw control character in any part
++            for name in zf.namelist():
++                self.assertFalse(re.search(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", zf.read(name)), name)
++
++    def test_r3_a_over_long_text_is_cut_to_excels_limit_and_counted(self):
++        tmp = os.path.join(self.tmp, "l.xlsx")
++        info = cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": ["a", "b"],
++                                             "rows": [{"a": "x" * 40000, "b": "y" * 32767}]}])
++        self.assertEqual(info["truncated_cells"], 1)
++        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")
++        self.assertEqual((len(r["a"][1]), len(r["b"][1])), (32767, 32767))
++
++    def test_r3_a_invalid_sheets_are_refused_and_files_are_reproducible(self):
++        base = {"columns": ["a"], "rows": [{"a": "x"}]}
++        tmp = os.path.join(self.tmp, "s.xlsx")
++        for bad in ("", "x" * 32, "a:b", "a/b", "a\\b", "a?b", "a*b", "[a]", "'a", "a'", None, 5):
++            with self.subTest(name=bad), self.assertRaises(ValueError):
++                cj_xlsx.write_workbook(tmp, [dict(base, name=bad)])
++        with self.assertRaises(ValueError):
++            cj_xlsx.write_workbook(tmp, [dict(base, name="A"), dict(base, name="a")])        # case-insensitive duplicate
++        with self.assertRaises(ValueError):
++            cj_xlsx.write_workbook(tmp, [])
++        with self.assertRaises(ValueError):
++            cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": [], "rows": []}])
++        a, b = os.path.join(self.tmp, "a.xlsx"), os.path.join(self.tmp, "b.xlsx")
++        for path in (a, b):
++            cj_xlsx.write_workbook(path, [dict(base, name="t")])
++        with open(a, "rb") as fa, open(b, "rb") as fb:
++            self.assertEqual(fa.read(), fb.read())
++        self.assertEqual([cj_xlsx.col_letters(n) for n in (1, 26, 27, 52, 53, 702, 703, 16384)],
++                         ["A", "Z", "AA", "AZ", "BA", "ZZ", "AAA", "XFD"])
++
++    def test_r3_a_known_secrets_are_scrubbed_from_the_workbook_like_from_the_csv(self):
++        books = self.xlsx_world(extra_products=[pv("SEC-1", [vrow("sv", "US", 5)], nameEn=f"leaks {API_KEY} here")])
++        for path in books.values():
++            with zipfile.ZipFile(path) as zf:
++                for name in zf.namelist():
++                    self.assertNotIn(API_KEY.encode(), zf.read(name), (path, name))
++                    self.assertNotIn(TOKEN.encode(), zf.read(name), (path, name))
++        _, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
++        leak = [r for r in rows if r["cj_product_id"][1] == "SEC-1"][0]
++        self.assertNotIn(API_KEY, leak["name"][1])
++
++    def test_r3_a_a_failure_writing_the_workbook_never_loses_the_csv_files(self):
++        self.write_cfg(self.KIT_ONLY)
++        self.hook_for(lst={"C-KIT": [pv("W-1", [vrow("w1", "US", 5)])]})
++        with mock.patch.object(cj_xlsx, "write_workbook", side_effect=OSError("disk full")):
++            self.assertEqual(self.run_cli("run"), 0)                         # the extra file is not what decides success
++        out = self.latest("run")
++        self.assertEqual([r["cj_product_id"] for r in read_csv(os.path.join(out, "products.csv"))], ["W-1"])
++        meta = read_json(os.path.join(out, "run_meta.json"))
++        self.assertEqual(meta["xlsx_workbook"], {"file": "run_tables.xlsx", "error": "OSError: disk full"})
++        self.assertTrue(any("run_tables.xlsx could not be written" in w for w in meta["warnings"]))
++        self.assertFalse(os.path.exists(os.path.join(out, "run_tables.xlsx")))
++
++    def test_r3_a_read_back_with_openpyxl_when_it_is_installed(self):
++        try:
++            import openpyxl
++        except ImportError:
++            self.skipTest("openpyxl is not installed here: only the standard-library structural checks ran")
++        books = self.xlsx_world()
++        ws = openpyxl.load_workbook(books["run"])["products"]
++        header = [c.value for c in ws[1]]
++        ids = {ws.cell(r, header.index("cj_product_id") + 1).value: r for r in range(2, ws.max_row + 1)}
++        self.assertEqual(set(ids), {self.BIG, self.BIG2, "007", "U-1"})
++        cell = ws.cell(ids[self.BIG], header.index("cj_product_id") + 1)
++        self.assertEqual((cell.value, cell.data_type, cell.number_format), (self.BIG, "s", "@"))
++        self.assertEqual(ws.cell(ids[self.BIG], header.index("cj_sku_spu") + 1).value, "007")
++        self.assertEqual(ws.cell(ids[self.BIG], header.index("name") + 1).value, '=HYPERLINK("http://evil.example","x")')
++        self.assertEqual(ws.cell(ids[self.BIG], header.index("name") + 1).data_type, "s")      # not 'f' (formula)
++        self.assertEqual(openpyxl.load_workbook(books["enrich"])["enrich_freight"].cell(2, 3).value in ("07001", "10001"), True)
 +
 +
  class Trap:

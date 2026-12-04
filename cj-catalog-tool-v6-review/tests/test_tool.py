@@ -14,6 +14,7 @@ import io
 import ipaddress
 import json
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -21,13 +22,35 @@ import threading
 import time
 import unittest
 import urllib.request
+import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import cj_client  # noqa: E402
 import cj_extract  # noqa: E402
+import cj_xlsx  # noqa: E402
 from cj_client import (ALLOWED, MIN_INTERVAL_PRODUCTION, BudgetReached, CJClient, CJError, CJGlobalError,  # noqa: E402
                        CJRequestRejected, InvalidResponse, PointsExhausted, Redactor, ServerPointsLow)
+
+# The code has ABSOLUTE ceilings (2 pages per category, 3500 points). Many older tests exercise pagination and budget
+# scenarios with larger numbers, so ToolTests.setUp raises the two module-level ceilings for those scenarios ONLY
+# inside the test process (there is no command-line, config or environment route to do this). The tests of the real
+# ceilings (test_r3_f_*) put the REAL values back with real_ceilings().
+REAL_CEILINGS = {"pages": cj_extract.ABSOLUTE_MAX_PAGES_PER_CATEGORY, "points": cj_client.ABSOLUTE_MAX_POINTS}
+TEST_CEILINGS = {"pages": 600, "points": 50000}
+
+
+@contextlib.contextmanager
+def ceilings(values):
+    with mock.patch.object(cj_extract, "ABSOLUTE_MAX_PAGES_PER_CATEGORY", values["pages"]), \
+            mock.patch.object(cj_client, "ABSOLUTE_MAX_POINTS", values["points"]):
+        yield
+
+
+def real_ceilings():
+    return ceilings(REAL_CEILINGS)
+
 
 # ---- NETWORK GUARD ----------------------------------------------------------------------------------
 # Nothing in this suite may reach anything except the LOCAL MOCK SERVERS it starts itself. Independent layers:
@@ -178,6 +201,140 @@ def read_csv(path):
 def read_json(path):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
+
+
+# ---- strict structural reader of the .xlsx files this tool writes (standard library only) ------------------------
+_NS_MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+_NS_REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+_NS_PKG = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+_NS_CT = "{http://schemas.openxmlformats.org/package/2006/content-types}"
+
+
+def excel_unescape(text):
+    """Decode Excel's _xHHHH_ escapes the way Excel does ('_x005F_' stands for a literal underscore)."""
+    import re
+    return re.sub(r"_x([0-9A-Fa-f]{4})_", lambda m: chr(int(m.group(1), 16)), text)
+
+
+def read_xlsx_strict(path):
+    """Validates the OOXML package and returns {sheet name: [[(kind, text_or_number, style), ...] per row]} where kind
+    is 'text' or 'number'. Any structural defect raises AssertionError. Standard library only: it checks the package
+    against the rules this tool relies on; it is NOT Excel."""
+    import re
+    import xml.etree.ElementTree as ET
+    import zipfile as zf_mod
+    with zf_mod.ZipFile(path) as zf:
+        assert zf.testzip() is None, "corrupt zip"
+        names = [i.filename for i in zf.infolist()]
+        assert len(names) == len(set(names)), "duplicate zip entries"
+        assert names[0] == "[Content_Types].xml", "[Content_Types].xml must be the first entry"
+        assert all(not n.startswith("/") and ".." not in n and "\\" not in n for n in names), names
+        xml = {n: ET.fromstring(zf.read(n)) for n in names}              # every part is well-formed XML
+        for n in names:
+            assert zf.read(n).startswith(b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'), n
+    # content types
+    ct = xml["[Content_Types].xml"]
+    assert ct.tag == _NS_CT + "Types"
+    defaults = {d.get("Extension"): d.get("ContentType") for d in ct.findall(_NS_CT + "Default")}
+    overrides = {o.get("PartName"): o.get("ContentType") for o in ct.findall(_NS_CT + "Override")}
+    for part in overrides:
+        assert part.lstrip("/") in names, f"override for a missing part {part}"
+    for n in names:
+        if n != "[Content_Types].xml":
+            assert ("/" + n) in overrides or n.rsplit(".", 1)[-1] in defaults, f"no content type for {n}"
+    assert overrides["/xl/workbook.xml"].endswith("spreadsheetml.sheet.main+xml")
+    assert overrides["/xl/styles.xml"].endswith("spreadsheetml.styles+xml")
+    # root relationships -> workbook
+    root_rels = xml["_rels/.rels"].findall(_NS_PKG + "Relationship")
+    assert [(r.get("Type").rsplit("/", 1)[-1], r.get("Target")) for r in root_rels] == [("officeDocument", "xl/workbook.xml")]
+    # workbook, its relationships and sheets
+    wb = xml["xl/workbook.xml"]
+    rels = {r.get("Id"): (r.get("Type").rsplit("/", 1)[-1], r.get("Target"))
+            for r in xml["xl/_rels/workbook.xml.rels"].findall(_NS_PKG + "Relationship")}
+    assert len(rels) == len(xml["xl/_rels/workbook.xml.rels"].findall(_NS_PKG + "Relationship")), "duplicate rel ids"
+    for rid, (_, target) in rels.items():
+        assert "xl/" + target in names, f"relationship {rid} -> missing {target}"
+    assert ("styles", "styles.xml") in rels.values()
+    sheets = wb.find(_NS_MAIN + "sheets").findall(_NS_MAIN + "sheet")
+    assert sheets, "no sheets"
+    sheet_ids = [s.get("sheetId") for s in sheets]
+    assert len(set(sheet_ids)) == len(sheet_ids) and all(i.isdigit() and int(i) >= 1 for i in sheet_ids)
+    sheet_names = [s.get("name") for s in sheets]
+    assert len({n.lower() for n in sheet_names}) == len(sheet_names), "duplicate sheet names"
+    for n in sheet_names:
+        assert 1 <= len(n) <= 31 and not re.search(r"[\[\]:*?/\\]", n) and not n.startswith("'") and not n.endswith("'"), n
+    # styles
+    st = xml["xl/styles.xml"]
+    xfs = st.find(_NS_MAIN + "cellXfs").findall(_NS_MAIN + "xf")
+    assert int(st.find(_NS_MAIN + "cellXfs").get("count")) == len(xfs) == 3
+    assert int(st.find(_NS_MAIN + "fonts").get("count")) == len(st.find(_NS_MAIN + "fonts"))
+    assert int(st.find(_NS_MAIN + "fills").get("count")) == len(st.find(_NS_MAIN + "fills")) >= 2
+    assert xfs[0].get("numFmtId") == "0"
+    assert xfs[1].get("numFmtId") == "49" and xfs[1].get("quotePrefix") == "1" and xfs[1].get("applyNumberFormat") == "1"
+    assert xfs[2].get("numFmtId") == "49"
+    fonts = len(st.find(_NS_MAIN + "fonts"))
+    assert all(int(x.get("fontId")) < fonts and int(x.get("fillId")) < 2 and x.get("borderId") == "0" for x in xfs)
+    out = {}
+    for s in sheets:
+        rel = rels[s.get(_NS_REL + "id")]
+        assert rel[0] == "worksheet"
+        part = "xl/" + rel[1]
+        assert overrides["/" + part].endswith("spreadsheetml.worksheet+xml")
+        ws = xml[part]
+        assert ws.tag == _NS_MAIN + "worksheet"
+        order = [c.tag.replace(_NS_MAIN, "") for c in ws]
+        assert order == ["dimension", "sheetViews", "sheetFormatPr", "cols", "sheetData"], order
+        assert not list(ws.iter(_NS_MAIN + "f")), "a formula element exists"
+        rows, max_col, last_r = [], 0, 0
+        for row in ws.find(_NS_MAIN + "sheetData").findall(_NS_MAIN + "row"):
+            r = int(row.get("r"))
+            assert r == last_r + 1, "rows must be consecutive"
+            last_r, last_c, cells = r, 0, []
+            for c in row.findall(_NS_MAIN + "c"):
+                m = re.fullmatch(r"([A-Z]{1,3})([0-9]+)", c.get("r"))
+                assert m and int(m.group(2)) == r, c.get("r")
+                col = 0
+                for ch in m.group(1):
+                    col = col * 26 + ord(ch) - 64
+                assert col > last_c and col <= 16384, "cells out of order"
+                last_c, max_col = col, max(max_col, col)
+                kind, style = c.get("t"), c.get("s")
+                assert kind in (None, "inlineStr"), f"unexpected cell type {kind!r}"
+                assert not [a for a in c.attrib if a not in ("r", "s", "t")]
+                if kind == "inlineStr":
+                    assert [x.tag for x in c] == [_NS_MAIN + "is"] and style in ("1", "2"), (c.get("r"), style)
+                    t = c.find(_NS_MAIN + "is").findall(_NS_MAIN + "t")
+                    assert len(t) == 1 and len(c.find(_NS_MAIN + "is")) == 1
+                    assert t[0].get("{http://www.w3.org/XML/1998/namespace}space") == "preserve"
+                    assert len(t[0].text or "") <= 32767 * 6                      # (escapes can lengthen it)
+                    cells.append((col, ("text", t[0].text or "", style)))
+                else:
+                    assert style in (None, "0") and [x.tag for x in c] == [_NS_MAIN + "v"], c.get("r")
+                    cells.append((col, ("number", float(c.find(_NS_MAIN + "v").text), style)))
+            rows.append(cells)
+        dim = ws.find(_NS_MAIN + "dimension").get("ref")
+        n_cols = max_col
+        header_cols = max(c for c, _ in rows[0])
+        assert dim == f"A1:{_col_letters(header_cols)}{last_r}", (dim, header_cols, last_r)
+        col_el = ws.find(_NS_MAIN + "cols").find(_NS_MAIN + "col")
+        assert (col_el.get("min"), col_el.get("max")) == ("1", str(header_cols))
+        out[s.get("name")] = [{c: v for c, v in cells} for cells in rows]
+    return out
+
+
+def _col_letters(n):
+    out = ""
+    while n:
+        n, r = divmod(n - 1, 26)
+        out = chr(65 + r) + out
+    return out
+
+
+def sheet_table(xl, name):
+    """(header list, [row dicts column name -> (kind, value, style)]) of one sheet read by read_xlsx_strict."""
+    rows = xl[name]
+    header = [rows[0][c][1] for c in sorted(rows[0])]
+    return header, [{header[c - 1]: cell for c, cell in r.items()} for r in rows[1:]]
 
 
 def inv(vid, country, real, factory=0, verified=1):
@@ -531,6 +688,9 @@ class ToolTests(unittest.TestCase):
         State.freight_bodies = []
         State.hook = None
         os.environ["CJ_API_KEY"] = API_KEY
+        cm = ceilings(TEST_CEILINGS)
+        cm.__enter__()
+        self.addCleanup(cm.__exit__, None, None, None)
         self.tmp = tempfile.mkdtemp()
         self.cfg = os.path.join(self.tmp, "cfg.json")
         self.write_cfg({})
@@ -2111,7 +2271,7 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(meta["dropped_products_file"], "dropped_products.csv")
         # only CONFIRMED readings may be called 'known'; unreadable data is 'unknown' and never a confirmed absence
         unknown = {"inventory_fields_invalid", "country_format_unexpected", "no_inventory_rows",
-                   "inventory_structure_unreadable"}
+                   "inventory_structure_unreadable", "other_country_only"}        # round 3 (B): no US row = unknown
         for r in dropped.values():
             self.assertEqual(r["inventory_knowledge"], "unknown" if r["drop_reason"] in unknown else "known", r)
         self.assertEqual(dropped["D-CN"]["countries_seen"], "CN, GB")
@@ -2125,8 +2285,8 @@ class ToolTests(unittest.TestCase):
         rc, out = self.run_products(self.drop_catalog(), {"min_variant_inventory": 5})      # keep_unparsed default: True
         dropped = {r["cj_product_id"]: r["drop_reason"] for r in read_csv(os.path.join(out, "dropped_products.csv"))}
         kept = [r["cj_product_id"] for r in read_csv(os.path.join(out, "products.csv"))]
-        self.assertEqual(set(dropped), {"D-ZERO", "D-FACTORY", "D-CN", "D-UNVERIFIED", "D-BELOW"})
-        self.assertEqual(set(kept), {"D-OK", "D-NOFIELD", "D-ABC", "D-LOWER", "D-ABSENT", "D-EMPTY", "D-BADJSON"})
+        self.assertEqual(set(dropped), {"D-ZERO", "D-FACTORY", "D-UNVERIFIED", "D-BELOW"})
+        self.assertEqual(set(kept), {"D-OK", "D-CN", "D-NOFIELD", "D-ABC", "D-LOWER", "D-ABSENT", "D-EMPTY", "D-BADJSON"})
         self.assertNotIn("no_real_us_stock", set(dropped.values()))                         # the old catch-all is gone
 
     def test_enrich_unknown_inventory_counts_are_empty_and_known_zero_is_zero(self):
@@ -2276,8 +2436,8 @@ class ToolTests(unittest.TestCase):
 
     def test_a_dropped_product_without_id_can_be_found_by_its_raw_index(self):
         rc, out = self.run_products([pv("OK-1", [vrow("OK-V1", "US", 5)]),
-                                     pv(OMIT, [vrow("X-V1", "CN", 5)], nameEn="no id, other country"),
-                                     pv(OMIT, [vrow("Y-V1", "CN", 5)], nameEn="another no id, other country")])
+                                     pv(OMIT, [vrow("X-V1", "US", 0, 0)], nameEn="no id, other country"),
+                                     pv(OMIT, [vrow("Y-V1", "US", 0, 0)], nameEn="another no id, other country")])
         self.assertEqual(rc, 0)
         meta = read_json(os.path.join(out, "run_meta.json"))
         dropped = read_csv(os.path.join(out, "dropped_products.csv"))
@@ -2422,16 +2582,16 @@ class ToolTests(unittest.TestCase):
 
     # ---- M-1 / M-3 ---------------------------------------------------------------------------------------------
     def test_version_is_the_v6_package_in_every_metadata_file(self):
-        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda2")
+        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda3")
         self.run_cli("run", "--dry-run")
         self.run_cli("enrich", "--ids", "C-KIT-P1")
         self.run_cli("run")
         for prefix, name in (("run", "run_meta.json"), ("enrich", "enrich_meta.json")):
             meta = read_json(os.path.join(self.latest(prefix), name))
-            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda2",) * 2)
+            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda3",) * 2)
         dry = [d for d in os.listdir(self.tmp) if d.startswith("run_") and
                os.path.exists(os.path.join(self.tmp, d, "dry_run_plan.json"))]
-        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda2")
+        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda3")
 
     def test_max_variants_default_is_three_and_what_is_not_queried_is_reported(self):
         stock = [vrow(f"M-V{i}", "US", 5) for i in range(5)]
@@ -2799,7 +2959,7 @@ class ToolTests(unittest.TestCase):
                 "\n=1", "'=1"]
         products = [pv(f"E-{i}", [vrow(f"E-V{i}", "US", 5)], nameEn=evil[i], supplierName=evil[(i + 1) % 8],
                        sku=evil[(i + 2) % 8]) for i in range(8)]
-        products += [pv(f"D-{i}", [vrow(f"D-V{i}", "CN", 5)], nameEn=evil[i], sku=evil[(i + 3) % 8]) for i in range(8)]
+        products += [pv(f"D-{i}", [vrow(f"D-V{i}", "US", 0, 0)], nameEn=evil[i], sku=evil[(i + 3) % 8]) for i in range(8)]
         products.append(pv("-5", [vrow("-9", "US", 5)], nameEn="numeric-looking id"))            # a plain number: untouched
         tree = [{"categoryFirstName": "=Home", "categoryFirstList": [{"categorySecondName": "+Kitchen", "categorySecondList": [
             {"categoryId": "C-KIT", "categoryName": "@Kitchen Storage"}]}]}]
@@ -3010,12 +3170,549 @@ class ToolTests(unittest.TestCase):
                                                 query={"1": [dict(self.US_ROW)]})
         self.assertEqual((prod["eligible_variants"], prod["variants_queried"]), ("1", "1"))
 
-    def test_r2_h14_other_country_only_says_it_contradicts_the_country_filter(self):
-        rc, out = self.run_products([pv("OC", [vrow("o", "CN", 5)])])
-        row = read_csv(os.path.join(out, "dropped_products.csv"))[0]
-        self.assertEqual((row["drop_reason"], row["inventory_knowledge"]), ("other_country_only", "known"))
-        self.assertIn("contradicts that filter", row["detail"])
-        self.assertIn("format of variantInventories may differ", row["detail"])
+    # (the round-2 version of this test asserted the OLD behaviour, other_country_only = "known" + dropped; round 3 (B)
+    #  replaced it by test_r3_b_* because that was not conservative enough)
+
+
+    # =====================  v6 round 3: F, D, E, B, C (second independent review)  =====================
+    # ---- F: absolute ceilings ---------------------------------------------------------------------------
+    def test_r3_f_the_ceilings_are_2_pages_and_3500_points_in_the_code(self):
+        self.assertEqual(REAL_CEILINGS, {"pages": 2, "points": 3500})        # captured at import, before any patching
+        with real_ceilings():
+            self.assertEqual((cj_extract.ABSOLUTE_MAX_PAGES_PER_CATEGORY, cj_client.ABSOLUTE_MAX_POINTS), (2, 3500))
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for name in ("config.json", "config.example.json"):
+            with open(os.path.join(root, name), encoding="utf-8-sig") as fh:
+                cfg = json.load(fh)
+            self.assertEqual((cfg["max_pages_per_category"], cfg["max_points"]), (2, 3500), name)
+
+    def test_r3_f_values_above_the_ceilings_are_rejected_before_anything_runs(self):
+        with real_ceilings():
+            for key, value in (("max_pages_per_category", 3), ("max_pages_per_category", 10),
+                               ("max_pages_per_category", 60), ("max_points", 3501), ("max_points", 15000),
+                               ("max_points", 50000)):
+                for command in (("run", "--dry-run"), ("run",), ("enrich", "--ids", "X"), ("categories",)):
+                    with self.subTest(key=key, value=value, command=command):
+                        State.seen_paths = []
+                        self.write_cfg({"max_pages_per_category": 2, "max_points": 3500, key: value})
+                        before = set(os.listdir(self.tmp))
+                        err = io.StringIO()
+                        with contextlib.redirect_stderr(err):
+                            self.assertEqual(self.run_cli(*command), 1)
+                        self.assertEqual(State.seen_paths, [])                       # no authentication, no request
+                        self.assertEqual(set(os.listdir(self.tmp)), before)          # no output folder
+                        self.assertIn("MAXIMO ABSOLUTO", err.getvalue())
+                        self.assertIn(key, err.getvalue())
+
+    def test_r3_f_values_equal_to_or_below_the_ceilings_are_accepted(self):
+        with real_ceilings():
+            for pages, points in ((2, 3500), (1, 3500), (2, 10), (1, 10), (2, 100)):
+                with self.subTest(pages=pages, points=points):
+                    self.write_cfg({"max_pages_per_category": pages, "max_points": points})
+                    self.assertEqual(self.run_cli("categories"), 0)
+
+    def test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise(self):
+        with real_ceilings():
+            self.write_cfg({"max_pages_per_category": 2, "max_points": 3500})
+            err = io.StringIO()
+            for cli in ("3501", "4000", "50000", "99999999"):
+                with self.subTest(cli=cli), contextlib.redirect_stderr(err):
+                    State.seen_paths = []
+                    self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", cli]), 1)
+                    self.assertEqual(State.seen_paths, [])
+            self.assertIn("MAXIMO ABSOLUTO", err.getvalue())
+            self.assertIn("cli", err.getvalue())                                      # it names the origin
+            self.write_cfg({"max_pages_per_category": 2, "max_points": 100})          # a low config cannot be raised either
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3501"]), 1)
+            self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "50"]), 0)   # lowering works
+            self.assertEqual(self.run_cli("run", "--dry-run", base_args=["--max-points", "3500"]), 0)
+            rec = read_json(os.path.join(self.latest("run"), "dry_run_plan.json"))
+            self.assertEqual(rec["config_effective"]["values"]["max_points"], 3500)
+
+    def test_r3_f_the_client_itself_refuses_a_budget_above_the_ceiling(self):
+        with real_ceilings():
+            self.assertEqual(CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True).max_points, 3500)
+            for ok_value in (0, 10, 3500):
+                self.assertEqual(CJClient(API_KEY, base_url=self.url, min_interval=0, max_points=ok_value,
+                                          allow_test_server=True).max_points, ok_value)
+            for bad in (3501, 15000, 10 ** 6, -1, True, "100", 100.0, [100]):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    CJClient(API_KEY, base_url=self.url, min_interval=0, max_points=bad, allow_test_server=True)
+
+    def test_r3_f_page_size_still_bounds_the_pages_limit_below_the_ceiling(self):
+        with real_ceilings():
+            self.write_cfg({"page_size": 100, "max_pages_per_category": 2, "max_points": 3500})
+            self.assertEqual(self.run_cli("run", "--dry-run"), 0)
+            self.write_cfg({"page_size": 100, "max_pages_per_category": 0, "max_points": 3500})
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.run_cli("run", "--dry-run"), 1)
+
+    # ---- D: country_code is validated with fullmatch ----------------------------------------------------
+    def test_r3_d_country_code_regex_must_match_the_whole_text(self):
+        for bad in ("US\n", "US\r\n", "US\r", "US ", " US", "\nUS", "U\nS", "US\x00", "US\t", "us", "Us", "USA", "U", "",
+                    "U1", "ÜS", "ＵＳ"):
+            self.assertIsNone(cj_extract.COUNTRY_CODE_RE.fullmatch(bad), repr(bad))
+        for good in ("US", "GB", "CN"):
+            self.assertIsNotNone(cj_extract.COUNTRY_CODE_RE.fullmatch(good))
+
+    def test_r3_d_a_country_code_with_a_line_break_is_rejected_in_the_config_before_anything_runs(self):
+        for bad in ("US\n", "US\r\n", "\nUS", "U\nS", "US ", "US\x00"):
+            with self.subTest(bad=bad):
+                State.seen_paths = []
+                self.write_cfg({"country_code": bad})
+                before = set(os.listdir(self.tmp))
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    self.assertEqual(self.run_cli("run", "--dry-run"), 1)
+                self.assertEqual(State.seen_paths, [])
+                self.assertEqual(set(os.listdir(self.tmp)), before)
+                self.assertIn("country_code", err.getvalue())
+
+    def test_r3_d_a_row_country_with_a_line_break_is_not_read_as_the_configured_country(self):
+        a = cj_extract.analyze_variant_inventories
+        res = a(json.dumps([vrow("V1", "US\n", 5)]), "US")
+        self.assertEqual((res["ok"], res["problem"], res["rows"]), (False, "country_format_unexpected", []))
+        rc, out = self.run_products([pv("NL", [vrow("v", "US\n", 5)])])
+        row = read_csv(os.path.join(out, "products.csv"))[0]
+        self.assertEqual((row["us_inventory_status"], row["us_inventory_problem"], row["us_real_stock_reported_total"]),
+                         ("unknown_not_interpretable", "country_format_unexpected", ""))
+        rc, out, prod, checks = self.enrich_one("NLQ", [vrow("NLQ-V1", "US", 5)],
+                                                query={"NLQ-V1": [dict(self.US_ROW, countryCode="US\n")]})
+        self.assertEqual((checks["NLQ-V1"]["us_area_status"], checks["NLQ-V1"]["us_area_reported_with_real_stock"]),
+                         ("country_format_unexpected", "False"))
+        self.assertEqual(State.freight_bodies, [])
+
+    # ---- E: strict answer envelope ------------------------------------------------------------------------
+    def test_r3_e_envelopes_that_do_not_say_success_unambiguously_are_not_successes(self):
+        ambiguous = {"code null": {"code": None, "data": [1]}, "code text": {"code": "200", "data": [1]},
+                     "code float": {"code": 200.0, "data": [1]}, "code true": {"code": True, "data": [1]},
+                     "code list": {"code": [200], "data": [1]}, "result null": {"result": None, "data": [1]},
+                     "result text": {"result": "true", "data": [1]}, "result Text": {"result": "True", "data": [1]},
+                     "result one": {"result": 1, "data": [1]}, "result list": {"result": [True], "data": [1]},
+                     "code 200 result null": {"code": 200, "result": None, "data": [1]},
+                     "code null result true": {"code": None, "result": True, "data": [1]},
+                     "code text result true": {"code": "200", "result": True, "data": [1]},
+                     "code 200 result text": {"code": 200, "result": "true", "data": [1]},
+                     "code 200 result one": {"code": 200, "result": 1, "data": [1]},
+                     "neither": {"data": [1]}, "empty": {}, "message": {"message": "maintenance", "data": [1]}}
+        for label, body in ambiguous.items():
+            with self.subTest(label):
+                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
+                c = CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True)
+                c.authenticate()
+                with self.assertRaises(CJError):                          # InvalidResponse or a stopping API error
+                    c.get("product/getCategory")
+                self.assertEqual(c.outcomes["success"], 1)                # only the login was recorded as a success
+                self.assertEqual(c.outcomes["unstructured_body"] + c.outcomes["api_error_http200"], 1)
+        for label, body in {"code only": {"code": 200, "data": [1]}, "result only": {"result": True, "data": [1]},
+                            "both": {"code": 200, "result": True, "data": [1]}}.items():
+            with self.subTest(label):
+                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
+                c = CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True)
+                c.authenticate()
+                self.assertEqual(c.get("product/getCategory"), [1])
+                self.assertEqual(c.outcomes["success"], 2)
+
+    def test_r3_e_explicit_failures_in_the_envelope_are_still_api_errors_not_invalid_responses(self):
+        for label, body in {"result false": {"code": 200, "result": False, "message": "no", "data": [1]},
+                            "result false, code null": {"code": None, "result": False, "message": "no", "data": [1]},
+                            "code 500": {"code": 500, "result": False, "message": "no", "data": [1]},
+                            "code text 1600300": {"code": "1600300", "message": "no", "data": [1]}}.items():
+            with self.subTest(label):
+                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
+                c = CJClient(API_KEY, base_url=self.url, min_interval=0, allow_test_server=True)
+                c.authenticate()
+                with self.assertRaises(CJError) as cm:
+                    c.get("product/getCategory")
+                self.assertNotIsInstance(cm.exception, InvalidResponse)
+                self.assertEqual(c.outcomes["success"], 1)
+
+    def test_r3_e_the_login_answer_is_held_to_the_same_envelope(self):
+        answers = []
+
+        class Login(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                raw = json.dumps(answers[0]).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        srv = HTTPServer(("127.0.0.1", 0), Login)
+        allow_local_server(srv)
+        self.addCleanup(ALLOWED_LOCAL_PORTS.discard, srv.server_port)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{srv.server_port}/api2.0/v1"
+            data = {"accessToken": "T-1"}
+            for label, body in {"code null": {"code": None, "result": True, "data": data},
+                                "code float": {"code": 200.0, "result": True, "data": data},
+                                "result null": {"code": 200, "result": None, "data": data},
+                                "result text": {"code": 200, "result": "true", "data": data},
+                                "no envelope": {"data": data}}.items():
+                with self.subTest(label):
+                    answers[:] = [body]
+                    c = CJClient(API_KEY, base_url=url, min_interval=0, allow_test_server=True)
+                    with self.assertRaises(CJError):
+                        c.authenticate()
+                    self.assertIsNone(c._token)
+                    self.assertEqual((c.points_used, c.outcomes["success"]), (0, 0))   # the login costs no points
+            answers[:] = [{"code": 200, "result": True, "data": data}]                 # the strict envelope still logs in
+            c = CJClient(API_KEY, base_url=url, min_interval=0, allow_test_server=True)
+            c.authenticate()
+            self.assertEqual(c._token, "T-1")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_r3_e_a_run_with_an_ambiguous_category_envelope_stops_before_any_product_request(self):
+        for body in ({"code": None, "data": []}, {"code": "200", "data": []}, {"result": None, "data": []}):
+            with self.subTest(body=body):
+                State.list_calls = 0
+                State.hook = lambda m, p, q, b, body=body: (200, body, None) if p == "product/getCategory" else None
+                rc = self.run_cli("run")
+                self.assertNotEqual(rc, 0)
+                self.assertEqual(State.list_calls, 0)
+
+    # ---- B: a product with no row of the configured country is UNKNOWN ---------------------------------------
+    def test_r3_b_other_country_only_is_unknown_kept_in_products_csv_and_marked_for_review(self):
+        rc, out = self.run_products([pv("B-CN", [vrow("c1", "CN", 99)]), pv("B-MIX", [vrow("m1", "CN", 5), vrow("m2", "GB", 4)]),
+                                     pv("B-OK", [vrow("o1", "US", 5)])])
+        self.assertEqual(rc, 0)
+        rows = {r["cj_product_id"]: r for r in read_csv(os.path.join(out, "products.csv"))}
+        self.assertEqual(set(rows), {"B-CN", "B-MIX", "B-OK"})                       # kept, not dropped
+        for pid in ("B-CN", "B-MIX"):
+            r = rows[pid]
+            self.assertEqual((r["us_inventory_parse_ok"], r["us_inventory_status"], r["us_inventory_problem"]),
+                             ("False", "unknown_not_interpretable", "other_country_only"), pid)
+            for col in ("us_variants_eligible", "us_real_stock_reported_total", "us_real_stock_verified_total",
+                        "us_real_stock_meeting_minimum_total", "us_real_stock_eligible_total",
+                        "us_factory_stock_reported_total", "us_verified_flag_of_stock"):
+                self.assertEqual(r[col], "", (pid, col))                              # unknown, never 0
+            self.assertTrue(r["needs_review"], pid)
+            self.assertIn("other_country_only", r["needs_review"], pid)
+            self.assertIn("NOT a confirmed absence of stock", r["needs_review"], pid)
+        self.assertIn("CN, GB", rows["B-MIX"]["needs_review"])
+        self.assertEqual(rows["B-OK"]["us_inventory_status"], "us_real_verified_stock_country_level")
+        self.assertEqual(read_csv(os.path.join(out, "dropped_products.csv")), [])
+        meta = read_json(os.path.join(out, "run_meta.json"))
+        self.assertEqual((meta["products_inventory_unknown"], meta["dropped_by_reason"]), (2, {}))
+        self.assertEqual({v["cj_product_id"] for v in read_csv(os.path.join(out, "variants_us.csv"))}, {"B-OK"})
+
+    def test_r3_b_with_keep_unparsed_inventory_false_it_is_dropped_but_still_as_unknown(self):
+        rc, out = self.run_products([pv("B-CN", [vrow("c1", "CN", 99)]), pv("B-OK", [vrow("o1", "US", 5)])],
+                                    {"keep_unparsed_inventory": False})
+        dropped = read_csv(os.path.join(out, "dropped_products.csv"))
+        self.assertEqual([(r["cj_product_id"], r["drop_reason"], r["inventory_knowledge"], r["countries_seen"])
+                          for r in dropped], [("B-CN", "other_country_only", "unknown", "CN")])
+        self.assertIn("NOT a confirmed absence", dropped[0]["detail"])
+        self.assertIn("contradicts that filter", dropped[0]["detail"])
+
+    def test_r3_b_a_product_that_does_have_a_row_of_the_country_is_still_classified_as_before(self):
+        rc, out = self.run_products([pv("B-Z", [vrow("z1", "US", 0, 0), vrow("z2", "CN", 9)]),
+                                     pv("B-F", [vrow("f1", "US", 0, 30), vrow("f2", "CN", 9)])])
+        dropped = {r["cj_product_id"]: (r["drop_reason"], r["inventory_knowledge"])
+                   for r in read_csv(os.path.join(out, "dropped_products.csv"))}
+        self.assertEqual(dropped, {"B-Z": ("us_zero_stock_confirmed", "known"), "B-F": ("factory_only_us", "known")})
+
+    # ---- C: duplicates by vid ---------------------------------------------------------------------------------
+    def test_r3_c_identical_repeats_of_a_vid_are_counted_once(self):
+        a = cj_extract.analyze_variant_inventories
+        res = a(json.dumps([vrow("1", "US", 2, 0, verified=1), vrow(1, "US", 2, 0, verified=1),
+                            vrow(" 1 ", "US", 2, 0, verified=1)]), "US")
+        self.assertTrue(res["ok"])
+        self.assertEqual([(str(r["vid"]).strip(), r["cj_real"]) for r in res["rows"]], [("1", 2)])
+        rc, out = self.run_products([pv("C-DUP", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 2, 0, verified=1)])])
+        row = read_csv(os.path.join(out, "products.csv"))[0]
+        self.assertEqual((row["us_variants_eligible"], row["us_real_stock_reported_total"],
+                          row["us_real_stock_verified_total"], row["us_real_stock_eligible_total"],
+                          row["us_real_stock_meeting_minimum_total"]), ("1", "2", "2", "2", "2"))   # NOT 4
+        self.assertEqual(len(read_csv(os.path.join(out, "variants_us.csv"))), 1)
+
+    def test_r3_c_a_vid_with_contradictory_data_is_unknown_and_nothing_is_summed_or_chosen(self):
+        a = cj_extract.analyze_variant_inventories
+        conflicts = {"different real stock": [vrow("1", "US", 2), vrow("1", "US", 9)],
+                     "verified vs unverified": [vrow("1", "US", 2, verified=1), vrow("1", "US", 2, verified=2)],
+                     "factory differs": [vrow("1", "US", 2, 0), vrow("1", "US", 2, 7)],
+                     "int vs text vid": [vrow(1, "US", 2), vrow("1", "US", 3)],
+                     "third copy differs": [vrow("1", "US", 2), vrow("1", "US", 2), vrow("1", "US", 3)],
+                     "other variant fine": [vrow("1", "US", 2), vrow("2", "US", 5), vrow("1", "US", 4)]}
+        for label, inv in conflicts.items():
+            res = a(json.dumps(inv), "US")
+            self.assertEqual((res["ok"], res["rows"], res["problem"]), (False, [], "duplicate_vid_conflict"), label)
+            self.assertIn("not summed", res["detail"], label)
+        # other countries' repeats are never used for numbers: they do not make the answer unknown
+        res = a(json.dumps([vrow("1", "US", 2), vrow("1", "CN", 5), vrow("1", "CN", 9)]), "US")
+        self.assertTrue(res["ok"])
+        rc, out = self.run_products([pv("C-BAD", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 9, 0, verified=2)]),
+                                     pv("C-OK", [vrow("o", "US", 5)])])
+        rows = {r["cj_product_id"]: r for r in read_csv(os.path.join(out, "products.csv"))}
+        r = rows["C-BAD"]
+        self.assertEqual((r["us_inventory_parse_ok"], r["us_inventory_status"], r["us_inventory_problem"]),
+                         ("False", "unknown_not_interpretable", "duplicate_vid_conflict"))
+        for col in ("us_variants_eligible", "us_real_stock_reported_total", "us_real_stock_verified_total",
+                    "us_real_stock_eligible_total", "us_verified_flag_of_stock"):
+            self.assertEqual(r[col], "", col)                                       # not 11, not 2, not 9
+        self.assertIn("duplicate_vid_conflict", r["needs_review"])
+        self.assertEqual({v["cj_product_id"] for v in read_csv(os.path.join(out, "variants_us.csv"))}, {"C-OK"})
+        rc, out = self.run_products([pv("C-BAD", [vrow("1", "US", 2), vrow("1", "US", 9)])], {"keep_unparsed_inventory": False})
+        d = read_csv(os.path.join(out, "dropped_products.csv"))[0]
+        self.assertEqual((d["drop_reason"], d["inventory_knowledge"]), ("duplicate_vid_conflict", "unknown"))
+
+    def test_r3_c_enrich_dedupes_identical_repeats_and_flags_contradictions(self):
+        rc, out, prod, checks = self.enrich_one("C-ENR", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 2, 0, verified=1)],
+                                                query={"1": [dict(self.US_ROW)]})
+        self.assertEqual((rc, prod["inventory_parse_ok"], prod["us_variant_rows"], prod["eligible_variants"]),
+                         (0, "True", "1", "1"))
+        self.assertEqual(list(checks), ["1"])
+        rc, out, prod, checks = self.enrich_one("C-ENR2", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 9, 0, verified=1)])
+        meta = read_json(os.path.join(out, "enrich_meta.json"))
+        self.assertEqual(rc, 3)
+        self.assertEqual((prod["inventory_parse_ok"], prod["us_inventory_status"], prod["us_variant_rows"],
+                          prod["eligible_variants"]), ("False", "unknown_not_interpretable", "", ""))
+        self.assertEqual(checks, {})                                                # no variant was queried
+        self.assertEqual(meta["exit_code_reasons"], ["uninterpretable_answers"])
+        self.assertIn("duplicate_vid_conflict", json.dumps(meta["uninterpretable_answers"]))
+
+
+    # ---- A: additional .xlsx workbooks (ids and SKUs as real text) ---------------------------------------------------
+    BIG, BIG2, LEAD = "1234567890123456789", "9007199254740993", "007"
+
+    def xlsx_world(self, extra_products=(), freight_name="USPS"):
+        """One run + one categories + one enrich on synthetic data full of hostile and identifier-like values."""
+        evil = ['=HYPERLINK("http://evil.example","x")', "+cmd|' /C calc'!A0", "-1+1", "@SUM(1+1)"]
+        products = [pv(int(self.BIG), [vrow(self.BIG2, "US", 5)], nameEn=evil[0], sku=self.LEAD, supplierName=evil[1]),
+                    pv(self.BIG2, [vrow(self.BIG, "US", 6)], nameEn=evil[2], sku="00123", supplierName=evil[3]),
+                    pv("007", [vrow("0042", "US", 7)], nameEn="leading zeros"),
+                    pv("U-1", "not json", nameEn="unknown inventory")] + list(extra_products)
+        tree = [{"categoryFirstName": "H", "categoryFirstList": [{"categorySecondName": "Kitchen", "categorySecondList": [
+            {"categoryId": int(self.BIG), "categoryName": "Kitchen Storage"}]}]}]
+        row = dict(self.US_ROW, areaEn="=EVIL()", areaId="007", stock=[{"stockId": "0099", "inventory": 5}])
+
+        def hook(method, path, q, body):
+            if path == "product/getCategory":
+                return (200, envelope(tree), None)
+            if path == "product/listV2":
+                return (200, envelope(list_page(products)), None)
+            if path == "product/stock/getInventoryByPid":
+                return (200, envelope({"variantInventories": [vrow(self.BIG2, "US", 5), vrow("0042", "US", 3)]}), None)
+            if path == "product/stock/queryByVid":
+                return (200, envelope([row]), None)
+            if path == "logistic/freightCalculate":
+                return (200, envelope([{"logisticName": freight_name, "logisticPrice": 4.2, "logisticAging": "3-5"}]), None)
+        State.hook = hook
+        self.write_cfg(self.KIT_ONLY | {"category_rules": [{"label": "K", "patterns": ["kitchen"]}]})
+        self.assertEqual(self.run_cli("run"), 0)
+        self.assertEqual(self.run_cli("categories"), 0)
+        path = self.write_ids(b"\xef\xbb\xbf" + self.BIG.encode() + b"\r\n007\r\n" + self.BIG2.encode() + b"\r\n")
+        self.assertEqual(self.run_cli("enrich", "--ids-file", path, "--zips", "07001,10001"), 0)
+        return {"run": os.path.join(self.latest("run"), "run_tables.xlsx"),
+                "categories": os.path.join(self.latest("categories"), "categories_tables.xlsx"),
+                "enrich": os.path.join(self.latest("enrich"), "enrich_tables.xlsx")}
+
+    def test_r3_a_run_categories_and_enrich_each_write_a_valid_ooxml_workbook(self):
+        books = self.xlsx_world()
+        expected = {"run": ["products", "dropped_products", "variants_us"],
+                    "categories": ["categories_all", "categories_matched"],
+                    "enrich": ["enrich_products", "enrich_variant_checks", "enrich_variant_warehouses",
+                               "enrich_variants_us", "enrich_freight"]}
+        for kind, path in books.items():
+            xl = read_xlsx_strict(path)                          # raises on any structural defect
+            self.assertEqual(list(xl), expected[kind], kind)
+            for sheet in xl:                                     # same header, same number of rows as its CSV
+                folder = os.path.dirname(path)
+                with open(os.path.join(folder, sheet + ".csv"), encoding="utf-8-sig", newline="") as fh:
+                    recs = list(csv.reader(fh))
+                header, rows = sheet_table(xl, sheet)
+                self.assertEqual(header, recs[0], sheet)
+                self.assertEqual(len(rows), len(recs) - 1, sheet)
+        # the CSVs are still there and still the ones of round 2 (no id altered by an apostrophe)
+        self.assertEqual(sorted(f for f in os.listdir(os.path.dirname(books["enrich"])) if f.endswith(".csv")),
+                         ["enrich_freight.csv", "enrich_products.csv", "enrich_variant_checks.csv",
+                          "enrich_variant_warehouses.csv", "enrich_variants_us.csv"])
+        meta = read_json(os.path.join(os.path.dirname(books["run"]), "run_meta.json"))
+        self.assertEqual((meta["xlsx_workbook"]["file"], meta["xlsx_workbook"]["truncated_cells"]), ("run_tables.xlsx", 0))
+        self.assertEqual([s["name"] for s in meta["xlsx_workbook"]["sheets"]], expected["run"])
+        meta = read_json(os.path.join(os.path.dirname(books["enrich"]), "enrich_meta.json"))
+        self.assertEqual(meta["xlsx_workbook"]["file"], "enrich_tables.xlsx")
+
+    def test_r3_a_19_digit_ids_and_leading_zeros_are_exact_text_cells(self):
+        books = self.xlsx_world()
+        header, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
+        by_id = {r["cj_product_id"][1]: r for r in rows}
+        self.assertEqual(set(by_id), {self.BIG, self.BIG2, "007", "U-1"})
+        for pid, r in by_id.items():
+            for col in ("cj_product_id", "category_id"):
+                kind, value, style = r[col]
+                self.assertEqual((kind, style), ("text", "1"), (pid, col))
+        self.assertEqual(by_id[self.BIG]["category_id"][1], self.BIG)                 # 19 digits, category_id from an int
+        self.assertEqual(by_id[self.BIG]["cj_sku_spu"][1], "007")                     # SKU keeps its zeros
+        self.assertEqual(by_id[self.BIG2]["cj_sku_spu"][1], "00123")
+        self.assertEqual(by_id["007"]["cj_product_id"][1], "007")
+        _, rows = sheet_table(read_xlsx_strict(books["run"]), "variants_us")
+        self.assertEqual({r["vid"][1] for r in rows}, {self.BIG2, self.BIG, "0042"})
+        self.assertTrue(all(r["vid"][0] == "text" for r in rows))
+        _, rows = sheet_table(read_xlsx_strict(books["categories"]), "categories_all")
+        self.assertEqual(rows[0]["category_id"][:1] + (rows[0]["category_id"][1],), ("text", self.BIG))
+        xl = read_xlsx_strict(books["enrich"])
+        for sheet, cols in (("enrich_products", ("cj_product_id",)), ("enrich_variant_checks", ("cj_product_id", "vid")),
+                            ("enrich_variant_warehouses", ("cj_product_id", "vid", "area_id", "stock_ids")),
+                            ("enrich_variants_us", ("cj_product_id", "vid")),
+                            ("enrich_freight", ("cj_product_id", "vid", "zip"))):
+            _, rows = sheet_table(xl, sheet)
+            self.assertTrue(rows, sheet)
+            for r in rows:
+                for col in cols:
+                    self.assertEqual(r[col][0], "text", (sheet, col))
+        _, rows = sheet_table(xl, "enrich_freight")
+        self.assertEqual(sorted({r["zip"][1] for r in rows}), ["07001", "10001"])      # a ZIP keeps its leading zero
+        _, rows = sheet_table(xl, "enrich_variant_warehouses")
+        self.assertEqual((rows[0]["area_id"][1], rows[0]["stock_ids"][1]), ("007", "0099"))
+        _, rows = sheet_table(xl, "enrich_products")
+        self.assertEqual([r["cj_product_id"][1] for r in rows], [self.BIG, "007", self.BIG2])
+
+    def test_r3_a_formulas_are_text_cells_with_the_original_text_and_the_csvs_are_untouched(self):
+        books = self.xlsx_world()
+        with zipfile.ZipFile(books["run"]) as zf:
+            for name in zf.namelist():
+                self.assertNotIn(b"<f>", zf.read(name))
+                self.assertNotIn(b"<f ", zf.read(name))
+        _, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
+        names = {r["name"][1]: r for r in rows}
+        for original in ('=HYPERLINK("http://evil.example","x")', "-1+1"):
+            kind, value, style = names[original]["name"]
+            self.assertEqual((kind, style), ("text", "1"))              # text cell with the Text format + quotePrefix
+        suppliers = {r["supplier_name"][1] for r in rows if "supplier_name" in r}
+        self.assertEqual(suppliers, {"+cmd|' /C calc'!A0", "@SUM(1+1)"})                 # no apostrophe added
+        # ... while the CSV keeps its round-2 protection (one apostrophe) and the two agree after csv_unprotect
+        csv_rows = read_csv(os.path.join(os.path.dirname(books["run"]), "products.csv"))
+        self.assertEqual({cj_extract.csv_unprotect(r["name"]) for r in csv_rows if r["name"][:1] in "'"},
+                         {'=HYPERLINK("http://evil.example","x")', "-1+1"})
+        self.assertEqual({r["cj_product_id"] for r in csv_rows}, {self.BIG, self.BIG2, "007", "U-1"})   # ids: no apostrophe
+        _, rows = sheet_table(read_xlsx_strict(books["enrich"]), "enrich_variant_warehouses")
+        self.assertEqual(rows[0]["area"][1], "=EVIL()")
+        _, rows = sheet_table(read_xlsx_strict(books["enrich"]), "enrich_freight")
+        self.assertEqual(rows[0]["logisticName"][:1], ("text",))
+
+    def test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers(self):
+        books = self.xlsx_world()
+        header, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
+        by_id = {r["cj_product_id"][1]: r for r in rows}
+        ok = by_id["007"]
+        self.assertEqual(ok["us_real_stock_reported_total"][:2], ("number", 7.0))
+        self.assertEqual(ok["us_variants_eligible"][:2], ("number", 1.0))
+        self.assertEqual(ok["us_inventory_parse_ok"][:2], ("text", "True"))              # booleans stay text, as in the CSV
+        unknown = by_id["U-1"]
+        for col in ("us_real_stock_reported_total", "us_variants_eligible", "us_verified_flag_of_stock"):
+            self.assertNotIn(col, unknown)                                              # empty = no cell at all
+        for r in rows:
+            for col, (kind, value, style) in r.items():
+                if kind == "number":
+                    self.assertTrue(abs(value) < 10 ** 15, (col, value))
+                    self.assertNotIn("id", col.split("_")[-1:], col)
+        # direct: an int above Excel's 15 digits, an id-like column and a non-finite float are all text
+        tmp = os.path.join(self.tmp, "t.xlsx")
+        cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": ["n", "big", "neg", "vid", "cj_product_id", "inf", "nan", "f", "b"],
+                                      "rows": [{"n": 5, "big": 10 ** 15, "neg": -(10 ** 15), "vid": 7, "cj_product_id": 12,
+                                                "inf": float("inf"), "nan": float("nan"), "f": 1.5, "b": True}]}])
+        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")
+        self.assertEqual({k: v[:2] for k, v in r.items()},
+                         {"n": ("number", 5.0), "big": ("text", "1000000000000000"), "neg": ("text", "-1000000000000000"),
+                          "vid": ("text", "7"), "cj_product_id": ("text", "12"), "inf": ("text", "inf"),
+                          "nan": ("text", "nan"), "f": ("number", 1.5), "b": ("text", "True")})
+
+    def test_r3_a_hostile_text_is_stored_without_corrupting_the_package(self):
+        tmp = os.path.join(self.tmp, "h.xlsx")
+        nasty = {"amp": "a & b < c > d \"q\" 'r'", "crlf": "line1\r\nline2\rline3\nline4\ttab", "ctrl": "x\x00y\x01z\x1f",
+                 "lookalike": "_x0041_ and _X0041_ and _x00zz_", "emoji": "café \U0001f600 中文",
+                 "surrogate": "lone\ud800half", "ffff": "a￾b￿c", "spaces": "  lead and trail  ",
+                 "formula": "=1+1", "apostrophe": "'=1+1", "xml": "<?xml version='1.0'?><f>1</f>"}
+        cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": list(nasty), "rows": [nasty]}])
+        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")                    # still a valid package
+        for key, original in nasty.items():
+            kind, stored, style = r[key]
+            self.assertEqual((kind, style), ("text", "1"), key)
+            self.assertEqual(excel_unescape(stored), original, key)        # what Excel reads back is the original
+        self.assertEqual(r["amp"][1], nasty["amp"])                          # plain characters are not escaped at all
+        self.assertEqual(r["emoji"][1], nasty["emoji"])
+        self.assertIn("_x0000_", r["ctrl"][1])
+        self.assertIn("_x005F_x0041_", r["lookalike"][1])
+        with zipfile.ZipFile(tmp) as zf:                                     # no raw control character in any part
+            for name in zf.namelist():
+                self.assertFalse(re.search(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", zf.read(name)), name)
+
+    def test_r3_a_over_long_text_is_cut_to_excels_limit_and_counted(self):
+        tmp = os.path.join(self.tmp, "l.xlsx")
+        info = cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": ["a", "b"],
+                                             "rows": [{"a": "x" * 40000, "b": "y" * 32767}]}])
+        self.assertEqual(info["truncated_cells"], 1)
+        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")
+        self.assertEqual((len(r["a"][1]), len(r["b"][1])), (32767, 32767))
+
+    def test_r3_a_invalid_sheets_are_refused_and_files_are_reproducible(self):
+        base = {"columns": ["a"], "rows": [{"a": "x"}]}
+        tmp = os.path.join(self.tmp, "s.xlsx")
+        for bad in ("", "x" * 32, "a:b", "a/b", "a\\b", "a?b", "a*b", "[a]", "'a", "a'", None, 5):
+            with self.subTest(name=bad), self.assertRaises(ValueError):
+                cj_xlsx.write_workbook(tmp, [dict(base, name=bad)])
+        with self.assertRaises(ValueError):
+            cj_xlsx.write_workbook(tmp, [dict(base, name="A"), dict(base, name="a")])        # case-insensitive duplicate
+        with self.assertRaises(ValueError):
+            cj_xlsx.write_workbook(tmp, [])
+        with self.assertRaises(ValueError):
+            cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": [], "rows": []}])
+        a, b = os.path.join(self.tmp, "a.xlsx"), os.path.join(self.tmp, "b.xlsx")
+        for path in (a, b):
+            cj_xlsx.write_workbook(path, [dict(base, name="t")])
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            self.assertEqual(fa.read(), fb.read())
+        self.assertEqual([cj_xlsx.col_letters(n) for n in (1, 26, 27, 52, 53, 702, 703, 16384)],
+                         ["A", "Z", "AA", "AZ", "BA", "ZZ", "AAA", "XFD"])
+
+    def test_r3_a_known_secrets_are_scrubbed_from_the_workbook_like_from_the_csv(self):
+        books = self.xlsx_world(extra_products=[pv("SEC-1", [vrow("sv", "US", 5)], nameEn=f"leaks {API_KEY} here")])
+        for path in books.values():
+            with zipfile.ZipFile(path) as zf:
+                for name in zf.namelist():
+                    self.assertNotIn(API_KEY.encode(), zf.read(name), (path, name))
+                    self.assertNotIn(TOKEN.encode(), zf.read(name), (path, name))
+        _, rows = sheet_table(read_xlsx_strict(books["run"]), "products")
+        leak = [r for r in rows if r["cj_product_id"][1] == "SEC-1"][0]
+        self.assertNotIn(API_KEY, leak["name"][1])
+
+    def test_r3_a_a_failure_writing_the_workbook_never_loses_the_csv_files(self):
+        self.write_cfg(self.KIT_ONLY)
+        self.hook_for(lst={"C-KIT": [pv("W-1", [vrow("w1", "US", 5)])]})
+        with mock.patch.object(cj_xlsx, "write_workbook", side_effect=OSError("disk full")):
+            self.assertEqual(self.run_cli("run"), 0)                         # the extra file is not what decides success
+        out = self.latest("run")
+        self.assertEqual([r["cj_product_id"] for r in read_csv(os.path.join(out, "products.csv"))], ["W-1"])
+        meta = read_json(os.path.join(out, "run_meta.json"))
+        self.assertEqual(meta["xlsx_workbook"], {"file": "run_tables.xlsx", "error": "OSError: disk full"})
+        self.assertTrue(any("run_tables.xlsx could not be written" in w for w in meta["warnings"]))
+        self.assertFalse(os.path.exists(os.path.join(out, "run_tables.xlsx")))
+
+    def test_r3_a_read_back_with_openpyxl_when_it_is_installed(self):
+        try:
+            import openpyxl
+        except ImportError:
+            self.skipTest("openpyxl is not installed here: only the standard-library structural checks ran")
+        books = self.xlsx_world()
+        ws = openpyxl.load_workbook(books["run"])["products"]
+        header = [c.value for c in ws[1]]
+        ids = {ws.cell(r, header.index("cj_product_id") + 1).value: r for r in range(2, ws.max_row + 1)}
+        self.assertEqual(set(ids), {self.BIG, self.BIG2, "007", "U-1"})
+        cell = ws.cell(ids[self.BIG], header.index("cj_product_id") + 1)
+        self.assertEqual((cell.value, cell.data_type, cell.number_format), (self.BIG, "s", "@"))
+        self.assertEqual(ws.cell(ids[self.BIG], header.index("cj_sku_spu") + 1).value, "007")
+        self.assertEqual(ws.cell(ids[self.BIG], header.index("name") + 1).value, '=HYPERLINK("http://evil.example","x")')
+        self.assertEqual(ws.cell(ids[self.BIG], header.index("name") + 1).data_type, "s")      # not 'f' (formula)
+        self.assertEqual(openpyxl.load_workbook(books["enrich"])["enrich_freight"].cell(2, 3).value in ("07001", "10001"), True)
 
 
 class Trap:
