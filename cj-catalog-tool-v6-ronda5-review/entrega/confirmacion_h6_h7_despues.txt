@@ -1,0 +1,47 @@
+tool_version: v6-paqueteA-ronda5
+
+== H-6: the catalog's verdict vs what enrich can take
+  candidate     catalog (usable_product_id)   enrich --ids                enrich --ids-file
+  ' ABC'        unusable (flagged)            ['ABC']                     ['ABC']
+  'ABC '        unusable (flagged)            ['ABC']                     ['ABC']
+  ' ABC '       unusable (flagged)            ['ABC']                     ['ABC']
+  'A,B'         unusable (flagged)            ['A', 'B']                  rejected
+  'A;B'         unusable (flagged)            rejected                    rejected
+  'A\tB'        unusable (flagged)            rejected                    rejected
+  'A\nB'        unusable (flagged)            rejected                    ['A', 'B']
+  'A\rB'        unusable (flagged)            rejected                    rejected
+  'A\u2028B'    unusable (flagged)            rejected                    rejected
+  'A\x0bB'      unusable (flagged)            rejected                    rejected
+  'A\x00B'      unusable (flagged)            rejected                    rejected
+  'A\u200bB'    unusable (flagged)            rejected                    rejected
+  'A\xa0'       unusable (flagged)            rejected                    rejected
+  '\xa0A'       unusable (flagged)            rejected                    rejected
+  '00123'       usable, kept as '00123'       ['00123']                   ['00123']
+  '007'         usable, kept as '007'         ['007']                     ['007']
+  'A/B'         unusable (flagged)            rejected                    rejected
+  'A:B'         unusable (flagged)            rejected                    rejected
+  'A+B'         unusable (flagged)            rejected                    rejected
+  'Ä'           unusable (flagged)            rejected                    rejected
+  'A\x1fB'      unusable (flagged)            rejected                    rejected
+
+== H-6b: --ids splits on commas, --ids-file with a Unicode line separator
+  --ids 'A,B' -> ['A', 'B']
+  --ids-file 'PID-1<U+2028>PID-2' -> rejected
+
+== H-7: min_interval
+  100000000000000000000000   client: ValueError (controlled)
+  -10000000000000000000000   client: ValueError (controlled)
+  100000000000000000000000   client: ValueError (controlled)
+  1e+308                     client: ValueError (controlled)
+  -1e+308                    client: ValueError (controlled)
+  1.7976931348623157e+308    client: ValueError (controlled)
+  5e-324                     client: accepted
+  nan                        client: ValueError (controlled)
+  inf                        client: ValueError (controlled)
+  1000000                    client: ValueError (controlled)
+  3601                       client: ValueError (controlled)
+  3600                       client: accepted
+  100000000000000000000000   config: ConfigError (controlled)
+  -10000000000000000000000   config: ConfigError (controlled)
+  1e+308                     config: ConfigError (controlled)
+  1000000                    config: ConfigError (controlled)

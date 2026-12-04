@@ -1,0 +1,127 @@
+H7-a original bug: math.isfinite() on any number (OverflowError for huge ints)
+   detected: YES  (Ran 253 tests in 18.654s / FAILED (errors=12))
+      ERROR: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      ERROR: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      ERROR: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H7-b no upper bound (3601 s .. 10**9 accepted)
+   detected: YES  (Ran 253 tests in 17.540s / FAILED (failures=13))
+      FAIL: test_r5_h7_bounds_and_floor_are_the_documented_ones
+      FAIL: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      FAIL: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      FAIL: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H7-c bound removed and NaN check removed (NaN accepted)
+   detected: YES  (Ran 253 tests in 17.978s / FAILED (failures=54))
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      FAIL: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      FAIL: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H7-d no bound at all (only negatives refused; inf accepted)
+   detected: YES  (Ran 253 tests in 17.612s / FAILED (failures=47))
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      FAIL: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      FAIL: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H7-e booleans accepted
+   detected: YES  (Ran 253 tests in 17.274s / FAILED (failures=15))
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option
+      FAIL: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      FAIL: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+      FAIL: test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror
+H7-f the config does not validate min_interval_seconds
+   detected: YES  (Ran 253 tests in 18.135s / FAILED (failures=48))
+      FAIL: test_r4_h2_the_config_refuses_the_same_values_before_any_request
+      FAIL: test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option
+      FAIL: test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request
+H7-g the CJClient constructor does not validate min_interval
+   detected: YES  (Ran 253 tests in 16.813s / FAILED (failures=80, errors=22))
+      ERROR: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      ERROR: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+      FAIL: test_r4_h2_the_client_refuses_every_invalid_interval_in_both_modes
+      FAIL: test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode
+H7-h production floor of 1.1 s removed
+   detected: YES  (Ran 253 tests in 15.820s / FAILED (failures=10))
+      FAIL: test_production_pacing_floor_cannot_be_lowered
+      FAIL: test_r4_h2_valid_intervals_keep_the_production_floor_and_the_throttle_waits
+      FAIL: test_r5_h7_valid_values_including_the_limits_are_accepted_and_the_floor_is_kept
+H6-a the catalog uses the non-strict pid rule (accepts ',', ';', '/', non-ASCII ...)
+   detected: YES  (Ran 253 tests in 10.776s / FAILED (failures=3))
+      FAIL: test_r5_h6_catalog_and_enrich_agree_on_every_character
+      FAIL: test_r5_h6_commas
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+H6-b id_problem trims the value again (outer spaces tolerated, one value validated, another sent)
+   detected: YES  (Ran 253 tests in 10.719s / FAILED (failures=29))
+      FAIL: test_r3_c_identical_repeats_of_a_vid_are_counted_once
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request
+      FAIL: test_r5_h6_catalog_and_enrich_agree_on_every_character
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+      FAIL: test_r5_h6_outer_whitespace_is_never_trimmed_in_the_catalog_and_trimmed_explicitly_in_enrich
+      (+1 more)
+H6-c --ids-file split with str.splitlines() (U+2028, lone CR, ... split silently)
+   detected: YES  (Ran 253 tests in 16.100s / FAILED (failures=19))
+      FAIL: test_r5_h6_outer_whitespace_is_never_trimmed_in_the_catalog_and_trimmed_explicitly_in_enrich
+      FAIL: test_r5_h6_tabs_controls_invisible_characters_and_line_separators_are_refused_everywhere
+H6-d --ids-file opened with universal newlines (a lone CR becomes a line break)
+   detected: YES  (Ran 253 tests in 17.432s / FAILED (failures=2))
+      FAIL: test_r5_h6_tabs_controls_invisible_characters_and_line_separators_are_refused_everywhere
+H6-e typed input trimmed of ALL Unicode whitespace (NBSP etc. silently removed)
+   detected: YES  (Ran 253 tests in 17.391s / FAILED (failures=9))
+      FAIL: test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request
+      FAIL: test_r5_h6_outer_whitespace_is_never_trimmed_in_the_catalog_and_trimmed_explicitly_in_enrich
+H6-f comma allowed inside a pid in the catalog
+   detected: YES  (Ran 253 tests in 10.943s / FAILED (failures=21))
+      FAIL: test_r2_h10_ids_that_are_delimiters_urls_or_non_ascii_are_rejected_before_any_request
+      FAIL: test_r5_h6_catalog_and_enrich_agree_on_every_character
+      FAIL: test_r5_h6_commas
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+H6-g non-ASCII allowed in a catalog pid (enrich would refuse it)
+   detected: YES  (Ran 253 tests in 17.065s / FAILED (failures=16))
+      FAIL: test_r2_h10_ids_that_are_delimiters_urls_or_non_ascii_are_rejected_before_any_request
+      FAIL: test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+H6-h leading zeros dropped from a usable pid
+   detected: YES  (Ran 253 tests in 16.636s / FAILED (failures=12, errors=1))
+      ERROR: test_r3_a_counts_are_numbers_and_unknown_or_large_values_are_never_numbers
+      FAIL: test_r3_a_19_digit_ids_and_leading_zeros_are_exact_text_cells
+      FAIL: test_r3_a_formulas_are_text_cells_with_the_original_text_and_the_csvs_are_untouched
+      FAIL: test_r3_a_read_back_with_openpyxl_when_it_is_installed
+      FAIL: test_r4_h4_a_listing_product_with_an_unusable_id_is_kept_flagged_and_explained
+      FAIL: test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers
+      (+2 more)
+H6-i variant ids tolerate outer whitespace (_valid_vid strips)
+   detected: NO  <-- NOT DETECTED  (Ran 253 tests in 17.183s / OK)
+R4-1 --max-points can raise the configured budget
+   detected: YES  (Ran 253 tests in 16.656s / FAILED (failures=3))
+      FAIL: test_r3_f_max_points_on_the_command_line_can_lower_but_never_raise
+      FAIL: test_r4_h1_cli_max_points_above_the_config_budget_is_rejected_before_any_request
+R4-3 invalid boolean type accepted in config
+   detected: YES  (Ran 253 tests in 16.922s / FAILED (failures=13))
+      FAIL: test_r4_h3_a_rejected_option_stops_before_any_request_and_nothing_is_coerced
+      FAIL: test_r4_h3_several_problems_are_reported_together
+      FAIL: test_r4_h3_wrong_types_and_values_are_rejected_with_the_name_of_the_option
+R4-4 pid limit back to 200 characters
+   detected: YES  (Ran 253 tests in 16.651s / FAILED (failures=11))
+      FAIL: test_r4_h4_a_listing_product_with_an_unusable_id_is_kept_flagged_and_explained
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      FAIL: test_r4_h4_leading_zeros_are_preserved_and_ids_are_never_turned_into_numbers
+      FAIL: test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request
+      FAIL: test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged
+R4-8 vid limit lowered to 40
+   detected: YES  (Ran 253 tests in 17.262s / FAILED (failures=6))
+      FAIL: test_r4_h4_enrich_ids_are_product_ids_with_the_pid_limit_of_40
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+
+mutations: 21; not detected: 1
+
+== Repeticion de H6-i (la primera pasada apuntaba a _valid_vid, codigo muerto: mutacion equivalente)
+H6-i variant ids tolerate outer whitespace (the real vid check strips)
+   detected: YES  (Ran 253 tests in 16.766s / FAILED (failures=8))
+      FAIL: test_r3_c_identical_repeats_of_a_vid_are_counted_once
+      FAIL: test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported
+      FAIL: test_r5_h6_variant_ids_are_never_trimmed_either
+
+mutations: 1; not detected: 0

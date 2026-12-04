@@ -1,0 +1,47 @@
+tool_version: v6-paqueteA-ronda4
+
+== H-6: the catalog's verdict vs what enrich can take
+  candidate     catalog (usable_product_id)   enrich --ids                enrich --ids-file
+  ' ABC'        usable, kept as ' ABC'        ['ABC']                     ['ABC']
+  'ABC '        usable, kept as 'ABC '        ['ABC']                     ['ABC']
+  ' ABC '       usable, kept as ' ABC '       ['ABC']                     ['ABC']
+  'A,B'         usable, kept as 'A,B'         ['A', 'B']                  rejected
+  'A;B'         usable, kept as 'A;B'         rejected                    rejected
+  'A\tB'        unusable (flagged)            rejected                    rejected
+  'A\nB'        unusable (flagged)            rejected                    ['A', 'B']
+  'A\rB'        unusable (flagged)            rejected                    ['A', 'B']
+  'A\u2028B'    unusable (flagged)            rejected                    ['A', 'B']
+  'A\x0bB'      unusable (flagged)            rejected                    ['A', 'B']
+  'A\x00B'      unusable (flagged)            rejected                    rejected
+  'A\u200bB'    unusable (flagged)            rejected                    rejected
+  'A\xa0'       usable, kept as 'A\xa0'       ['A']                       ['A']
+  '\xa0A'       usable, kept as '\xa0A'       ['A']                       ['A']
+  '00123'       usable, kept as '00123'       ['00123']                   ['00123']
+  '007'         usable, kept as '007'         ['007']                     ['007']
+  'A/B'         usable, kept as 'A/B'         rejected                    rejected
+  'A:B'         usable, kept as 'A:B'         rejected                    rejected
+  'A+B'         usable, kept as 'A+B'         rejected                    rejected
+  'Ä'           usable, kept as 'Ä'           rejected                    rejected
+  'A\x1fB'      unusable (flagged)            rejected                    rejected
+
+== H-6b: --ids splits on commas, --ids-file with a Unicode line separator
+  --ids 'A,B' -> ['A', 'B']
+  --ids-file 'PID-1<U+2028>PID-2' -> ['PID-1', 'PID-2']
+
+== H-7: min_interval
+  100000000000000000000000   client: UNCONTROLLED OverflowError: int too large to convert to float
+  -10000000000000000000000   client: UNCONTROLLED OverflowError: int too large to convert to float
+  100000000000000000000000   client: UNCONTROLLED OverflowError: int too large to convert to float
+  1e+308                     client: accepted
+  -1e+308                    client: ValueError (controlled)
+  1.7976931348623157e+308    client: accepted
+  5e-324                     client: accepted
+  nan                        client: ValueError (controlled)
+  inf                        client: ValueError (controlled)
+  1000000                    client: accepted
+  3601                       client: accepted
+  3600                       client: accepted
+  100000000000000000000000   config: UNCONTROLLED OverflowError: int too large to convert to float
+  -10000000000000000000000   config: UNCONTROLLED OverflowError: int too large to convert to float
+  1e+308                     config: accepted
+  1000000                    config: accepted

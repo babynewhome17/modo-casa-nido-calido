@@ -1,0 +1,9 @@
+Evidencia de red (strace -f sobre toda la suite; calls: connect, sendto, sendmsg, bind), Python 3.13.18
+Suite bajo strace: 253 pruebas, OK, con -W error (ver strace_suite_r5_out.txt)
+Lineas de traza: 6054
+Destinos AF_INET y numero de llamadas: {'127.0.0.1': 1395}
+Destinos AF_INET6 y numero de llamadas: {}
+Destinos que NO son loopback: ninguno
+Rutas AF_UNIX: {'/var/run/nscd/socket': 2}
+Lineas AF_INET/AF_INET6 sin direccion interpretable: 0
+Nota: las 2 rutas AF_UNIX (/var/run/nscd/socket) son consultas del sistema (resolucion de nombres), no conexiones de la herramienta ni de las pruebas a un servidor; ninguna conexion a un host que no sea 127.0.0.1.

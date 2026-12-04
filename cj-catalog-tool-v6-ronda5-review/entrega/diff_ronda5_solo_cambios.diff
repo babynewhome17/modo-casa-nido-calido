@@ -1,0 +1,662 @@
+diff -ruN -x __pycache__ r5_base_snapshot/CHANGES_v6_ronda4.md r5/cj-catalog-tool-v6-ronda5/CHANGES_v6_ronda4.md
+--- r5_base_snapshot/CHANGES_v6_ronda4.md	2026-12-04 12:36:36.247463416 -0600
++++ r5/cj-catalog-tool-v6-ronda5/CHANGES_v6_ronda4.md	2026-12-04 12:43:49.866236774 -0600
+@@ -1,5 +1,7 @@
+ # v6 — cuarta ronda (`TOOL_VERSION = "v6-paqueteA-ronda4"`)
+ 
++> **Actualización posterior (el texto original sigue abajo):** la ronda 5 (`CHANGES_v6_ronda5.md`) cambió dos cosas de esta ronda: los espacios en los extremos de un ID **ya no se toleran** en el catálogo (antes se ignoraban y se enviaba el valor original) y `min_interval_seconds` tiene ahora un tope de 3600 y no se rompe con enteros enormes. Donde abajo se dice que "los espacios en los extremos se siguen tolerando", eso ya no es cierto.
++
+ Ronda de correcciones pedida tras una revisión independiente del código publicado (H-1 a H-5). Se trabajó en una **copia nueva** (`cj-catalog-tool-v6-ronda4`); no se modificaron v4, su respaldo, v5 ni las copias anteriores de v6 (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. No se tocó Shopify. Esta ronda **no declara la herramienta lista para un piloto ni recomienda llamadas reales a CJ**.
+ 
+ No cambió: los seis endpoints permitidos, el máximo de tres errores aislados, los techos absolutos (2 páginas por categoría, 3500 puntos), la selección de productos y variantes, el protector de red de las pruebas ni `config.example.json`.
+diff -ruN -x __pycache__ r5_base_snapshot/CHANGES_v6_ronda5.md r5/cj-catalog-tool-v6-ronda5/CHANGES_v6_ronda5.md
+--- r5_base_snapshot/CHANGES_v6_ronda5.md	1969-12-31 18:00:00.000000000 -0600
++++ r5/cj-catalog-tool-v6-ronda5/CHANGES_v6_ronda5.md	2026-12-04 12:43:49.866677717 -0600
+@@ -0,0 +1,36 @@
++# v6 — quinta ronda (`TOOL_VERSION = "v6-paqueteA-ronda5"`)
++
++Ronda pequeña de corrección sobre `cj-catalog-tool-v6-ronda4`, pedida tras una revisión independiente (H-6 y H-7). Se trabajó en una **copia nueva** (`cj-catalog-tool-v6-ronda5`); no se modificaron v4, su respaldo, v5, el v6 original ni la ronda 4 (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. No se tocó Shopify. Esta ronda **no declara la herramienta lista para un piloto ni recomienda llamadas reales a CJ**.
++
++No cambió: los seis endpoints permitidos, el máximo de tres errores aislados, los techos absolutos (2 páginas por categoría, 3500 puntos), la extracción, el inventario y el flete, el protector de red de las pruebas, el rastreador de `HTTPError` ni `config.example.json`.
++
++Antes de cambiar código se reprodujeron los dos hallazgos contra la ronda 4 (`confirmacion_h6_h7_antes.txt`): **ambos existían**.
++
++| ID | Qué cambió | Dónde | Pruebas |
++|---|---|---|---|
++| H-6 | **Una sola política de IDs.** (a) `usable_product_id()` ya no valida un valor y envía otro: `id_problem` **no recorta**, así que un ID con espacios en los extremos (también NBSP u otros espacios Unicode) no es utilizable y no se envía. (b) Un `pid` con coma, punto y coma, comillas, barras u otros delimitadores no es utilizable en el catálogo (en `--ids` la coma es el separador). (c) Todo lo que el catálogo marca como utilizable lo acepta `enrich` sin cambios, y lo que `enrich` toma sin cambios es utilizable (misma función `id_problem(strict=True)` en ambos). Entrada escrita a mano: se recortan **solo** espacio, tabulador, CR y LF ASCII en los extremos (normalización explícita; el valor recortado es el que se valida y se usa). `--ids-file` se parte **solo** en LF/CRLF (antes `splitlines()` partía también en U+2028, U+0085, CR suelto, etc., y convertía una entrada en dos IDs sin aviso). Ceros iniciales intactos. Un `vid` con espacios en los extremos ahora deja el inventario desconocido (`inventory_fields_invalid`) en vez de enviarse recortado | `id_problem(value, max_len, strict)`, `ID_FORBIDDEN_CHARS`, `INPUT_TRIM_CHARS`, `_trim_input`, `usable_product_id`, `_check_token` (comparte el veredicto), `read_ids` | `test_r5_h6_*` (9) |
++| H-7 | `math.isfinite(10**1000)` lanzaba `OverflowError` sin control (en el cliente y en la validación de la configuración). Ahora `validate_min_interval` solo **compara** (Python compara enteros y flotantes exactamente) y `math.isfinite` ya no se llama con enteros; rechaza con `ValueError` (y `ConfigError` en la configuración) booleanos, `NaN`, `±inf`, negativos, texto, `null`, listas, objetos y todo lo que esté fuera de **0 a 3600** (`MAX_MIN_INTERVAL_SECONDS`, límite de cordura de esta herramienta, **no una regla de CJ**). El mensaje no repite un entero gigante. El mínimo de producción de 1.1 s se mantiene. La misma función valida en `validate_config()` y en el constructor de `CJClient`. Un entero de 5000 dígitos en el JSON de configuración (que `json` ya rechaza) también termina en error controlado | `cj_client.validate_min_interval`, `MAX_MIN_INTERVAL_SECONDS` | `test_r5_h7_*` (6) |
++
++## Cambios de comportamiento a tener en cuenta (todos intencionales)
++- Un `id` de producto de la lista con espacios en los extremos (p. ej. `" ABC"`) antes se aceptaba y se guardaba con los espacios; ahora se conserva el producto **marcado** "sin id utilizable" con el motivo, y no se pasa a `enrich`.
++- Un `pid` con `,` `;` `/` `:` `+` y otros delimitadores, o con caracteres no ASCII, que antes el catálogo daba por utilizable pero `enrich` rechazaba, ahora el catálogo también lo marca.
++- `enrich --ids "A\u00a0"` (espacio no separable en el borde) ya no se recorta en silencio: se rechaza.
++- `--ids-file`: una línea con U+2028, U+0085, CR suelto, etc. ya no se divide en dos IDs: se rechaza.
++- `min_interval_seconds` mayor de 3600 se rechaza (antes se aceptaba cualquier número finito).
++
++## Cambios en pruebas
++- `test_r3_c_identical_repeats_of_a_vid_are_counted_once`: ya no espera que `" 1 "` se lea como `"1"` (ahora es un `vid` ilegible); la prueba comprueba además ese rechazo.
++- `test_r4_h4_variant_ids_use_the_200_limit_and_the_reason_is_reported`: un `vid` de solo espacios ahora se informa como "whitespace" (antes "empty", porque se recortaba antes de mirar).
++- Las cadenas de versión de las pruebas pasan a `v6-paqueteA-ronda5`.
++- 14 pruebas nuevas (239 → 253). El resto no se tocó. El protector de red, `expect_blocked()`, el rastreador de `HTTPError` y `tearDownModule()` no cambian.
++
++## Hallazgo adicional que NO se corrigió en esta ronda (fuera del alcance pedido)
++La misma clase de fallo (`math.isfinite` o conversión sobre un entero enorme) existe en otros tres puntos que procesan **datos de la respuesta del servidor**, no de la configuración: `cj_client.py` (validación de `pointsInfo`: un `total` de `10**400` en una respuesta lanzaría `OverflowError`) y `cj_extract.py` (`_valid_price`). `parse_count` y `cj_xlsx.py` no fallan con enteros enormes. No los toqué porque la ronda pedía no cambiar extracción/inventario/flete salvo necesidad estricta para H-6; es una decisión tuya si quieres corregirlos en una ronda aparte.
++
++## Ambigüedades que NO se resolvieron (no se inventaron reglas de negocio)
++- **Formato real de `pid`/`vid`**: CJ solo documenta el largo (40 y 200). La lista de delimitadores prohibidos en un `pid` es una decisión **conservadora de esta herramienta** (lo que no puede viajar sin riesgo en un argumento, un archivo o un CSV), no una regla de CJ. Si CJ usara alguno de esos caracteres en un `pid` real, el producto quedaría marcado para revisión (nunca se enviaría); habría que ajustar la lista con evidencia real.
++- El tope de 3600 s de `min_interval_seconds` es arbitrario (una hora entre llamadas); no viene de la documentación de CJ.
++- Un `vid` no se limita a ASCII porque la herramienta es quien lo envía, no se pasa por argumentos ni archivos.
++
++## Qué sigue dependiendo de CJ / de otros entornos
++Formato real de `pid`/`vid`; significado real de `areaId`/`areaEn`; formas reales de las respuestas; origen del flete; cómo muestra Microsoft Excel los `.xlsx` (solo se leyeron con openpyxl y LibreOffice); ejecución de **esta** versión en Windows (la versión de 221 pruebas pasó en Windows / Python 3.15.2: `OK (skipped=1)`; la ronda 4 y la ronda 5 no se han ejecutado allí). Revisión independiente pendiente.
+diff -ruN -x __pycache__ r5_base_snapshot/INFORME_RONDA4.md r5/cj-catalog-tool-v6-ronda5/INFORME_RONDA4.md
+--- r5_base_snapshot/INFORME_RONDA4.md	2026-12-04 12:36:36.247477573 -0600
++++ r5/cj-catalog-tool-v6-ronda5/INFORME_RONDA4.md	2026-12-04 12:43:49.866558513 -0600
+@@ -1,5 +1,7 @@
+ # Informe de la ronda 4 — v6 (`v6-paqueteA-ronda4`)
+ 
++> **Actualización posterior (el texto original sigue abajo):** la ronda 5 (`INFORME_RONDA5.md`) encontró y corrigió dos fallos que esta ronda dejó: política de IDs inconsistente (H-6) y desbordamiento con enteros enormes en `min_interval_seconds` (H-7). El recuento de 239 pruebas corresponde solo a la ronda 4; la versión actual tiene 253.
++
+ Copia nueva `cj-catalog-tool-v6-ronda4`. v4, su respaldo, v5 y las copias anteriores de v6: sin cambios. Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas ejecutadas por mí en **Linux, Python 3.13.18**. La versión anterior (221 pruebas) fue ejecutada por el propietario en **Windows, Python 3.15.2**: `OK (skipped=1)`; **esta versión no se ha ejecutado en Windows**. La herramienta **no está validada contra la API real de CJ** y esta ronda **no la declara lista para un piloto**.
+ 
+ ## Estado por hallazgo
+diff -ruN -x __pycache__ r5_base_snapshot/INFORME_RONDA5.md r5/cj-catalog-tool-v6-ronda5/INFORME_RONDA5.md
+--- r5_base_snapshot/INFORME_RONDA5.md	1969-12-31 18:00:00.000000000 -0600
++++ r5/cj-catalog-tool-v6-ronda5/INFORME_RONDA5.md	2026-12-04 12:49:43.389325917 -0600
+@@ -0,0 +1,23 @@
++# Informe de la ronda 5 — v6 (`v6-paqueteA-ronda5`)
++
++Copia nueva `cj-catalog-tool-v6-ronda5`, a partir de la ronda 4. v4, su respaldo, v5, el v6 original y la ronda 4: sin cambios (hashes comprobados antes y después). Sin llamadas a CJ, sin autenticación, sin credenciales reales, sin puntos, sin Shopify. Pruebas ejecutadas por mí en **Linux, Python 3.13.18**. La versión de 221 pruebas fue ejecutada por el propietario en **Windows, Python 3.15.2** (`OK (skipped=1)`); **ni la ronda 4 ni esta se han ejecutado en Windows** (queda para después de tu revisión independiente). La herramienta **no está validada contra la API real de CJ** y esta ronda **no la declara lista para un piloto**.
++
++## Estado por hallazgo
++| ID | Estado | Confirmado antes del cambio | Qué se hizo | Pruebas | Mutaciones |
++|---|---|---|---|---|---|
++| H-6 | **Corregido** | Sí (`confirmacion_h6_h7_antes.txt`): el catálogo daba por utilizables `" ABC"`, `"ABC "`, `"A,B"`, `"A;B"`, `"A/B"`, `"A:B"`, `"A+B"`, `"Ä"`, NBSP en el borde, etc. mientras `enrich` los recortaba, los partía por la coma o los rechazaba; `--ids-file` partía una línea con U+2028, U+0085 o un CR suelto en dos IDs sin aviso | Una sola función de política (`id_problem`) para catálogo, `--ids` y `--ids-file`; el catálogo no recorta nunca; la entrada escrita a mano solo recorta espacio/tab/CR/LF ASCII (explícito y documentado) y el valor recortado es el que se valida y usa; archivo partido solo por LF/CRLF; ceros iniciales intactos; los IDs inválidos nunca se envían | `test_r5_h6_*` (9) | H6-a a H6-i: **detectadas** |
++| H-7 | **Corregido** | Sí: `10**1000`, `-10**1000` y `10**400` lanzaban `OverflowError` sin control en el cliente y en `validate_config`; `1e308`, `3601`, `10**6` se aceptaban | `validate_min_interval` solo compara (no llama a `math.isfinite` con enteros), rechaza todo fuera de 0–3600 con `ValueError`/`ConfigError`; mismo código en `validate_config()` y en `CJClient`; mínimo de producción 1.1 s intacto | `test_r5_h7_*` (6) | H7-a a H7-h: **detectadas** |
++
++## Qué se probó (todo en Linux / Python 3.13.18)
++- Suite completa: **253 pruebas, OK**, con `-W error`, 0 `ResourceWarning` (`resultado_suite_ronda5.txt`). Antes: 239; las 14 nuevas son las de H-6/H-7. Dos pruebas anteriores se ajustaron a propósito (ver `CHANGES_v6_ronda5.md`).
++- Escáner de `HTTPError`: 0 respuestas abiertas (`resultado_escaner_httperror.txt`).
++- Mutaciones: 21 más 1 repetición (`resultado_mutaciones_ronda5.txt`). Una de ellas (H6-i) salió "no detectada" en la primera pasada porque apuntaba a `_valid_vid`, una función que **no se usa en ningún sitio** (código muerto de la ronda 4; la validación real del `vid` está en otro punto); se corrigió la mutación para apuntar a la comprobación real y se detectó. No toqué esa función.
++- Red: `strace` sobre toda la suite; solo conexiones a `127.0.0.1` (`evidencia_red.txt`).
++- ZIP: sin `output/`, claves, tokens ni temporales; se extrajo, se comprobó con `sha256sum -c` y se corrió la suite desde el ZIP extraído (`verificacion_zip.txt`).
++- Invariantes: v4, su respaldo, v5, el v6 original y la ronda 4, sin cambios (`invariantes_v4_v5_v6_ronda4.txt`).
++
++## No se hizo / no se sabe
++- **No** se ejecutó esta versión en Windows. **No** se abrió ningún `.xlsx` en Microsoft Excel. Nada se probó contra la API real de CJ.
++- No se conoce el formato real de `pid`/`vid`: la lista de delimitadores prohibidos en un `pid` es una decisión conservadora de la herramienta, no una regla de CJ. El tope de 3600 s de `min_interval_seconds` también es de la herramienta.
++- **Hallazgo adicional sin corregir** (fuera del alcance pedido): la misma clase de `OverflowError` con enteros enormes existe al procesar datos **de la respuesta del servidor** en `cj_client.py` (`pointsInfo`) y `cj_extract.py` (`_valid_price`). Está descrito en `CHANGES_v6_ronda5.md`; decide si se corrige en otra ronda.
++- Los ZIP `winfix` a `winfix5` de la rama de revisión incluyen una carpeta `output/` con datos de ejecuciones locales (sin claves). Retirarlos es decisión del propietario.
+diff -ruN -x __pycache__ r5_base_snapshot/README.md r5/cj-catalog-tool-v6-ronda5/README.md
+--- r5_base_snapshot/README.md	2026-12-04 12:36:36.247401163 -0600
++++ r5/cj-catalog-tool-v6-ronda5/README.md	2026-12-04 12:43:49.865811789 -0600
+@@ -19,7 +19,7 @@
+ ## Seguridad de la clave y del token
+ 
+ - **Las credenciales solo pueden ir al servidor oficial de CJ** (`https://developers.cjdropshipping.com/api2.0/v1`). No hay opción de línea de comandos ni de configuración para cambiar el servidor, y las **redirecciones HTTP están bloqueadas** (antes, una redirección habría reenviado el token a otro destino: se comprobó y se corrigió). Solo las pruebas automáticas, desde código Python, pueden usar un servidor simulado local (127.0.0.1) por HTTP.
+-- **Ritmo mínimo de 1.1 s entre llamadas, no configurable**: si `min_interval_seconds` en el config es menor, el código usa 1.1; un valor mayor se respeta. `min_interval_seconds` debe ser un número **finito y no negativo**: `NaN`, `+inf`, `-inf`, booleanos, texto, listas, objetos y `null` se rechazan (en la configuración **y** en el cliente) en lugar de dejar que la espera desaparezca.
++- **Ritmo mínimo de 1.1 s entre llamadas, no configurable**: si `min_interval_seconds` en el config es menor, el código usa 1.1; un valor mayor se respeta. `min_interval_seconds` debe ser un número **entre 0 y 3600**: `NaN`, `+inf`, `-inf`, booleanos, texto, listas, objetos, `null`, negativos, enteros enormes (p. ej. `10**1000`) y números mayores de 3600 se rechazan con un error controlado (en la configuración **y** en el cliente, con la misma función) en lugar de dejar que la espera desaparezca o de que la validación se rompa. El tope de 3600 s (una hora entre llamadas) es un **límite de cordura de esta herramienta, no una regla de CJ**.
+ - La clave se lee de la variable de entorno `CJ_API_KEY` **o, si no existe, se pide con entrada oculta** al ejecutar. **Recomendado: deja que la herramienta te la pida.** Así no queda en el historial de PowerShell.
+ - El token de acceso solo vive en memoria. No se guarda en disco, ni en el CSV/JSON, ni en el log. Todo texto que se registra, y **todo archivo que se escribe (CSV y JSON, incluidas las respuestas originales de CJ)**, pasa por un filtro que oculta la clave y el token (hay pruebas que buscan la clave dentro de todos los archivos de salida).
+ - No pegues tu clave en ningún chat ni la incluyas en un config. `config.json`, `output/` y `*.log` están en `.gitignore` por si algún día esta carpeta se sube a git.
+@@ -99,7 +99,9 @@
+ 
+ Lo que sé y lo que no: de los **IDs de categoría** he visto datos reales (en tu `categories_all.csv`: unos tienen formato GUID de 36 caracteres y otros son números de 19 dígitos). **No he visto ningún ID de producto ni de variante real** (ninguna ejecución real ha llegado a Product List V2), y la documentación de CJ solo dice que `pid` es texto de hasta 40 caracteres y que `vid` es `bigint` en una de sus tablas. Por eso la herramienta **no valida el formato** de los IDs de producto; solo rechaza lo que no puede ser un identificador y aplica los **largos documentados** (pid: 40, vid: 200; ver más abajo). Un `id` de la lista de CJ que no cumple (más de 40 caracteres, espacios dentro, caracteres de control o invisibles, vacío, booleano…) **no se descarta**: el producto se conserva como "sin id utilizable", sin mezclarlo con otros, con `needs_review` que dice el motivo y contado en `products_with_unusable_id` del `run_meta.json`. Un `vid` inválido en una fila del país configurado deja ese inventario como **desconocido** (`inventory_fields_invalid`, con el motivo), nunca como "sin stock". Los IDs no se convierten a números y los ceros iniciales se conservan.
+ 
+-**Archivo de IDs (`--ids-file`):** texto UTF-8 (el Bloc de notas puede añadir un BOM: se acepta), un ID por línea; las líneas en blanco y las que empiezan con `#` se ignoran. Cada ID se recorta de espacios y se valida **antes de contactar a CJ** (antes incluso de pedir la clave): no puede estar vacío, ni tener caracteres de control o invisibles, ni espacios dentro, ni pasar de **40 caracteres** (el largo máximo que CJ documenta para un `pid`; el de un `vid` es 200 y se aplica a los `vid`), ni contener delimitadores o símbolos de URL/consulta (`, ; " ' \` / \ & ? # = % < > { } [ ] ( ) | * : @ ! ^ ~ $ +`), ni caracteres no ASCII (esto evita pegar una URL, una fila de CSV o un número con dígitos de otro alfabeto). **Esto es una lista de lo que no puede ser un identificador, no un formato:** la forma de cada ID aceptado se anota en `enrich_meta.json` (`id_shapes`: `guid36`, `digits` u `other`, solo informativo) y la nota `id_format_note` dice qué hay de evidencia (solo `category_id`) y qué es desconocido (no se ha visto ningún `pid`/`vid` real; no se valida ningún formato). Con `--ids a,b,c` una coma de más (`a,,b`, `a,b,`) también es un error, no se ignora. Un archivo guardado en UTF-16 (PowerShell 5 con `>`) se rechaza con un mensaje claro.
++**Política única de IDs (ronda 5).** El catálogo, `enrich --ids` y `--ids-file` usan **la misma función** (`id_problem`) y por tanto el mismo veredicto: un `pid` es *utilizable* si tiene de 1 a 40 caracteres, es ASCII, no tiene espacios en ninguna posición (ni en los extremos: el catálogo **nunca recorta** un ID; se valida y se guarda exactamente el valor recibido), ni caracteres de control o invisibles, ni ninguno de los delimitadores `, ; " ' ` / \ & ? # = % < > { } [ ] ( ) | * : @ ! ^ ~ $ +`. Un `vid` (lo envía la herramienta, nunca se pasa por argumentos ni archivos) sigue el mismo criterio salvo que admite hasta 200 caracteres y no exige ASCII. **Todo `cj_product_id` que el catálogo escribe llega a `enrich` sin cambios** (hay una prueba que lo recorre con todos los caracteres hasta U+2FFF y rangos superiores seleccionados, por `--ids` y por `--ids-file`), y un ID que no cumple **no se envía nunca a CJ**: en el catálogo queda marcado "sin id utilizable" con el motivo; en `enrich` detiene la ejecución antes de pedir la clave. La coma es el separador de `--ids`, así que un `pid` con coma no es utilizable. **Esto no es un formato de CJ** (no he visto ningún `pid`/`vid` real): si un `pid` real contuviera alguno de esos caracteres, la herramienta lo marcaría para revisión en lugar de enviarlo, y habría que reconsiderar la lista de delimitadores con evidencia.
++
++**Archivo de IDs (`--ids-file`):** texto UTF-8 (el Bloc de notas puede añadir un BOM: se acepta), un ID por línea (solo LF o CRLF terminan una línea; un separador Unicode como U+2028 o un CR suelto dentro de una línea **no** parte el ID en dos: lo rechaza); las líneas en blanco y las que empiezan con `#` se ignoran. Cada ID se recorta **únicamente** de espacios, tabuladores y saltos de línea ASCII en sus extremos (nada más: un espacio no separable u otro espacio Unicode en el borde **no** se recorta y hace que el ID se rechace) y el texto recortado es el que se valida y el que se usa; se valida **antes de contactar a CJ** (antes incluso de pedir la clave): no puede estar vacío, ni tener caracteres de control o invisibles, ni espacios dentro, ni pasar de **40 caracteres** (el largo máximo que CJ documenta para un `pid`; el de un `vid` es 200 y se aplica a los `vid`), ni contener delimitadores o símbolos de URL/consulta (`, ; " ' \` / \ & ? # = % < > { } [ ] ( ) | * : @ ! ^ ~ $ +`), ni caracteres no ASCII (esto evita pegar una URL, una fila de CSV o un número con dígitos de otro alfabeto). **Esto es una lista de lo que no puede ser un identificador, no un formato:** la forma de cada ID aceptado se anota en `enrich_meta.json` (`id_shapes`: `guid36`, `digits` u `other`, solo informativo) y la nota `id_format_note` dice qué hay de evidencia (solo `category_id`) y qué es desconocido (no se ha visto ningún `pid`/`vid` real; no se valida ningún formato). Con `--ids a,b,c` una coma de más (`a,,b`, `a,b,`) también es un error, no se ignora. Un archivo guardado en UTF-16 (PowerShell 5 con `>`) se rechaza con un mensaje claro.
+ 
+ ### Riesgo de Excel con identificadores de más de 15 dígitos
+ 
+@@ -170,7 +172,7 @@
+ - **Tipos y valores estrictos de las opciones de selección** (`ConfigError` claro antes de cualquier llamada a CJ; nada se convierte en silencio: el texto `"false"` **no** es el booleano `false`):
+   - `require_verified_variant`, `keep_unparsed_inventory`: booleanos JSON (`true` / `false`).
+   - `verified_warehouse`: el entero 1 o 2 (los únicos valores del indicador `verifiedWarehouse` que la herramienta reconoce en las respuestas). `start_warehouse_inventory`: entero ≥ 0. `max_categories`: entero ≥ 1. Los booleanos no valen como enteros.
+-  - `min_interval_seconds`: número finito ≥ 0 (ver arriba).
++  - `min_interval_seconds`: número de 0 a 3600 (ver arriba).
+   - `order_by`: `null` o texto no vacío. `product_url_template`: texto (puede ser vacío).
+   - `match_levels`: lista no vacía con valores de `first`, `second`, `third`.
+   - `category_rules`: lista no vacía de objetos con **solo** `label` (texto no vacío) y `patterns` (lista no vacía de expresiones regulares; cada una se compila al validar, así que una expresión inválida se detecta antes de gastar nada).
+@@ -276,7 +278,7 @@
+ 
+ ## Qué NO está verificado (léelo antes de fiarte de los datos)
+ 
+-- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (239 en esta versión; todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Estado de ejecución: Linux / Python 3.13.18 (ejecutado por mí): **239 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 4, 239 pruebas) todavía no se ha ejecutado en Windows.** Nada de esto valida la herramienta contra la API real de CJ.
++- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (253 en esta versión; todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Estado de ejecución: Linux / Python 3.13.18 (ejecutado por mí): **253 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 5, 253 pruebas) todavía no se ha ejecutado en Windows.** Nada de esto valida la herramienta contra la API real de CJ.
+ - **El sobre de las respuestas se exige estricto y no se ha visto uno real:** una respuesta HTTP 2xx solo se acepta si `code` es el **entero** 200 o `result` es el booleano `true`, y ninguno de los dos que estén presentes puede ser `null`, texto, decimal (`200.0`), ni contradecir al otro (`{"code": 200, "result": null}`, `{"code": "200"}`, `{"result": "true"}`, `{"code": null}` no son éxito). La documentación pública de CJ describe `code` como entero y `result` como booleano y no encontré nada que lo contradiga, pero **si la API real los enviara de otra forma, la herramienta se detendría ya en la autenticación (0 puntos)** en lugar de interpretar datos.
+ - **El formato real de `totalPages` no se ha observado.** Si CJ lo envía como texto o lo omite, la herramienta marcará `pagination_unverified` (fallo seguro) y terminará con código 3 en lugar de adivinar.
+ - El campo `variantInventories` de Product List V2 está descrito solo como "cadena JSON". El parser espera la misma forma que documenta el endpoint de inventario por producto; si CJ usa otra, verás `needs_review` y podrás leer el dato original en `products_raw.json`.
+@@ -294,7 +296,7 @@
+ py -W error -m unittest discover -s tests -v
+ ```
+ 
+-Resultado actual: Linux / Python 3.13.18 (ejecutado por mí): **239 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 4, 239 pruebas) todavía no se ha ejecutado en Windows.** Las pruebas no hacen ninguna conexión externa (ver el protector de red más abajo) ni usan credenciales reales. La lectura de los `.xlsx` con openpyxl es opcional (se omite si no está instalado); **no se probó con Microsoft Excel**.
++Resultado actual: Linux / Python 3.13.18 (ejecutado por mí): **253 pruebas, OK, con `-W error`**, sin `ResourceWarning` y con el escáner de `HTTPError` en cero respuestas abiertas. Windows / Python 3.15.2 (ejecutado por el propietario) sobre la versión **anterior** (`v6-paqueteA-ronda3` con las correcciones de pruebas, **221 pruebas**): `OK (skipped=1)`, sin `ResourceWarning`, sin traceback y sin fallos; la prueba omitida es la lectura opcional con openpyxl (no estaba instalado). **Esta versión (ronda 5, 253 pruebas) todavía no se ha ejecutado en Windows.** Las pruebas no hacen ninguna conexión externa (ver el protector de red más abajo) ni usan credenciales reales. La lectura de los `.xlsx` con openpyxl es opcional (se omite si no está instalado); **no se probó con Microsoft Excel**.
+ 
+ Contenido de la entrega: `cj_client.py`, `cj_extract.py`, `cj_xlsx.py`, `tests/test_tool.py`, `config.example.json`, `.gitignore`, `config.json` (los límites 2 páginas / 3500 puntos, sin claves), `README.md`, los `CHANGES_*.md`, `INFORME_RONDA4.md` y `SHA256_entrega.txt` (hashes de cada archivo que contiene el ZIP). No incluye carpetas `output/` ni registros de ejecuciones anteriores.
+ 
+diff -ruN -x __pycache__ r5_base_snapshot/SHA256_entrega.txt r5/cj-catalog-tool-v6-ronda5/SHA256_entrega.txt
+--- r5_base_snapshot/SHA256_entrega.txt	2026-12-04 12:36:36.247451621 -0600
++++ r5/cj-catalog-tool-v6-ronda5/SHA256_entrega.txt	2026-12-04 12:51:50.980298135 -0600
+@@ -6,13 +6,15 @@
+ 03cd9d52f5e3df4f1b8c3a780cd2b0a92e44122022b25748a4818ee93240a29f  CHANGES_v6_paqueteA.md
+ f91d5fdedf62d1d3569523984b60ac3237bcbc441472b0885d071528b59ab001  CHANGES_v6_ronda2.md
+ dda86132915b101df0fde31df21003e400ccfee20d3f919874be88d20ee8a8df  CHANGES_v6_ronda3.md
+-9450ed18a2f533d3cff40aa5cdba622a1471e27ec9167a2f650bca33f571ad9f  CHANGES_v6_ronda4.md
++114959dae1e55146b550aeb13f65a656688b48142aa58f345bcf826887cb9f3b  CHANGES_v6_ronda4.md
++bcf5a521faf51004f211de4768a0e138100f900077a981eeeab231dfdfc468dc  CHANGES_v6_ronda5.md
+ f265c7147e477134f7238ca1e29b0c5d4acbcf6f3837d99a61c333a4ef838bca  INFORME_RONDA3.md
+-fedc22b7f11a1d3ea1d7d8a6b7e5c0a2122912468b494aa4a6e5f4bf1d489a63  INFORME_RONDA4.md
+-bb1c085b9eac719a2dd0cdc973e70e56ddfd78f1a961ea8527bf9e507ee6fa44  README.md
+-9236a315502c44aee46e67c7f5f6cfadc4ef5291555c232c47a030601350a3a7  cj_client.py
+-0fb67cf15e6a4f9993e4bf3eea821ee94809d42d7b66a308989d655443a4206e  cj_extract.py
++ba2f7ebaf3d44b83d4b038ca6db4dc24818c3f0c7694d283a94c4063ab50e72c  INFORME_RONDA4.md
++4c4cd0c3946cae3aa41a774b846f2571c576071623fb1cb343f47a5ef02d4121  INFORME_RONDA5.md
++6b1d08f6474355246ae1e5ad5ae97373b442edd7324eaf111a0472ce0fa8d3ec  README.md
++dc525627e7ffb2117719305cf34e155429ba0fec1394b5ba3473dc824a53e835  cj_client.py
++61b7dc7b0462b4acd421d924074e1ae95d0186998d733f9d190ce7b86c057ea9  cj_extract.py
+ 412736b4052d4cb04ac43f1eac6ea59b37cc3a90f5367cf9c15b6ff18e04c7cb  cj_xlsx.py
+ 3220261fefd3c22abd99ea2bb85608e3d2eee12a491c894c5af1271495b7c606  config.example.json
+ dcf0d5d1439da278078382b3410711ed3622ba36cfb692f6694ed882e92acb29  config.json
+-cf38bdcfe81835c85ef18bb530296f11a361987f2b866a8b4c1de9ead9f5c993  tests/test_tool.py
++9d3f89a4ecfd11a692cbe798fa06f8c12647ffe562ed2010900d714a261b7865  tests/test_tool.py
+diff -ruN -x __pycache__ r5_base_snapshot/cj_client.py r5/cj-catalog-tool-v6-ronda5/cj_client.py
+--- r5_base_snapshot/cj_client.py	2026-12-04 12:36:36.247156795 -0600
++++ r5/cj-catalog-tool-v6-ronda5/cj_client.py	2026-12-04 12:37:25.079317624 -0600
+@@ -52,15 +52,30 @@
+ LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+ 
+ 
++MAX_MIN_INTERVAL_SECONDS = 3600   # sanity bound of this tool (one hour between calls), NOT a CJ rule
++
++
++def _describe_number(value):
++    """A short description of a rejected value that cannot itself raise (repr() of a huge int can)."""
++    if isinstance(value, int) and not isinstance(value, bool) and value.bit_length() > 64:
++        return f"an integer of {value.bit_length()} bits"
++    return f"{value!r} ({type(value).__name__})"
++
++
+ def validate_min_interval(value):
+-    """The pacing interval in seconds: a finite, non-negative number (int or float). Anything else (NaN, +/-inf,
+-    booleans, text, None, lists, objects, negative numbers) is refused, never coerced: NaN would make every
+-    comparison false and the throttle would stop waiting. Returns the value unchanged."""
++    """The pacing interval in seconds: a finite number (int or float) from 0 to MAX_MIN_INTERVAL_SECONDS. Anything
++    else (NaN, +/-inf, booleans, text, None, lists, objects, negative numbers, huge integers or floats above the
++    bound) raises ValueError and nothing else: the checks only COMPARE (Python compares ints and floats exactly), so
++    no value can overflow, and NaN, which makes every comparison false, is refused explicitly. Never coerced. The
++    value is returned unchanged; the production floor (1.1 s) is applied by CJClient."""
+     if isinstance(value, bool) or not isinstance(value, (int, float)):
+-        raise ValueError(f"min_interval must be a finite number >= 0 (seconds); got {value!r} "
+-                         f"({type(value).__name__})")
+-    if not math.isfinite(value) or value < 0:
+-        raise ValueError(f"min_interval must be a finite number >= 0 (seconds); got {value!r}")
++        raise ValueError(f"min_interval must be a number from 0 to {MAX_MIN_INTERVAL_SECONDS} seconds; "
++                         f"got {_describe_number(value)}")
++    if isinstance(value, float) and value != value:                 # NaN
++        raise ValueError(f"min_interval must be a number from 0 to {MAX_MIN_INTERVAL_SECONDS} seconds; got NaN")
++    if not 0 <= value <= MAX_MIN_INTERVAL_SECONDS:                  # also False for +/-inf and for huge integers
++        raise ValueError(f"min_interval must be a number from 0 to {MAX_MIN_INTERVAL_SECONDS} seconds; "
++                         f"got {_describe_number(value)}")
+     return value
+ 
+ # Points per call, from CJ "API Points Resource Rules". Endpoints not listed there cost 0.
+diff -ruN -x __pycache__ r5_base_snapshot/cj_extract.py r5/cj-catalog-tool-v6-ronda5/cj_extract.py
+--- r5_base_snapshot/cj_extract.py	2026-12-04 12:36:36.247252030 -0600
++++ r5/cj-catalog-tool-v6-ronda5/cj_extract.py	2026-12-04 12:40:12.400089426 -0600
+@@ -37,7 +37,7 @@
+                  "days are not specified by the docs, and they do not include a documented order-processing "
+                  "time. Require written supplier/CJ confirmation before approving any product.")
+ 
+-TOOL_VERSION = "v6-paqueteA-ronda4"
++TOOL_VERSION = "v6-paqueteA-ronda5"
+ # Error isolation: how many categories may end with an error that belongs to the category itself before the
+ # whole run stops (a systemic change in CJ's answers would otherwise cost one page per category).
+ ISOLATED_FAILURE_LIMIT = 3
+@@ -52,6 +52,20 @@
+ MAX_VID_LENGTH = 200     # CJ docs: variant id (vid) length 200
+ MAX_ID_LENGTH = MAX_VID_LENGTH   # generic limit for text that is not a product id (e.g. ZIPs)
+ 
++# ID POLICY (one definition, used by the catalog, by `enrich --ids` and by `--ids-file`). It is NOT a format: CJ
++# documents only a LENGTH. An id is refused when it cannot travel safely or cannot be an identifier:
++#   * pid (product id, the value `enrich` takes): 1-40 characters, ASCII only, no whitespace anywhere (neither inside
++#     nor at the edges), no control or invisible characters, none of ID_FORBIDDEN_CHARS (commas, semicolons, quotes,
++#     slashes and other list/URL/text delimiters that would split or alter the id in an argument, a file or a CSV).
++#   * vid (variant id, sent to CJ by the tool itself): 1-200 characters, no whitespace anywhere, no control or
++#     invisible characters (any other character is passed on as it is).
++# Nothing is trimmed or converted inside the catalog: the value that is validated is the value that is stored and
++# sent, and leading zeros stay. The ONLY normalisation is on what a person types (`--ids`, `--ids-file`): ASCII
++# space, tab, CR and LF at the two ends of an entry are removed (see _trim_input) and the trimmed value is the
++# one validated and used.
++ID_FORBIDDEN_CHARS = frozenset(",;\"'`/\\&?#=%<>{}[]()|*:@!^~$+")
++INPUT_TRIM_CHARS = " \t\r\n"
++
+ # These two limits have NO default on purpose: they must be written in the config file, so a typo or an
+ # omission stops the program instead of silently falling back to a value nobody chose.
+ REQUIRED_LIMIT_KEYS = ("max_pages_per_category", "max_points")
+@@ -499,11 +513,12 @@
+     return None
+ 
+ 
+-def id_problem(value, max_len):
+-    """Why `value` cannot be used as a CJ identifier, or None if it can. Only what cannot be an identifier is
+-    refused (absent, empty, boolean/other types, control or invisible characters, whitespace inside, longer than the
+-    DOCUMENTED length); no alphanumeric format is imposed because CJ documents none. Outer plain whitespace is
+-    ignored (as everywhere in this tool) and the value is never converted or altered: leading zeros stay."""
++def id_problem(value, max_len, strict=False):
++    """Why `value` cannot be used as a CJ identifier, or None if it can (see ID POLICY above). The value is judged
++    exactly as it is: nothing is trimmed, so whitespace at the edges is a problem too, and it is never converted or
++    altered (leading zeros stay). strict=True is the product-id (pid) rule: only ASCII and none of ID_FORBIDDEN_CHARS,
++    which is exactly what `enrich --ids` / `--ids-file` accept, so every pid the catalog calls usable can be passed
++    to enrich unchanged."""
+     if value is None:
+         return "absent or null"
+     if isinstance(value, bool):
+@@ -511,7 +526,7 @@
+     if isinstance(value, int):
+         text = str(value)
+     elif isinstance(value, str):
+-        text = value.strip()
++        text = value
+     else:
+         return f"a {type(value).__name__}, not text or an integer"
+     if not text:
+@@ -520,9 +535,14 @@
+         if unicodedata.category(ch).startswith("C"):
+             return f"contains a control or invisible character (U+{ord(ch):04X})"
+         if ch.isspace():
+-            return "contains whitespace inside"
++            return f"contains whitespace (U+{ord(ch):04X}); ids are never trimmed"
+     if len(text) > max_len:
+         return f"is longer than the documented maximum ({len(text)} > {max_len} characters)"
++    if strict:
++        bad = sorted({c for c in text if c in ID_FORBIDDEN_CHARS or not c.isascii()})
++        if bad:
++            return ("contains characters that cannot travel safely in an argument, a file or a CSV (delimiters "
++                    f"or non-ASCII): {' '.join(repr(c) for c in bad[:6])}")
+     return None
+ 
+ 
+@@ -797,10 +817,11 @@
+ 
+ def usable_product_id(pid):
+     """The id as received (never converted: leading zeros stay) when it can be a CJ product id: a non-empty text or
+-    a (non-boolean) integer, without control/invisible characters or inner whitespace, of at most MAX_PID_LENGTH (40,
+-    the length CJ documents for a pid) characters. Anything else is 'no usable id': the caller keeps the product,
+-    flags it and says why (id_problem), it is never dropped silently."""
+-    return pid if id_problem(pid, MAX_PID_LENGTH) is None else None
++    a (non-boolean) integer that follows the pid policy (id_problem(strict=True): at most 40 characters, no
++    whitespace anywhere, no control/invisible characters, ASCII without list/URL delimiters). Anything else is 'no
++    usable id': the caller keeps the product, flags it and says why, it is never dropped silently and it is never
++    handed to `enrich`. What is stored is what was validated, untrimmed and unconverted."""
++    return pid if id_problem(pid, MAX_PID_LENGTH, strict=True) is None else None
+ 
+ 
+ UNQUANTIFIED_RISKS = [
+@@ -1161,7 +1182,7 @@
+                 # another product (each one keeps its own row) and it is flagged.
+                 meta["products_without_id"] += 1
+                 received = "absent" if "id" not in p else json.dumps(p.get("id"), ensure_ascii=False)[:80]
+-                why_id = id_problem(p.get("id"), MAX_PID_LENGTH)
++                why_id = id_problem(p.get("id"), MAX_PID_LENGTH, strict=True)
+                 if "id" in p and p.get("id") is not None:
+                     meta["products_with_unusable_id"] += 1
+                 note = f"{NO_ID_NOTE} (id as received: {received}; reason: {why_id})"
+@@ -1272,8 +1293,6 @@
+ 
+ # Characters that come from pasted CSV rows, URLs, lists or code, not from an identifier. This is NOT a format
+ # check: the only real identifiers seen so far are category ids (see ID_FORMAT_NOTE), and none for pid / vid.
+-ID_FORBIDDEN_CHARS = frozenset(",;\"'`/\\&?#=%<>{}[]()|*:@!^~$+")
+-
+ ID_FORMAT_NOTE = ("Evidencia de formatos: solo hay valores REALES de category_id (578 categorias en los registros del "
+                   "propietario: GUID de 36 caracteres con guiones, o numerico de 19 digitos; 159 de las 578 eran "
+                   "numericas). De cj_product_id (pid) y vid NO se ha visto ningun valor real: la documentacion de CJ "
+@@ -1297,7 +1316,12 @@
+ 
+ def _check_token(item, where, problems, what="identificador", strict=False, max_len=MAX_ID_LENGTH):
+     """Empty, with control/invisible characters, with inner whitespace or longer than max_len -> problem text.
+-    With strict=True (product ids) also characters that are not ASCII or that are text/URL/list delimiters."""
++    With strict=True (product ids) also characters that are not ASCII or that are text/URL/list delimiters.
++    For product ids the VERDICT is id_problem(strict=True), the same function the catalog uses to decide whether a
++    pid is usable, so there is one policy; the code below only words the reason in Spanish."""
++    reason = id_problem(item, max_len, strict=True) if strict else None
++    if strict and reason is None:
++        return True
+     if not item:
+         problems.append(f"{where}: entrada vacia")
+         return False
+@@ -1319,34 +1343,45 @@
+                             f"({' '.join(repr(c) for c in bad[:6])}): delimitadores de texto, URL o lista, o "
+                             "caracteres que no son ASCII")
+             return False
++    if strict:                                    # defensive: the two wordings must never disagree
++        problems.append(f"{where}: el {what} {item!r} no es valido: {reason}")
++        return False
+     return True
+ 
+ 
++def _trim_input(text):
++    """The ONLY normalisation of typed ids: ASCII space, tab, CR and LF at the two ends are removed. Any other edge
++    character (NBSP, other Unicode spaces, control characters) is kept and therefore rejected by the check."""
++    return text.strip(INPUT_TRIM_CHARS)
++
++
+ def read_ids(ids_arg, ids_file):
+     """Product ids for `enrich`. `--ids` is comma separated; an EMPTY element ("a,,b", "a,b,") is an error.
+     `--ids-file` is read as UTF-8 (a BOM, as Windows Notepad writes it, is accepted), one id per line; blank
+-    lines and lines starting with # are skipped. Every id is trimmed and validated (not empty, no control or
+-    invisible characters, no inner spaces, at most 40 characters: the documented length of a pid) BEFORE any
+-    request is made. Nothing is
++    lines and lines starting with # are skipped. Every id is trimmed of ASCII space/tab/CR/LF at its ends (and nothing else) and
++    validated under the pid policy (not empty, no control or invisible characters, no whitespace inside, ASCII
++    without delimiters, at most 40 characters) BEFORE any request is made. Nothing is
+     converted or guessed. Returns the ids without duplicates, in order."""
+     problems, ids = [], []
+     if ids_arg is not None:
+         for n, part in enumerate(ids_arg.split(","), 1):
+-            item = part.strip()
++            item = _trim_input(part)
+             if _check_token(item, f"--ids (elemento {n})", problems, what="pid", strict=True,
+                             max_len=MAX_PID_LENGTH):
+                 ids.append(item)
+     if ids_file:
+         try:
+-            with open(ids_file, encoding="utf-8-sig") as fh:
+-                lines = fh.read().splitlines()
++            with open(ids_file, encoding="utf-8-sig", newline="") as fh:     # newline="": no CR -> LF translation
++                # only LF and CRLF end a line: str.splitlines() would also split on U+2028, U+0085, a lone CR, ... and
++                # turn one entry into two; anything else stays inside the entry and is rejected by the check
++                lines = fh.read().replace("\r\n", "\n").split("\n")
+         except UnicodeDecodeError:
+             raise InputError(f"'{ids_file}' no esta guardado como UTF-8. Guardalo como UTF-8 (Bloc de notas: "
+                              "Guardar como > Codificacion UTF-8; PowerShell 5 con '>' escribe UTF-16).")
+         except OSError as exc:
+             raise InputError(f"no se pudo leer el archivo de IDs '{ids_file}': {exc.strerror or exc}")
+         for n, line in enumerate(lines, 1):
+-            item = line.strip()
++            item = _trim_input(line)
+             if not item or item.startswith("#"):
+                 continue
+             if _check_token(item, f"{ids_file} (linea {n})", problems, what="pid", strict=True,
+diff -ruN -x __pycache__ r5_base_snapshot/tests/test_tool.py r5/cj-catalog-tool-v6-ronda5/tests/test_tool.py
+--- r5_base_snapshot/tests/test_tool.py	2026-12-04 12:36:36.248991624 -0600
++++ r5/cj-catalog-tool-v6-ronda5/tests/test_tool.py	2026-12-04 12:41:59.047311223 -0600
+@@ -2894,7 +2894,7 @@
+                 self.assertTrue(res["ok"], res["detail"])
+                 self.assertEqual(res["rows"][0]["vid"], ok)                     # unchanged, leading zeros included
+         for vid, why in (("V" * 201, "201 > 200"), ("A B", "whitespace"), ("A​B", "U+200B"),
+-                         ("A\x00B", "U+0000"), ("", "empty"), ("   ", "empty"), (True, "boolean"), (None, "absent or null"),
++                         ("A\x00B", "U+0000"), ("", "empty"), ("   ", "whitespace"), (True, "boolean"), (None, "absent or null"),
+                          (10 ** 200, "201 > 200")):
+             with self.subTest(vid=repr(vid)[:30]):
+                 res = read(vid)
+@@ -3100,16 +3100,16 @@
+ 
+     # ---- M-1 / M-3 ---------------------------------------------------------------------------------------------
+     def test_version_is_the_v6_package_in_every_metadata_file(self):
+-        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda4")
++        self.assertEqual(cj_extract.TOOL_VERSION, "v6-paqueteA-ronda5")
+         self.run_cli("run", "--dry-run")
+         self.run_cli("enrich", "--ids", "C-KIT-P1")
+         self.run_cli("run")
+         for prefix, name in (("run", "run_meta.json"), ("enrich", "enrich_meta.json")):
+             meta = read_json(os.path.join(self.latest(prefix), name))
+-            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda4",) * 2)
++            self.assertEqual((meta["tool_version"], meta["config_effective"]["tool_version"]), ("v6-paqueteA-ronda5",) * 2)
+         dry = [d for d in os.listdir(self.tmp) if d.startswith("run_") and
+                os.path.exists(os.path.join(self.tmp, d, "dry_run_plan.json"))]
+-        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda4")
++        self.assertEqual(read_json(os.path.join(self.tmp, dry[0], "dry_run_plan.json"))["tool_version"], "v6-paqueteA-ronda5")
+ 
+     def test_max_variants_default_is_three_and_what_is_not_queried_is_reported(self):
+         stock = [vrow(f"M-V{i}", "US", 5) for i in range(5)]
+@@ -3941,9 +3941,10 @@
+     # ---- C: duplicates by vid ---------------------------------------------------------------------------------
+     def test_r3_c_identical_repeats_of_a_vid_are_counted_once(self):
+         a = cj_extract.analyze_variant_inventories
+-        res = a(json.dumps([vrow("1", "US", 2, 0, verified=1), vrow(1, "US", 2, 0, verified=1),
+-                            vrow(" 1 ", "US", 2, 0, verified=1)]), "US")
++        res = a(json.dumps([vrow("1", "US", 2, 0, verified=1), vrow(1, "US", 2, 0, verified=1)]), "US")
+         self.assertTrue(res["ok"])
++        # (round 5: " 1 " used to be read as "1" here; ids are no longer trimmed, so it is now an unreadable vid)
++        self.assertFalse(a(json.dumps([vrow(" 1 ", "US", 2, 0, verified=1)]), "US")["ok"])
+         self.assertEqual([(str(r["vid"]).strip(), r["cj_real"]) for r in res["rows"]], [("1", 2)])
+         rc, out = self.run_products([pv("C-DUP", [vrow("1", "US", 2, 0, verified=1), vrow("1", "US", 2, 0, verified=1)])])
+         row = read_csv(os.path.join(out, "products.csv"))[0]
+@@ -4247,6 +4248,234 @@
+         self.assertEqual(openpyxl.load_workbook(books["enrich"])["enrich_freight"].cell(2, 3).value in ("07001", "10001"), True)
+ 
+ 
++    # ======================================================================================================
++    # RONDA 5. H-7: huge integers / extreme numbers in min_interval_seconds. H-6: one coherent id policy.
++    # ======================================================================================================
++    HUGE_INTERVALS = [10 ** 1000, -10 ** 1000, 10 ** 400, 10 ** 20, -10 ** 20, 2 ** 64, -2 ** 64, 1e308, -1e308,
++                      sys.float_info.max, -sys.float_info.max, 3600.0001, 3601, 10 ** 6, 10 ** 12,
++                      float("nan"), float("inf"), float("-inf"), -1, -0.0001]
++    OTHER_BAD_INTERVALS = [True, False, "1.1", "nan", "inf", "", None, [], [1], {}, {"a": 1}, (), (1,), b"1",
++                           1 + 0j, object(), set()]
++
++    def test_r5_h7_bounds_and_floor_are_the_documented_ones(self):
++        self.assertEqual(cj_client.MAX_MIN_INTERVAL_SECONDS, 3600)
++        self.assertEqual(MIN_INTERVAL_PRODUCTION, 1.1)
++
++    def test_r5_h7_validate_min_interval_raises_only_a_controlled_valueerror(self):
++        # an OverflowError (or any other exception) would make assertRaises(ValueError) fail the test
++        for value in self.HUGE_INTERVALS + self.OTHER_BAD_INTERVALS:
++            with self.subTest(value=repr(value)[:40]):
++                with self.assertRaises(ValueError) as ctx:
++                    cj_client.validate_min_interval(value)
++                self.assertIn("min_interval", str(ctx.exception))
++                self.assertLess(len(str(ctx.exception)), 300)          # a 1000-digit integer is never echoed back
++
++    def test_r5_h7_the_client_refuses_them_in_production_and_in_test_mode(self):
++        for value in self.HUGE_INTERVALS + self.OTHER_BAD_INTERVALS:
++            for test_mode in (False, True):
++                with self.subTest(value=repr(value)[:40], test_mode=test_mode):
++                    with self.assertRaises(ValueError):
++                        CJClient(API_KEY, base_url=self.url if test_mode else cj_client.OFFICIAL_BASE_URL,
++                                 min_interval=value, allow_test_server=test_mode)
++
++    def test_r5_h7_valid_values_including_the_limits_are_accepted_and_the_floor_is_kept(self):
++        for value in (0, 0.0, -0.0, 5e-324, 0.5, 1, 1.1, 2.5, 3599.999, 3600, 3600.0):
++            with self.subTest(value=value):
++                self.assertEqual(cj_client.validate_min_interval(value), value)
++                production = CJClient(API_KEY, base_url=cj_client.OFFICIAL_BASE_URL, min_interval=value)
++                self.assertEqual(production.min_interval, max(value, 1.1))           # the 1.1 s floor of production
++                tested = CJClient(API_KEY, base_url=self.url, min_interval=value, allow_test_server=True)
++                self.assertEqual(tested.min_interval, value)
++
++    def test_r5_h7_the_config_refuses_them_with_a_config_error_and_before_any_request(self):
++        self._no_client_no_key()
++        for value in self.HUGE_INTERVALS + [v for v in self.OTHER_BAD_INTERVALS if isinstance(v, (bool, str, list,
++                                                                                                    dict, type(None)))]:
++            with self.subTest(value=repr(value)[:40]):
++                self.write_cfg({"min_interval_seconds": value})        # json writes 10**1000 digits, NaN and Infinity
++                cfg, src = cj_extract.load_config(self.cfg)
++                with self.assertRaises(cj_extract.ConfigError) as ctx:             # never an OverflowError
++                    cj_extract.validate_config(cfg, src, "run")
++                self.assertIn("min_interval_seconds", str(ctx.exception))
++                for command in (("run", "--dry-run"), ("enrich", "--ids", "A-1")):
++                    msg = self.run_expecting_config_error(*command)
++                    self.assertIn("min_interval_seconds", msg)
++        for ok in (0, 0.5, 1.1, 3600, 3600.0):
++            self.write_cfg({"min_interval_seconds": ok})
++            cfg, src = cj_extract.load_config(self.cfg)
++            cj_extract.validate_config(cfg, src, "run")
++
++    def test_r5_h7_an_absurdly_long_integer_in_the_file_is_a_controlled_error_too(self):
++        self._no_client_no_key()
++        self.write_cfg({"min_interval_seconds": 1})
++        with open(self.cfg, encoding="utf-8") as fh:
++            text = fh.read()
++        self.assertIn('"min_interval_seconds": 1,', text)
++        with open(self.cfg, "w", encoding="utf-8") as fh:
++            fh.write(text.replace('"min_interval_seconds": 1,', '"min_interval_seconds": ' + "9" * 5000 + ","))
++        State.seen_paths = []
++        with contextlib.redirect_stderr(io.StringIO()) as err:
++            rc = self.run_cli("run", "--dry-run")
++        self.assertEqual(rc, 1)
++        self.assertEqual(State.seen_paths, [])
++        self.assertIn("ERROR DE CONFIGURACION", err.getvalue())
++
++    # ---- H-6: one id policy --------------------------------------------------------------------------------
++    def _enrich_verdicts(self, value):
++        """What `enrich` makes of the text `value` typed in --ids and written as a line of --ids-file: the list of ids
++        it would use, or None when it refuses the input."""
++        out = {}
++        for channel in ("ids", "file"):
++            try:
++                if channel == "ids":
++                    out[channel] = cj_extract.read_ids(value, None)
++                else:
++                    out[channel] = cj_extract.read_ids(None, self.write_ids((value + "\n").encode("utf-8")))
++            except cj_extract.InputError:
++                out[channel] = None
++        return out
++
++    def test_r5_h6_catalog_and_enrich_agree_on_every_character(self):
++        extra = [0x3000, 0x1680, 0x180E, 0xFE00, 0xFE0F, 0xFEFF, 0xFFF9, 0xFFFC, 0xFFFD, 0xE000, 0xE0001, 0xE0020,
++                 0x10FFFF, 0x1F600, 0x20000]
++        checked = 0
++        for cp in list(range(0, 0x3000)) + extra:
++            if 0xD800 <= cp <= 0xDFFF:
++                continue                                              # surrogates cannot be written as UTF-8
++            ch = chr(cp)
++            for value in ("A" + ch + "B", ch + "A", "A" + ch):
++                usable = cj_extract.usable_product_id(value) is not None
++                for channel, got in self._enrich_verdicts(value).items():
++                    where = f"U+{cp:04X} {channel} {value!r}"
++                    if usable:
++                        # everything the catalog calls usable is taken by enrich EXACTLY as it is
++                        self.assertEqual(got, [value], where)
++                    if got == [value]:
++                        # and enrich never takes unchanged what the catalog would call unusable
++                        self.assertTrue(usable, where)
++                    for item in got or []:
++                        # whatever enrich does take (after its documented trimming / splitting) is a valid pid
++                        self.assertIsNotNone(cj_extract.usable_product_id(item), where)
++                checked += 1
++        self.assertGreater(checked, 12000)
++
++    def test_r5_h6_outer_whitespace_is_never_trimmed_in_the_catalog_and_trimmed_explicitly_in_enrich(self):
++        for value in (" A1", "A1 ", "  A1  ", "\tA1", "A1\n", "A1\r\n", " A1", "A1 ", "　A1", "A1 "):
++            with self.subTest(catalog=repr(value)):
++                self.assertIsNone(cj_extract.usable_product_id(value))
++                self.assertRegex(cj_extract.id_problem(value, 40), "whitespace|control or invisible")
++                self.assertRegex(cj_extract.id_problem(value, 40, strict=True), "whitespace|control or invisible")
++        # typed input: ONLY ASCII space/tab/CR/LF at the edges are removed, and the trimmed text is what is used
++        self.assertEqual(cj_extract.read_ids("  A1 ,\tA2\t", None), ["A1", "A2"])
++        self.assertEqual(cj_extract.read_ids(None, self.write_ids(b"  A1\t\r\n\tA2  \n\r\n  \n# c\nA3\r\n")),
++                         ["A1", "A2", "A3"])
++        for item in cj_extract.read_ids(" A1 , A2 ", None):
++            self.assertIsNotNone(cj_extract.usable_product_id(item))
++        # any other edge whitespace is not trimmed and is therefore refused, in both channels
++        for value in (" A1", "A1 ", "　A1", "A1 ", "​A1", "A1\x0b", "\x0cA1", " A1"):
++            with self.subTest(enrich=repr(value)):
++                self.assertEqual(self._enrich_verdicts(value), {"ids": None, "file": None})
++
++    def test_r5_h6_commas(self):
++        self.assertIsNone(cj_extract.usable_product_id("A,B"))
++        self.assertIn("','", cj_extract.id_problem("A,B", 40, strict=True))
++        self.assertEqual(cj_extract.read_ids("A,B", None), ["A", "B"])         # in --ids the comma is the separator
++        for bad in ("A,,B", "A,B,", ",A"):
++            with self.subTest(ids=bad):
++                with self.assertRaises(cj_extract.InputError):
++                    cj_extract.read_ids(bad, None)
++        for line in ("A,B", "A;B", "A,", ",A"):
++            with self.subTest(file=line):
++                with self.assertRaises(cj_extract.InputError):
++                    cj_extract.read_ids(None, self.write_ids((line + "\n").encode("utf-8")))
++        rc, out = self.run_products([pv("A,B", [vrow("V1", "US", 5)], nameEn="comma id"),
++                                     pv("OK-1", [vrow("V2", "US", 5)], nameEn="fine")])
++        self.assertEqual(rc, 0)
++        rows = {r["name"]: r for r in read_csv(os.path.join(out, "products.csv"))}
++        self.assertEqual((rows["comma id"]["cj_product_id"], rows["fine"]["cj_product_id"]), ("", "OK-1"))
++        self.assertIn("no usable id", rows["comma id"]["needs_review"])
++        self.assertIn("','", rows["comma id"]["needs_review"])
++        self.assertEqual(read_json(os.path.join(out, "run_meta.json"))["products_with_unusable_id"], 1)
++
++    def test_r5_h6_tabs_controls_invisible_characters_and_line_separators_are_refused_everywhere(self):
++        bad = ["A\tB", "A\rB", "A\x0bB", "A\x0cB", "A\x1cB", "A\x1dB", "A\x1eB", "A\x1fB", "A\x00B", "A\x07B", "A\x1bB",
++               "A\x7fB", "A\x85B", "A\xa0B", "A B", "A᠎B", "A B", "A​B", "A‌B", "A‍B",
++               "A⁠B", "A﻿B", "A­B", "A‮B", "A B", "A B", "A　B", "A\U000e0001B"]
++        for value in bad:
++            with self.subTest(value=ascii(value)):
++                self.assertIsNone(cj_extract.usable_product_id(value))
++                self.assertEqual(self._enrich_verdicts(value), {"ids": None, "file": None})
++        # nothing is silently turned into two ids by a Unicode line separator (str.splitlines() would do it)
++        for sep in (" ", " ", "\x85", "\x0b", "\x0c", "\x1c", "\r"):
++            with self.subTest(file_separator=ascii(sep)):
++                with self.assertRaises(cj_extract.InputError):
++                    cj_extract.read_ids(None, self.write_ids(("PID-1" + sep + "PID-2\n").encode("utf-8")))
++        # only LF and CRLF end a line in the ids file; in the catalog a newline inside an id is a problem
++        self.assertEqual(cj_extract.read_ids(None, self.write_ids(b"PID-1\nPID-2\r\nPID-3")), ["PID-1", "PID-2", "PID-3"])
++        self.assertIsNone(cj_extract.usable_product_id("PID-1\nPID-2"))
++        with self.assertRaises(cj_extract.InputError):
++            cj_extract.read_ids("PID-1\nPID-2", None)
++
++    def test_r5_h6_leading_zeros_survive_catalog_and_enrich(self):
++        for pid in ("0", "00", "007", "0001234567890", "0" * 40, "00A", "000-1"):
++            with self.subTest(pid=pid):
++                self.assertIs(cj_extract.usable_product_id(pid), pid)
++                self.assertEqual(self._enrich_verdicts(pid), {"ids": [pid], "file": [pid]})
++
++    def test_r5_h6_every_usable_id_of_a_catalog_run_reaches_enrich_unchanged(self):
++        pids = ["0001234", "A-B_C.D", "P" * 40]
++        bad_pids = ["A B", " A", "A,B", "A;B", "A/B", "A​B", "P" * 41, "Ä"]
++        products = [pv(p, [vrow("V-" + str(i), "US", 5)], nameEn=f"ok {i}") for i, p in enumerate(pids)] + \
++                   [pv(p, [vrow("W-" + str(i), "US", 5)], nameEn=f"bad {i}") for i, p in enumerate(bad_pids)]
++        rc, out = self.run_products(products)
++        self.assertEqual(rc, 0)
++        rows = read_csv(os.path.join(out, "products.csv"))
++        usable = [r["cj_product_id"] for r in rows if r["cj_product_id"]]
++        self.assertEqual(usable, pids)                                          # exactly the valid ones, untouched
++        self.assertEqual(sum(1 for r in rows if not r["cj_product_id"]), len(bad_pids))
++        self.assertEqual(read_json(os.path.join(out, "run_meta.json"))["products_with_unusable_id"], len(bad_pids))
++        for channel in ("ids", "file"):
++            with self.subTest(channel=channel):
++                self.hook_for(stock={p: {"inventories": [], "variantInventories": [vrow("V-" + str(i), "US", 5)]}
++                                     for i, p in enumerate(pids)})
++                inner, asked = State.hook, []
++
++                def spy(method, path, q, body, inner=inner, asked=asked):
++                    if path == "product/stock/getInventoryByPid":
++                        asked.append(q.get("pid"))
++                    return inner(method, path, q, body)
++                State.hook = spy
++                if channel == "ids":
++                    self.run_cli("enrich", "--ids", ",".join(usable), "--max-variants", "1")
++                else:
++                    self.run_cli("enrich", "--ids-file", self.write_ids("\n".join(usable).encode("utf-8")),
++                                 "--max-variants", "1")
++                self.assertEqual(asked, pids)                                   # the very same ids reached CJ's endpoint
++
++    def test_r5_h6_an_invalid_id_makes_enrich_stop_before_any_request(self):
++        bad = ["A;B", "A B", "A​B", "P" * 41, "Ä", "A/B", "A\tB", "A\x00B", " A", "A,,B"]
++        for value in bad:
++            for channel in ("--ids", "--ids-file"):
++                with self.subTest(value=ascii(value)[:30], channel=channel):
++                    arg = value if channel == "--ids" else self.write_ids(("OK-1\n" + value + "\n").encode("utf-8"))
++                    if channel == "--ids-file" and value == "A,,B":
++                        continue                                                # (a --ids-only separator case)
++                    msg = self.run_expecting_config_error("enrich", channel, arg)
++                    self.assertIn("IDENTIFICADORES DE ENTRADA", msg)
++                    self.assertIn("no se hizo ninguna llamada a CJ", msg)
++
++    def test_r5_h6_variant_ids_are_never_trimmed_either(self):
++        a = cj_extract.analyze_variant_inventories
++        self.assertTrue(a([vrow("1", "US", 2)], "US")["ok"])
++        for vid in (" 1", "1 ", " 1 ", " 1", "1　", "\t1"):
++            with self.subTest(vid=ascii(vid)):
++                res = a([vrow(vid, "US", 2)], "US")
++                self.assertFalse(res["ok"])
++                self.assertEqual(res["problem"], "inventory_fields_invalid")     # unknown, never 'no stock'
++                self.assertRegex(res["detail"], "whitespace|control or invisible")
++        self.assertEqual(a([vrow("0042", "US", 2)], "US")["rows"][0]["vid"], "0042")
++
++
+ class Trap:
+     """A local TCP listener posing as a proxy. It records every connection made to it and never answers. Its
+     port is NOT registered with allow_local_server(), so the guard must refuse to connect to it."""
