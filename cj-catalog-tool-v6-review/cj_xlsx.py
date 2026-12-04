@@ -7,8 +7,8 @@ a TEXT cell (t="inlineStr") whose style has the Text number format (@) and quote
 into a number, a date or a formula. Nothing is prefixed with an apostrophe in the data and no CSV is touched.
 
 Cell types written (and nothing else): inlineStr (text) and plain numbers (no `t`). A value becomes a number ONLY
-if it is a Python int/float (never a str), it is finite, its column is not an id-like column and, for integers,
-abs(value) < 10**15 (Excel's precision). Everything else is text, exactly as received.
+if it is a Python int/float (never a str), it is finite, its column is not an id-like column and its magnitude is
+below 10**15 (Excel's precision; this applies to integers AND floats). Everything else is text, exactly as received.
 
 What this module does NOT claim: the files were checked structurally by the test-suite (well-formed XML parts,
 content types, relationships, style indexes, cell references, cell types) and, where available, read back with other
@@ -74,7 +74,8 @@ def _cell(ref, value, force_text, style_text=1, transform=None, counters=None):
         return ""
     if (not force_text and isinstance(value, (int, float)) and not isinstance(value, bool)
             and (isinstance(value, int) and abs(value) < NUMBER_PRECISION_LIMIT
-                 or isinstance(value, float) and math.isfinite(value))):
+                 or isinstance(value, float) and math.isfinite(value)
+                 and abs(value) < NUMBER_PRECISION_LIMIT)):
         return f'<c r="{ref}"><v>{value!r}</v></c>'
     text = value if isinstance(value, str) else str(value)
     if transform is not None:

@@ -1,6 +1,6 @@
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v5_fase3b.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v5_fase3b.md
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v5_fase3b.md v6build/cj-catalog-tool-v6/CHANGES_v5_fase3b.md
 --- audit2/work/cj-catalog-tool-v5/CHANGES_v5_fase3b.md	2026-12-03 21:48:11.169340848 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v5_fase3b.md	2026-12-03 22:30:00.089294910 -0600
++++ v6build/cj-catalog-tool-v6/CHANGES_v5_fase3b.md	2026-12-03 22:30:00.089294910 -0600
 @@ -11,7 +11,7 @@
  ### Cambios
  - `cj_client.py`: dos tipos nuevos.
@@ -10,9 +10,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
    - `PointsExhausted`, `BudgetReached` y `ServerPointsLow` no cambian. Los mensajes de error tampoco.
  - `cj_extract.py`:
    - `is_isolatable()`: **lista cerrada**: solo `CJRequestRejected` y `UnexpectedResponse` pueden terminar una categoría sin detener la ejecución. Todo lo demás (globales, presupuesto, puntos, Ctrl+C y cualquier error inesperado del propio programa) la detiene.
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_paqueteA.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_paqueteA.md
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_paqueteA.md v6build/cj-catalog-tool-v6/CHANGES_v6_paqueteA.md
 --- audit2/work/cj-catalog-tool-v5/CHANGES_v6_paqueteA.md	1969-12-31 18:00:00.000000000 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_paqueteA.md	2026-12-03 22:31:23.326236248 -0600
++++ v6build/cj-catalog-tool-v6/CHANGES_v6_paqueteA.md	2026-12-03 22:31:23.326236248 -0600
 @@ -0,0 +1,57 @@
 +# v6 — Paquete A de la auditoría final
 +
@@ -71,9 +71,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +- El protector de red (`NetworkGuardTests`) sigue en la suite y pasa; un `strace` de la suite completa muestra solo conexiones a `127.0.0.1`.
 +- `py_compile` sin errores. Probado en Linux con Python 3.13; **no** en Windows ni con Python 3.15.
 +- **Ninguna llamada real a CJ, ninguna autenticación real, ninguna consulta de inventario ni cotización, y ningún punto consumido.** Todo se ejecutó contra el servidor simulado en `127.0.0.1`.
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda2.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_ronda2.md
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda2.md v6build/cj-catalog-tool-v6/CHANGES_v6_ronda2.md
 --- audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda2.md	1969-12-31 18:00:00.000000000 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_ronda2.md	2026-12-03 23:14:57.932373440 -0600
++++ v6build/cj-catalog-tool-v6/CHANGES_v6_ronda2.md	2026-12-03 23:14:57.932373523 -0600
 @@ -0,0 +1,37 @@
 +# v6 — segunda ronda de correcciones (`TOOL_VERSION = "v6-paqueteA-ronda2"`)
 +
@@ -112,10 +112,10 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +## Qué sigue dependiendo de CJ (no se puede resolver sin respuestas reales)
 +
 +Formato real de `pid`/`vid`; si `areaId`/`areaEn` identifican un almacén físico; forma real de `variantInventories`, `queryByVid` y `freightCalculate`; si el sobre real siempre trae `code`/`result`; desde qué almacén se calcula el flete; unidades de los plazos; comportamiento en Windows / Python 3.15.2.
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda3.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda3.md v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md
 --- audit2/work/cj-catalog-tool-v5/CHANGES_v6_ronda3.md	1969-12-31 18:00:00.000000000 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md	2026-12-03 23:56:22.214473600 -0600
-@@ -0,0 +1,28 @@
++++ v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md	2026-12-04 10:20:58.511193493 -0600
+@@ -0,0 +1,31 @@
 +# v6 — tercera ronda (`TOOL_VERSION = "v6-paqueteA-ronda3"`)
 +
 +Ronda corta pedida tras la revisión independiente de la ronda 2. Solo se modificó v6; v4, su respaldo y v5 no se tocaron (hashes comprobados antes y después). No se hizo ninguna llamada a CJ, ninguna autenticación, no se usó ninguna credencial real y no se consumieron puntos. Pruebas en Linux (Python 3.13); **no se ejecutaron en Windows ni con Python 3.15.2**. La herramienta **no está validada contra CJ** y **esta ronda no autoriza un piloto**.
@@ -124,7 +124,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +
 +| ID | Qué cambió | Dónde | Pruebas (`tests/test_tool.py`) |
 +|---|---|---|---|
-+| A | Libros `.xlsx` **adicionales**: `run_tables.xlsx`, `categories_tables.xlsx`, `enrich_tables.xlsx`. Todo texto (IDs, SKU, ZIP, `vid`, `area_id`, `stock_ids`…) es celda de texto con formato `@` y `quotePrefix`; 19 dígitos y ceros iniciales exactos; sin apóstrofos; los CSV no cambian. Paquete OOXML generado con la biblioteca estándar y validado por las pruebas | nuevo `cj_xlsx.py`; `write_tables` en `cj_extract.py` | `test_r3_a_*` (10) |
++| A | Libros `.xlsx` **adicionales**: `run_tables.xlsx`, `categories_tables.xlsx`, `enrich_tables.xlsx`. Todo texto (IDs, SKU, ZIP, `vid`, `area_id`, `stock_ids`…) es celda de texto con formato `@` y `quotePrefix`; 19 dígitos y ceros iniciales exactos; sin apóstrofos; los CSV no cambian. Paquete OOXML generado con la biblioteca estándar y validado por las pruebas | nuevo `cj_xlsx.py`; `write_tables` en `cj_extract.py` | `test_r3_a_*` (11) |
 +| B | `other_country_only` pasa de "conocido, descartado" a **desconocido**: se conserva en `products.csv` (`us_inventory_parse_ok = False`, totales vacíos, `needs_review`); con `keep_unparsed_inventory: false` va a `dropped_products.csv` como `unknown` | `summarize_product` | `test_r3_b_*` (3) |
 +| C | Los repetidos de `vid` se deduplican **antes** de calcular cantidades; idénticos cuentan una vez; con datos distintos el producto queda desconocido (`duplicate_vid_conflict`) y no se suma ni se elige. También aplica a `enrich` | `analyze_variant_inventories` | `test_r3_c_*` (3) |
 +| D | `country_code` se valida con `fullmatch` (`"US\n"` ya no pasa) en la configuración, en el inventario de la lista y en `queryByVid` | `COUNTRY_CODE_RE.fullmatch` (3 sitios) | `test_r3_d_*` (3) |
@@ -144,9 +144,12 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +
 +## Qué sigue dependiendo de CJ / de otros entornos
 +Formato real de `pid`/`vid`; significado real de `areaId`/`areaEn`; formas reales de las respuestas; si el sobre real cumple la regla estricta de E; origen del flete; **cómo muestra Microsoft Excel los `.xlsx`** (leídos con openpyxl y LibreOffice, no con Excel); comportamiento en Windows / Python 3.15.2.
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/README.md /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/README.md
++
++## Corrección posterior (revisión independiente): magnitud de los decimales en el XLSX
++`cj_xlsx._cell` aplicaba el límite de 10^15 solo a los enteros; ahora también a los decimales (`abs(valor) < 10**15`), de modo que `1e20`, `1e15` o `1.79e308` se guardan como **texto**, no como número. Prueba: `test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers` (falla si se revierte el arreglo). Suite: 208 pruebas. Sin otros cambios.
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/README.md v6build/cj-catalog-tool-v6/README.md
 --- audit2/work/cj-catalog-tool-v5/README.md	2026-12-03 21:58:16.276522636 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/README.md	2026-12-03 23:56:22.210393480 -0600
++++ v6build/cj-catalog-tool-v6/README.md	2026-12-04 10:20:58.507249495 -0600
 @@ -54,7 +54,7 @@
  py cj_extract.py --config config.json run
  ```
@@ -286,7 +289,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  ## Qué NO está verificado (léelo antes de fiarte de los datos)
  
 -- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (129, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
-+- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (207, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
++- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (208, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
 +- **El sobre de las respuestas se exige estricto y no se ha visto uno real:** una respuesta HTTP 2xx solo se acepta si `code` es el **entero** 200 o `result` es el booleano `true`, y ninguno de los dos que estén presentes puede ser `null`, texto, decimal (`200.0`), ni contradecir al otro (`{"code": 200, "result": null}`, `{"code": "200"}`, `{"result": "true"}`, `{"code": null}` no son éxito). La documentación pública de CJ describe `code` como entero y `result` como booleano y no encontré nada que lo contradiga, pero **si la API real los enviara de otra forma, la herramienta se detendría ya en la autenticación (0 puntos)** en lugar de interpretar datos.
  - **El formato real de `totalPages` no se ha observado.** Si CJ lo envía como texto o lo omite, la herramienta marcará `pagination_unverified` (fallo seguro) y terminará con código 3 en lugar de adivinar.
  - El campo `variantInventories` de Product List V2 está descrito solo como "cadena JSON". El parser espera la misma forma que documenta el endpoint de inventario por producto; si CJ usa otra, verás `needs_review` y podrás leer el dato original en `products_raw.json`.
@@ -298,9 +301,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  - No se implementó `freightCalculateTip` (más preciso según CJ, pero requiere peso, volumen y propiedades del producto).
  - Que el inventario figure como "verificado" en CJ no sustituye pedir confirmación escrita de plazos, daños, pérdidas y devoluciones.
  
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_client.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_client.py
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_client.py v6build/cj-catalog-tool-v6/cj_client.py
 --- audit2/work/cj-catalog-tool-v5/cj_client.py	2026-12-03 21:57:02.488972187 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_client.py	2026-12-03 23:47:24.278117673 -0600
++++ v6build/cj-catalog-tool-v6/cj_client.py	2026-12-03 23:47:24.278117656 -0600
 @@ -11,6 +11,16 @@
      every message this module raises or logs.
    * Local points budget (CJ charges "points" per call) and a hard floor of 1.1 s between calls
@@ -437,9 +440,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
      def _backoff(self, attempt, why):
          delay = min(2 ** attempt, 60)
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_extract.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_extract.py
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_extract.py v6build/cj-catalog-tool-v6/cj_extract.py
 --- audit2/work/cj-catalog-tool-v5/cj_extract.py	2026-12-03 21:42:59.423065185 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_extract.py	2026-12-03 23:52:48.520235001 -0600
++++ v6build/cj-catalog-tool-v6/cj_extract.py	2026-12-03 23:52:48.520235061 -0600
 @@ -17,14 +17,19 @@
  import io
  import json
@@ -1759,10 +1762,10 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
              return 3 if cmd_enrich(client, cfg, out_dir, ids, zips, args.max_variants,
                                     config_record=config_record) else 0
      except CJError as exc:
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_xlsx.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_xlsx.py
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/cj_xlsx.py v6build/cj-catalog-tool-v6/cj_xlsx.py
 --- audit2/work/cj-catalog-tool-v5/cj_xlsx.py	1969-12-31 18:00:00.000000000 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/cj_xlsx.py	2026-12-03 23:51:58.892446027 -0600
-@@ -0,0 +1,178 @@
++++ v6build/cj-catalog-tool-v6/cj_xlsx.py	2026-12-04 10:20:35.823930659 -0600
+@@ -0,0 +1,179 @@
 +"""Minimal XLSX (Office Open XML) writer using ONLY the Python standard library.
 +
 +Why it exists: CSV files cannot protect long identifiers. Excel keeps 15 significant digits, so a 19-digit id such as
@@ -1772,8 +1775,8 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +into a number, a date or a formula. Nothing is prefixed with an apostrophe in the data and no CSV is touched.
 +
 +Cell types written (and nothing else): inlineStr (text) and plain numbers (no `t`). A value becomes a number ONLY
-+if it is a Python int/float (never a str), it is finite, its column is not an id-like column and, for integers,
-+abs(value) < 10**15 (Excel's precision). Everything else is text, exactly as received.
++if it is a Python int/float (never a str), it is finite, its column is not an id-like column and its magnitude is
++below 10**15 (Excel's precision; this applies to integers AND floats). Everything else is text, exactly as received.
 +
 +What this module does NOT claim: the files were checked structurally by the test-suite (well-formed XML parts,
 +content types, relationships, style indexes, cell references, cell types) and, where available, read back with other
@@ -1839,7 +1842,8 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +        return ""
 +    if (not force_text and isinstance(value, (int, float)) and not isinstance(value, bool)
 +            and (isinstance(value, int) and abs(value) < NUMBER_PRECISION_LIMIT
-+                 or isinstance(value, float) and math.isfinite(value))):
++                 or isinstance(value, float) and math.isfinite(value)
++                 and abs(value) < NUMBER_PRECISION_LIMIT)):
 +        return f'<c r="{ref}"><v>{value!r}</v></c>'
 +    text = value if isinstance(value, str) else str(value)
 +    if transform is not None:
@@ -1941,9 +1945,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +            info.external_attr = 0o644 << 16
 +            zf.writestr(info, text.encode("utf-8"))
 +    return {"file": path, "sheets": summary, "truncated_cells": counters["truncated_cells"]}
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/patch_enrich.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/patch_enrich.py
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/patch_enrich.py v6build/cj-catalog-tool-v6/patch_enrich.py
 --- audit2/work/cj-catalog-tool-v5/patch_enrich.py	2026-12-03 20:54:39.349899530 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/patch_enrich.py	1969-12-31 18:00:00.000000000 -0600
++++ v6build/cj-catalog-tool-v6/patch_enrich.py	1969-12-31 18:00:00.000000000 -0600
 @@ -1,28 +0,0 @@
 -﻿from pathlib import Path
 -
@@ -1973,9 +1977,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 -
 -p.write_text(s.replace(anchor, anchor + addition, 1), encoding="utf-8")
 -print("OK: estimación preventiva insertada.")
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/patch_freight.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/patch_freight.py
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/patch_freight.py v6build/cj-catalog-tool-v6/patch_freight.py
 --- audit2/work/cj-catalog-tool-v5/patch_freight.py	2026-12-03 20:54:39.349926471 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/patch_freight.py	1969-12-31 18:00:00.000000000 -0600
++++ v6build/cj-catalog-tool-v6/patch_freight.py	1969-12-31 18:00:00.000000000 -0600
 @@ -1,42 +0,0 @@
 -﻿from pathlib import Path
 -
@@ -2019,9 +2023,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 -src.write_text(s, encoding="utf-8")
 -test.write_text(t, encoding="utf-8")
 -print("OK: flete condicionado a almacén US confirmado; prueba ampliada.")
-diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/tests/test_tool.py /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/tests/test_tool.py
+diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool-v5/tests/test_tool.py v6build/cj-catalog-tool-v6/tests/test_tool.py
 --- audit2/work/cj-catalog-tool-v5/tests/test_tool.py	2026-12-03 21:56:39.794384131 -0600
-+++ /tmp/claude-0/-home-claude/3b72d2a5-e4c6-5c1e-a7e1-149390e0b4ea/scratchpad/v6build/cj-catalog-tool-v6/tests/test_tool.py	2026-12-03 23:54:10.926313751 -0600
++++ v6build/cj-catalog-tool-v6/tests/test_tool.py	2026-12-04 10:20:35.826118263 -0600
 @@ -14,6 +14,7 @@
  import ipaddress
  import json
@@ -2416,7 +2420,7 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
  
      # ---- credentials: destination, redirects, pacing -----------------------
      def test_production_server_is_fixed(self):
-@@ -1906,6 +2141,1580 @@
+@@ -1906,6 +2141,1594 @@
          self.assertEqual(client.points_used, 0)                                  # authentication costs 0 anyway
  
  
@@ -3904,6 +3908,20 @@ diff -ruN '--exclude=__pycache__' '--exclude=output' audit2/work/cj-catalog-tool
 +                         {"n": ("number", 5.0), "big": ("text", "1000000000000000"), "neg": ("text", "-1000000000000000"),
 +                          "vid": ("text", "7"), "cj_product_id": ("text", "12"), "inf": ("text", "inf"),
 +                          "nan": ("text", "nan"), "f": ("number", 1.5), "b": ("text", "True")})
++
++    def test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers(self):
++        tmp = os.path.join(self.tmp, "fl.xlsx")
++        values = {"huge": 1e20, "huge_neg": -1e20, "limit": 1e15, "limit_neg": -1e15, "just_below": 999999999999999.0,
++                  "just_below_neg": -999999999999999.0, "max": 1.7976931348623157e308, "small": 1.5e-20, "ok": 1.5}
++        cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": list(values), "rows": [values]}])
++        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")
++        self.assertEqual({k: v[:2] for k, v in r.items()},
++                         {"huge": ("text", "1e+20"), "huge_neg": ("text", "-1e+20"), "limit": ("text", "1000000000000000.0"),
++                          "limit_neg": ("text", "-1000000000000000.0"), "just_below": ("number", 999999999999999.0),
++                          "just_below_neg": ("number", -999999999999999.0), "max": ("text", "1.7976931348623157e+308"),
++                          "small": ("number", 1.5e-20), "ok": ("number", 1.5)})
++        for k in ("huge", "huge_neg", "limit", "max"):
++            self.assertEqual(r[k][2], "1", k)                     # text cells carry the Text style
 +
 +    def test_r3_a_hostile_text_is_stored_without_corrupting_the_package(self):
 +        tmp = os.path.join(self.tmp, "h.xlsx")

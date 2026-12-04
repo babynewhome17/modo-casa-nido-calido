@@ -6,7 +6,7 @@ No cambió: los seis endpoints permitidos, el máximo de tres errores aislados, 
 
 | ID | Qué cambió | Dónde | Pruebas (`tests/test_tool.py`) |
 |---|---|---|---|
-| A | Libros `.xlsx` **adicionales**: `run_tables.xlsx`, `categories_tables.xlsx`, `enrich_tables.xlsx`. Todo texto (IDs, SKU, ZIP, `vid`, `area_id`, `stock_ids`…) es celda de texto con formato `@` y `quotePrefix`; 19 dígitos y ceros iniciales exactos; sin apóstrofos; los CSV no cambian. Paquete OOXML generado con la biblioteca estándar y validado por las pruebas | nuevo `cj_xlsx.py`; `write_tables` en `cj_extract.py` | `test_r3_a_*` (10) |
+| A | Libros `.xlsx` **adicionales**: `run_tables.xlsx`, `categories_tables.xlsx`, `enrich_tables.xlsx`. Todo texto (IDs, SKU, ZIP, `vid`, `area_id`, `stock_ids`…) es celda de texto con formato `@` y `quotePrefix`; 19 dígitos y ceros iniciales exactos; sin apóstrofos; los CSV no cambian. Paquete OOXML generado con la biblioteca estándar y validado por las pruebas | nuevo `cj_xlsx.py`; `write_tables` en `cj_extract.py` | `test_r3_a_*` (11) |
 | B | `other_country_only` pasa de "conocido, descartado" a **desconocido**: se conserva en `products.csv` (`us_inventory_parse_ok = False`, totales vacíos, `needs_review`); con `keep_unparsed_inventory: false` va a `dropped_products.csv` como `unknown` | `summarize_product` | `test_r3_b_*` (3) |
 | C | Los repetidos de `vid` se deduplican **antes** de calcular cantidades; idénticos cuentan una vez; con datos distintos el producto queda desconocido (`duplicate_vid_conflict`) y no se suma ni se elige. También aplica a `enrich` | `analyze_variant_inventories` | `test_r3_c_*` (3) |
 | D | `country_code` se valida con `fullmatch` (`"US\n"` ya no pasa) en la configuración, en el inventario de la lista y en `queryByVid` | `COUNTRY_CODE_RE.fullmatch` (3 sitios) | `test_r3_d_*` (3) |
@@ -26,3 +26,6 @@ No encontré nada en la documentación pública consultada que lo contradiga: de
 
 ## Qué sigue dependiendo de CJ / de otros entornos
 Formato real de `pid`/`vid`; significado real de `areaId`/`areaEn`; formas reales de las respuestas; si el sobre real cumple la regla estricta de E; origen del flete; **cómo muestra Microsoft Excel los `.xlsx`** (leídos con openpyxl y LibreOffice, no con Excel); comportamiento en Windows / Python 3.15.2.
+
+## Corrección posterior (revisión independiente): magnitud de los decimales en el XLSX
+`cj_xlsx._cell` aplicaba el límite de 10^15 solo a los enteros; ahora también a los decimales (`abs(valor) < 10**15`), de modo que `1e20`, `1e15` o `1.79e308` se guardan como **texto**, no como número. Prueba: `test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers` (falla si se revierte el arreglo). Suite: 208 pruebas. Sin otros cambios.

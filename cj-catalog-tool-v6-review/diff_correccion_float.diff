@@ -1,0 +1,79 @@
+diff -ruN '--exclude=__pycache__' '--exclude=output' v6_round3_snapshot/CHANGES_v6_ronda3.md v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md
+--- v6_round3_snapshot/CHANGES_v6_ronda3.md	2026-12-04 10:20:14.539297273 -0600
++++ v6build/cj-catalog-tool-v6/CHANGES_v6_ronda3.md	2026-12-04 10:20:58.511193493 -0600
+@@ -6,7 +6,7 @@
+ 
+ | ID | Qué cambió | Dónde | Pruebas (`tests/test_tool.py`) |
+ |---|---|---|---|
+-| A | Libros `.xlsx` **adicionales**: `run_tables.xlsx`, `categories_tables.xlsx`, `enrich_tables.xlsx`. Todo texto (IDs, SKU, ZIP, `vid`, `area_id`, `stock_ids`…) es celda de texto con formato `@` y `quotePrefix`; 19 dígitos y ceros iniciales exactos; sin apóstrofos; los CSV no cambian. Paquete OOXML generado con la biblioteca estándar y validado por las pruebas | nuevo `cj_xlsx.py`; `write_tables` en `cj_extract.py` | `test_r3_a_*` (10) |
++| A | Libros `.xlsx` **adicionales**: `run_tables.xlsx`, `categories_tables.xlsx`, `enrich_tables.xlsx`. Todo texto (IDs, SKU, ZIP, `vid`, `area_id`, `stock_ids`…) es celda de texto con formato `@` y `quotePrefix`; 19 dígitos y ceros iniciales exactos; sin apóstrofos; los CSV no cambian. Paquete OOXML generado con la biblioteca estándar y validado por las pruebas | nuevo `cj_xlsx.py`; `write_tables` en `cj_extract.py` | `test_r3_a_*` (11) |
+ | B | `other_country_only` pasa de "conocido, descartado" a **desconocido**: se conserva en `products.csv` (`us_inventory_parse_ok = False`, totales vacíos, `needs_review`); con `keep_unparsed_inventory: false` va a `dropped_products.csv` como `unknown` | `summarize_product` | `test_r3_b_*` (3) |
+ | C | Los repetidos de `vid` se deduplican **antes** de calcular cantidades; idénticos cuentan una vez; con datos distintos el producto queda desconocido (`duplicate_vid_conflict`) y no se suma ni se elige. También aplica a `enrich` | `analyze_variant_inventories` | `test_r3_c_*` (3) |
+ | D | `country_code` se valida con `fullmatch` (`"US\n"` ya no pasa) en la configuración, en el inventario de la lista y en `queryByVid` | `COUNTRY_CODE_RE.fullmatch` (3 sitios) | `test_r3_d_*` (3) |
+@@ -26,3 +26,6 @@
+ 
+ ## Qué sigue dependiendo de CJ / de otros entornos
+ Formato real de `pid`/`vid`; significado real de `areaId`/`areaEn`; formas reales de las respuestas; si el sobre real cumple la regla estricta de E; origen del flete; **cómo muestra Microsoft Excel los `.xlsx`** (leídos con openpyxl y LibreOffice, no con Excel); comportamiento en Windows / Python 3.15.2.
++
++## Corrección posterior (revisión independiente): magnitud de los decimales en el XLSX
++`cj_xlsx._cell` aplicaba el límite de 10^15 solo a los enteros; ahora también a los decimales (`abs(valor) < 10**15`), de modo que `1e20`, `1e15` o `1.79e308` se guardan como **texto**, no como número. Prueba: `test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers` (falla si se revierte el arreglo). Suite: 208 pruebas. Sin otros cambios.
+diff -ruN '--exclude=__pycache__' '--exclude=output' v6_round3_snapshot/README.md v6build/cj-catalog-tool-v6/README.md
+--- v6_round3_snapshot/README.md	2026-12-04 10:20:14.500682275 -0600
++++ v6build/cj-catalog-tool-v6/README.md	2026-12-04 10:20:58.507249495 -0600
+@@ -268,7 +268,7 @@
+ 
+ ## Qué NO está verificado (léelo antes de fiarte de los datos)
+ 
+-- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (207, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
++- **No se probó contra la API real de CJ**: no tengo una clave y mi entorno no puede llamar a su API. Las pruebas automáticas (208, todas pasan, también tratando las advertencias de archivos sin cerrar como errores) usan un servidor simulado en `127.0.0.1` con datos sintéticos construido a partir de la documentación, y un protector que bloquea cualquier conexión que no sea a la máquina local. Prueban la lógica de la herramienta, no que CJ devuelva exactamente esos formatos. Se ejecutaron en Linux con Python 3.13, no en Windows.
+ - **El sobre de las respuestas se exige estricto y no se ha visto uno real:** una respuesta HTTP 2xx solo se acepta si `code` es el **entero** 200 o `result` es el booleano `true`, y ninguno de los dos que estén presentes puede ser `null`, texto, decimal (`200.0`), ni contradecir al otro (`{"code": 200, "result": null}`, `{"code": "200"}`, `{"result": "true"}`, `{"code": null}` no son éxito). La documentación pública de CJ describe `code` como entero y `result` como booleano y no encontré nada que lo contradiga, pero **si la API real los enviara de otra forma, la herramienta se detendría ya en la autenticación (0 puntos)** en lugar de interpretar datos.
+ - **El formato real de `totalPages` no se ha observado.** Si CJ lo envía como texto o lo omite, la herramienta marcará `pagination_unverified` (fallo seguro) y terminará con código 3 en lugar de adivinar.
+ - El campo `variantInventories` de Product List V2 está descrito solo como "cadena JSON". El parser espera la misma forma que documenta el endpoint de inventario por producto; si CJ usa otra, verás `needs_review` y podrás leer el dato original en `products_raw.json`.
+diff -ruN '--exclude=__pycache__' '--exclude=output' v6_round3_snapshot/cj_xlsx.py v6build/cj-catalog-tool-v6/cj_xlsx.py
+--- v6_round3_snapshot/cj_xlsx.py	2026-12-04 10:20:14.500117870 -0600
++++ v6build/cj-catalog-tool-v6/cj_xlsx.py	2026-12-04 10:20:35.823930659 -0600
+@@ -7,8 +7,8 @@
+ into a number, a date or a formula. Nothing is prefixed with an apostrophe in the data and no CSV is touched.
+ 
+ Cell types written (and nothing else): inlineStr (text) and plain numbers (no `t`). A value becomes a number ONLY
+-if it is a Python int/float (never a str), it is finite, its column is not an id-like column and, for integers,
+-abs(value) < 10**15 (Excel's precision). Everything else is text, exactly as received.
++if it is a Python int/float (never a str), it is finite, its column is not an id-like column and its magnitude is
++below 10**15 (Excel's precision; this applies to integers AND floats). Everything else is text, exactly as received.
+ 
+ What this module does NOT claim: the files were checked structurally by the test-suite (well-formed XML parts,
+ content types, relationships, style indexes, cell references, cell types) and, where available, read back with other
+@@ -74,7 +74,8 @@
+         return ""
+     if (not force_text and isinstance(value, (int, float)) and not isinstance(value, bool)
+             and (isinstance(value, int) and abs(value) < NUMBER_PRECISION_LIMIT
+-                 or isinstance(value, float) and math.isfinite(value))):
++                 or isinstance(value, float) and math.isfinite(value)
++                 and abs(value) < NUMBER_PRECISION_LIMIT)):
+         return f'<c r="{ref}"><v>{value!r}</v></c>'
+     text = value if isinstance(value, str) else str(value)
+     if transform is not None:
+diff -ruN '--exclude=__pycache__' '--exclude=output' v6_round3_snapshot/tests/test_tool.py v6build/cj-catalog-tool-v6/tests/test_tool.py
+--- v6_round3_snapshot/tests/test_tool.py	2026-12-04 10:20:14.713988383 -0600
++++ v6build/cj-catalog-tool-v6/tests/test_tool.py	2026-12-04 10:20:35.826118263 -0600
+@@ -3626,6 +3626,20 @@
+                           "vid": ("text", "7"), "cj_product_id": ("text", "12"), "inf": ("text", "inf"),
+                           "nan": ("text", "nan"), "f": ("number", 1.5), "b": ("text", "True")})
+ 
++    def test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers(self):
++        tmp = os.path.join(self.tmp, "fl.xlsx")
++        values = {"huge": 1e20, "huge_neg": -1e20, "limit": 1e15, "limit_neg": -1e15, "just_below": 999999999999999.0,
++                  "just_below_neg": -999999999999999.0, "max": 1.7976931348623157e308, "small": 1.5e-20, "ok": 1.5}
++        cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": list(values), "rows": [values]}])
++        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")
++        self.assertEqual({k: v[:2] for k, v in r.items()},
++                         {"huge": ("text", "1e+20"), "huge_neg": ("text", "-1e+20"), "limit": ("text", "1000000000000000.0"),
++                          "limit_neg": ("text", "-1000000000000000.0"), "just_below": ("number", 999999999999999.0),
++                          "just_below_neg": ("number", -999999999999999.0), "max": ("text", "1.7976931348623157e+308"),
++                          "small": ("number", 1.5e-20), "ok": ("number", 1.5)})
++        for k in ("huge", "huge_neg", "limit", "max"):
++            self.assertEqual(r[k][2], "1", k)                     # text cells carry the Text style
++
+     def test_r3_a_hostile_text_is_stored_without_corrupting_the_package(self):
+         tmp = os.path.join(self.tmp, "h.xlsx")
+         nasty = {"amp": "a & b < c > d \"q\" 'r'", "crlf": "line1\r\nline2\rline3\nline4\ttab", "ctrl": "x\x00y\x01z\x1f",

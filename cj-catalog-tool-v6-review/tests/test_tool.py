@@ -3626,6 +3626,20 @@ class ToolTests(unittest.TestCase):
                           "vid": ("text", "7"), "cj_product_id": ("text", "12"), "inf": ("text", "inf"),
                           "nan": ("text", "nan"), "f": ("number", 1.5), "b": ("text", "True")})
 
+    def test_r3_a_floats_of_extreme_magnitude_are_text_like_large_integers(self):
+        tmp = os.path.join(self.tmp, "fl.xlsx")
+        values = {"huge": 1e20, "huge_neg": -1e20, "limit": 1e15, "limit_neg": -1e15, "just_below": 999999999999999.0,
+                  "just_below_neg": -999999999999999.0, "max": 1.7976931348623157e308, "small": 1.5e-20, "ok": 1.5}
+        cj_xlsx.write_workbook(tmp, [{"name": "t", "columns": list(values), "rows": [values]}])
+        _, (r,) = sheet_table(read_xlsx_strict(tmp), "t")
+        self.assertEqual({k: v[:2] for k, v in r.items()},
+                         {"huge": ("text", "1e+20"), "huge_neg": ("text", "-1e+20"), "limit": ("text", "1000000000000000.0"),
+                          "limit_neg": ("text", "-1000000000000000.0"), "just_below": ("number", 999999999999999.0),
+                          "just_below_neg": ("number", -999999999999999.0), "max": ("text", "1.7976931348623157e+308"),
+                          "small": ("number", 1.5e-20), "ok": ("number", 1.5)})
+        for k in ("huge", "huge_neg", "limit", "max"):
+            self.assertEqual(r[k][2], "1", k)                     # text cells carry the Text style
+
     def test_r3_a_hostile_text_is_stored_without_corrupting_the_package(self):
         tmp = os.path.join(self.tmp, "h.xlsx")
         nasty = {"amp": "a & b < c > d \"q\" 'r'", "crlf": "line1\r\nline2\rline3\nline4\ttab", "ctrl": "x\x00y\x01z\x1f",

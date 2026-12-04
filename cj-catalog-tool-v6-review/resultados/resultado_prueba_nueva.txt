@@ -1,0 +1,3 @@
+Ran 1 test in 0.503s
+OK
+Mutacion (arreglo revertido en copia temporal): la prueba FALLA, confirmado
