@@ -186,6 +186,19 @@ def attribute_absent(obj, name):
             delattr(obj, name)
 
 
+HTTP_ERRORS = []                     # every urllib.error.HTTPError created while the suite runs
+_real_http_error_init = urllib.error.HTTPError.__init__
+
+
+def _tracking_http_error_init(self, *args, **kwargs):
+    _real_http_error_init(self, *args, **kwargs)
+    HTTP_ERRORS.append(self)
+
+
+def unclosed_http_errors():
+    return [exc for exc in HTTP_ERRORS if not exc.closed]
+
+
 _SAVED_PROXY_ENV = {}
 _PROXY_PATCHES = []
 
@@ -202,9 +215,18 @@ def setUpModule():
     socket.socket.connect, socket.socket.connect_ex, socket.socket.sendto = (
         _guard_connect, _guard_connect_ex, _guard_sendto)
     http.client.HTTPConnection.connect = _guard_http_connect
+    del HTTP_ERRORS[:]
+    urllib.error.HTTPError.__init__ = _tracking_http_error_init
 
 
 def tearDownModule():
+    urllib.error.HTTPError.__init__ = _real_http_error_init
+    try:
+        # an HTTPError that nobody closed shows up as "ResourceWarning: Implicitly cleaning up <HTTPError ...>"
+        # (at an arbitrary later moment) on newer Pythons: the suite must not leave any open
+        assert not unclosed_http_errors(), f"HTTPError responses left open: {unclosed_http_errors()}"
+    finally:
+        del HTTP_ERRORS[:]
     http.client.HTTPConnection.connect = _real_http_connect
     socket.socket.connect, socket.socket.connect_ex, socket.socket.sendto = (
         _real_connect, _real_connect_ex, _real_sendto)
@@ -2028,6 +2050,36 @@ class ToolTests(unittest.TestCase):
         client._opener.open = recording_open
         return client, caught
 
+    def test_the_tracker_reports_an_unclosed_http_error_and_the_suite_leaves_none(self):
+        # the exact leak seen on Windows / Python 3.15: an HTTP 400 'Bad Request' whose response nobody closed
+        self.assertEqual(unclosed_http_errors(), [])
+        leaked = urllib.error.HTTPError("http://127.0.0.1/x", 400, "Bad Request", {}, io.BytesIO(b"{}"))
+        try:
+            self.assertEqual(unclosed_http_errors(), [leaked])
+        finally:
+            leaked.close()
+        self.assertEqual(unclosed_http_errors(), [])
+
+    def test_a_rejected_page_leaves_no_http_error_open_even_after_garbage_collection(self):
+        import gc
+        import warnings
+        State.reject_status_once = 400
+        self.addCleanup(setattr, State, "reject_status_once", None)
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            client = CJClient(API_KEY, base_url=self.url, min_interval=0, max_points=1000, sleep=lambda s: None,
+                              allow_test_server=True)
+            client.authenticate()
+            before = len(HTTP_ERRORS)
+            with self.assertRaises(CJError):
+                client.get("product/listV2", self.LIST_PARAMS)
+            gc.collect()
+        created = HTTP_ERRORS[before:]
+        self.assertEqual(len(created), 1)                    # the 400 'Bad Request' of this scenario
+        self.assertTrue(created[0].closed)
+        self.assertEqual(unclosed_http_errors(), [])
+        self.assertEqual([str(w.message) for w in seen if issubclass(w.category, ResourceWarning)], [])
+
     def test_every_http_error_response_is_closed_after_its_body_is_read(self):
         import gc
         import warnings
@@ -2070,12 +2122,18 @@ class ToolTests(unittest.TestCase):
             try:
                 return real_open(*args, **kwargs)
             except urllib.error.HTTPError as exc:
-                exc.close = lambda: (_ for _ in ()).throw(OSError("close failed"))
+                real_close = exc.close
+
+                def close_then_fail():
+                    real_close()                 # really release the response, then report the failure
+                    raise OSError("close failed")
+                exc.close = close_then_fail
                 raise
         client._opener.open = failing_close_open
         with self.assertRaises(CJRequestRejected):
             client.get("product/listV2", self.LIST_PARAMS)
         self.assertEqual((client.calls, client.points_used), (2, 50))
+        self.assertEqual(unclosed_http_errors(), [])    # this test must not leave one open either
 
     def test_the_http_error_response_is_closed_for_every_status_and_retry_path(self):
         for label, setting in [("HTTP 500 server error, retried", dict(server_error_once=True)),
